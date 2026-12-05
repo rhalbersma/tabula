@@ -7,14 +7,12 @@
 #define TABULA_EMBEDDING_HPP
 
 #include <tabula/concepts.hpp>   // chequered
-#include <tabula/dihedral.hpp>   // d8
 #include <tabula/functional.hpp> // flip, idem, operator*
 #include <tabula/padding.hpp>    // padding
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/vector.hpp>     // basic_vector
 #include <algorithm>             // max, min
 #include <ranges>                // iota
-#include <tuple>                 // get
 
 namespace tabula {
 
@@ -29,10 +27,10 @@ inline constexpr auto home_orientation = [] {
 }();
 
 // Squares and lakes are given on Grid, and only the padded embedding sees them through the orientation.
-template<auto Grid, class Lake, padding Padding, int Orientation = 0>
+template<auto Grid, class Lake, padding Padding, class Orientation = decltype(idem)>
 class basic_embedding
 {
-        static constexpr auto orientation = std::get<Orientation>(group::d8) * home_orientation<Grid>;
+        static constexpr auto orientation = Orientation() * home_orientation<Grid>;
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
         {

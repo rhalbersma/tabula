@@ -8,34 +8,32 @@
 
 #include <tabula/compass.hpp>    // basic_compass
 #include <tabula/concepts.hpp>   // chequered
+#include <tabula/dihedral.hpp>   // d4c
 #include <tabula/embedding.hpp>  // basic_embedding
-#include <tabula/functional.hpp> //
+#include <tabula/functional.hpp> // operator*, swap
 #include <tabula/padding.hpp>    // padding
 #include <tabula/square.hpp>     // basic_square
-#include <tabula/tuple.hpp>      // min_element, transform, tuple_c
+#include <tabula/tuple.hpp>      // min_element, transform
 #include <tabula/vector.hpp>     // basic_vector
 #include <array>                 // array
 #include <cassert>               // assert
 #include <cstddef>               // size_t
 #include <optional>              // optional
 #include <ranges>                // views
-#include <tuple>                 // get
+#include <tuple>                 // get, tuple_cat
 
 namespace tabula {
 
 template<auto Grid, class Lake, padding Padding>
 struct basic_board
 {
-        // Indices into group::d8, the four that keep ranks as rows first, so a tie never transposes the board.
-        static constexpr auto orientations = tuple_c<int, 0, 5, 7, 2, 1, 3, 4, 6>;
+        // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
+        static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
 
-        static constexpr auto preferred_min = min_element(
-                transform(orientations, [](auto orientation) {
-                        return basic_embedding<Grid, Lake, Padding, orientation>::valid_size;
-                })
-        );
-        static constexpr auto min = std::get<preferred_min>(orientations).value;
-        using embedding           = basic_embedding<Grid, Lake, Padding, min>;
+        static constexpr auto orientation = std::get<min_element(transform(orientations, [](auto g) {
+                return basic_embedding<Grid, Lake, Padding, decltype(g)>::valid_size;
+        }))>(orientations);
+        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation)>;
 
         static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
