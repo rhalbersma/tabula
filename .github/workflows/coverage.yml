@@ -28,7 +28,7 @@ on:
 
 jobs:
   coverage:
-    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@d2d660725227972f5ac9bdd65efda9d485fb30b7 # v0.15.0
+    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
     with:
       # example/ as well as the shared default: unlike xstd, this repository
       # ships a tree of examples, which are demonstrations rather than

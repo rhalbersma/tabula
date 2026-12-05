@@ -25,4 +25,4 @@ jobs:
   # No inputs: this library builds on every rung of the ladder, which is what
   # the shared workflow defaults to.
   mingw:
-    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@d2d660725227972f5ac9bdd65efda9d485fb30b7 # v0.15.0
+    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
