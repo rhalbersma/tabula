@@ -1,0 +1,41 @@
+//          Copyright Rein Halbersma 2019-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <tabula/tuple.hpp>         // bool_c, int_c, remove_if, tuple_c
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <tuple>                    // tuple
+#include <type_traits>              // integral_constant, is_same_v
+
+using namespace tabula;
+
+BOOST_AUTO_TEST_SUITE(Tuple)
+
+constexpr auto is_even = [](auto n) { return bool_c<n % 2 == 0>; };
+
+constexpr auto is_constant = [](auto x) { return bool_c<not std::is_same_v<decltype(x), int>>; };
+
+BOOST_AUTO_TEST_CASE(RemoveIfKeepsTheRestInOrder)
+{
+        constexpr auto odd = remove_if(tuple_c<int, 1, 2, 3, 4, 5>, is_even);
+        static_assert(std::is_same_v<decltype(odd), std::tuple<std::integral_constant<int, 1>, std::integral_constant<int, 3>, std::integral_constant<int, 5>> const>);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(RemoveIfCanRemoveAllOrNone)
+{
+        static_assert(std::is_same_v<decltype(remove_if(tuple_c<int, 2, 4>, is_even)), std::tuple<>>);
+        static_assert(std::is_same_v<decltype(remove_if(tuple_c<int, 1, 3>, is_even)), std::tuple<std::integral_constant<int, 1>, std::integral_constant<int, 3>>>);
+        static_assert(std::is_same_v<decltype(remove_if(std::tuple{}, is_even)), std::tuple<>>);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(RemoveIfKeepsElementValues)
+{
+        constexpr auto kept = remove_if(std::tuple{int_c<2>, 7, int_c<4>}, is_constant);
+        static_assert(kept == std::tuple{7});
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

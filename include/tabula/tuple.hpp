@@ -8,7 +8,7 @@
 
 #include <functional>  // less
 #include <tuple>       // apply, tuple, tuple_cat
-#include <type_traits> // bool_constant, conditional_t, integral_constant
+#include <type_traits> // bool_constant, integral_constant
 
 namespace tabula {
 
@@ -72,15 +72,17 @@ constexpr auto for_each(auto tup, auto fun) noexcept
                           tup);
 }
 
+// The result's type depends on which elements go, so pred answers in its return type, such as bool_c<B>, not its value.
 [[nodiscard]] constexpr auto remove_if(auto tup, auto pred) noexcept
 {
         return std::apply([=](auto... args) {
-                return std::tuple_cat(
-                        std::conditional_t<
-                                pred(args),
-                                std::tuple<>,
-                                std::tuple<decltype(args)>>{}...
-                );
+                return std::tuple_cat([=] {
+                        if constexpr (decltype(pred(args))::value) {
+                                return std::tuple{};
+                        } else {
+                                return std::tuple{args};
+                        }
+                }()...);
         },
                           tup);
 }
