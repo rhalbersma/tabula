@@ -54,9 +54,11 @@ struct basic_board
                 return Grid.is_valid(square) and not Lake()(square);
         }
 
-        static constexpr auto embedding_table = [] {
-                auto table = std::array<std::optional<int>, Grid.size()>{};
-                for (auto index : std::views::iota(0, Grid.size())) {
+        using embedding_table_type = std::array<std::optional<int>, Grid.size()>;
+
+        static constexpr auto embedding_table = [] -> embedding_table_type {
+                auto table = embedding_table_type{};
+                for (auto const index : std::views::iota(0, Grid.size())) {
                         auto const [file, rank] = Grid.coordinates(index);
                         if (auto const square = basic_square<Grid>(file, rank); is_valid(square)) {
                                 table[static_cast<std::size_t>(index)] = pad(square).index();
@@ -102,7 +104,9 @@ public:
         [[nodiscard]] static constexpr auto embedded(basic_square<Grid> square) noexcept
         {
                 assert(square.is_valid());
-                return *embedding_table[static_cast<std::size_t>(square.index())];
+                auto const& bit = embedding_table[static_cast<std::size_t>(square.index())];
+                assert(bit.has_value());
+                return *bit;
         }
 
         // The square's number in numeric notation, counted from 1 at the game's origin.
@@ -118,10 +122,10 @@ public:
                 return static_cast<char>('a' + square.file) + std::to_string(square.rank + 1);
         }
 
-        static constexpr auto strides = [] {
+        static constexpr auto strides = [] -> std::array<int, std::size(basic_compass<Grid>::directions)> {
                 using compass = basic_compass<Grid>;
                 std::array<int, std::size(compass::directions)> table;
-                for (auto index = 0UZ; auto direction : compass::directions) {
+                for (auto index = 0UZ; auto const direction : compass::directions) {
                         table[index++] = pad(direction).stride();
                 }
                 return table;

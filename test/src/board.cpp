@@ -14,6 +14,8 @@
 #include <boost/mp11/list.hpp>       // mp_list
 #include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                 // max
+#include <cstdint>                   // uint64_t
+#include <limits>                    // numeric_limits
 #include <ranges>                    // iota
 
 using namespace tabula;
@@ -27,7 +29,7 @@ template<class Board>
 constexpr auto highest_embedded() noexcept
 {
         auto highest = -1;
-        for (auto index : std::views::iota(0, Board::size)) {
+        for (auto const index : std::views::iota(0, Board::size)) {
                 auto const [file, rank] = Board::grid.coordinates(index);
                 if (auto const square = Board::square(file, rank); Board::is_valid(square)) {
                         highest = std::max(highest, Board::embedded(square));
@@ -54,16 +56,18 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TheOrientationMinimizesTheValidSize, Board, boards
 
 BOOST_AUTO_TEST_CASE(TwelveByTenDraughtsFitsSixtyFourBits)
 {
-        static_assert(draughts_12x10::valid_size == 64);
-        static_assert(draughts_10x12::valid_size == 64);
-        BOOST_CHECK_EQUAL(highest_embedded<draughts_12x10>(), 63);
-        BOOST_CHECK_EQUAL(highest_embedded<draughts_10x12>(), 63);
+        constexpr auto word = std::numeric_limits<std::uint64_t>::digits;
+        static_assert(draughts_12x10::valid_size == word);
+        static_assert(draughts_10x12::valid_size == word);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts_12x10>(), word - 1);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts_10x12>(), word - 1);
 }
 
 BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 {
-        using board = draughts::international;
-        static_assert(board::valid_size == 54);
+        using board                       = draughts::international;
+        constexpr auto squares_and_ghosts = 54;
+        static_assert(board::valid_size == squares_and_ghosts);
         BOOST_CHECK_EQUAL(board::embedded(board::square(1, 9)), 0);
         BOOST_CHECK_EQUAL(board::embedded(board::square(0, 0)), 49);
         BOOST_CHECK_EQUAL(board::embedded(board::square(8, 0)), 53);
@@ -80,8 +84,8 @@ BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 {
-        static_assert(draughts_12x10::embedding::grid.width == 12);
-        static_assert(draughts_10x12::embedding::grid.width == 12);
+        static_assert(draughts_12x10::embedding::grid.width == draughts_12x10::width);
+        static_assert(draughts_10x12::embedding::grid.width == draughts_10x12::height);
         BOOST_CHECK(true);
 }
 
@@ -98,8 +102,9 @@ BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
 {
-        static_assert(draughts::mertens_add_k9::valid_size == 56);
-        BOOST_CHECK_EQUAL(highest_embedded<draughts::mertens_add_k9>(), 55);
+        constexpr auto squares_and_ghosts = 56;
+        static_assert(draughts::mertens_add_k9::valid_size == squares_and_ghosts);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts::mertens_add_k9>(), squares_and_ghosts - 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

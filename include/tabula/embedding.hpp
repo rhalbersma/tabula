@@ -41,10 +41,10 @@ public:
         }
 
         // The span from the lowest to the highest padded index of a valid square, which an orientation may reorder.
-        static constexpr auto valid_size = [] {
+        static constexpr auto valid_size = [] -> int {
                 auto first = 0;
                 auto last  = -1;
-                for (auto index : std::views::iota(0, Grid.size())) {
+                for (auto const index : std::views::iota(0, Grid.size())) {
                         auto const [file, rank] = Grid.coordinates(index);
                         if (auto const square = basic_square<Grid>{file, rank}; is_valid(square)) {
                                 auto const padded = pad(square).index();
