@@ -6,16 +6,17 @@
 #ifndef TABULA_GAMES_DRAUGHTS_HPP
 #define TABULA_GAMES_DRAUGHTS_HPP
 
-#include <tabula/board.hpp>   // basic_board
-#include <tabula/grids.hpp>   // chequer, rectangle
-#include <tabula/lake.hpp>    // basic_lake, square_literals
-#include <tabula/padding.hpp> // padding, pad_right
+#include <tabula/board.hpp>      // basic_board
+#include <tabula/functional.hpp> // flip
+#include <tabula/grids.hpp>      // chequer, rectangle
+#include <tabula/lake.hpp>       // basic_lake, square_literals
+#include <tabula/padding.hpp>    // padding, pad_right
 
 namespace tabula {
 
 template<int Width, int Height, int Parity = 1, class Lake = basic_lake<>, padding Padding = pad_right(1)>
 // NOLINTNEXTLINE(modernize-use-designated-initializers): MSVC 19.44 and 19.51 reject one in a dependent argument
-using basic_draughts = basic_board<chequer{Width, Height, Parity}, Lake, Padding>;
+using basic_draughts = basic_board<chequer{Width, Height, Parity}, Lake, Padding, decltype(flip)>;
 
 namespace draughts {
 

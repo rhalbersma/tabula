@@ -1,0 +1,33 @@
+//          Copyright Rein Halbersma 2019-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <tabula/format.hpp>         // formatter
+#include <tabula/games/draughts.hpp> // nano
+#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL
+#include <format>                    // format
+#include <string>                    // string
+
+using namespace tabula;
+
+BOOST_AUTO_TEST_SUITE(Format)
+
+BOOST_AUTO_TEST_CASE(TheDefaultLabelIsTheEmbedding)
+{
+        auto const bits = std::string("       0       1\n   2       3    \n       5       6\n   7       8    \n");
+        BOOST_CHECK_EQUAL(std::format("{}", draughts::nano{}), bits);
+        BOOST_CHECK_EQUAL(std::format("{:e}", draughts::nano{}), bits);
+}
+
+BOOST_AUTO_TEST_CASE(NumericLabelsNumberFromTheOrigin)
+{
+        BOOST_CHECK_EQUAL(std::format("{:n}", draughts::nano{}), "       1       2\n   3       4    \n       5       6\n   7       8    \n");
+}
+
+BOOST_AUTO_TEST_CASE(AlgebraicLabelsNameTheSquares)
+{
+        BOOST_CHECK_EQUAL(std::format("{:a}", draughts::nano{}), "      b4      d4\n  a3      c3    \n      b2      d2\n  a1      c1    \n");
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -8,9 +8,9 @@
 
 #include <tabula/compass.hpp>    // basic_compass
 #include <tabula/concepts.hpp>   // chequered
-#include <tabula/dihedral.hpp>   // d8
+#include <tabula/dihedral.hpp>   // d4c
 #include <tabula/embedding.hpp>  // basic_embedding
-#include <tabula/functional.hpp> //
+#include <tabula/functional.hpp> // idem, operator*, swap
 #include <tabula/padding.hpp>    // padding
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/tuple.hpp>      // min_element, transform
@@ -20,30 +20,33 @@
 #include <cstddef>               // size_t
 #include <optional>              // optional
 #include <ranges>                // views
+#include <string>                // string, to_string
+#include <tuple>                 // get, tuple_cat
 
 namespace tabula {
 
-template<auto Grid, class Lake, padding Padding>
+// Origin turns a1 to where the game's notation starts numbering, and every orientation tried is composed onto it.
+template<auto Grid, class Lake, padding Padding, class Origin = decltype(idem)>
 struct basic_board
 {
-        static constexpr auto min = min_element(
-                transform(group::d8, [](auto orientation) {
-                        return basic_embedding<orientation(Grid), Lake, Padding>::valid_size;
-                })
-        );
-        static constexpr auto orientation = std::get<0>(group::d8);
-        using embedding                   = basic_embedding<orientation(Grid), Lake, Padding>;
+        // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
+        static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
+
+        static constexpr auto orientation = std::get<min_element(transform(orientations, [](auto g) {
+                return basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
+        }))>(orientations);
+        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
 
         static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
         [[nodiscard]] static constexpr auto pad(basic_square<Grid> s) noexcept
         {
-                return embedding::pad(orientation(s));
+                return embedding::pad(s);
         }
 
         [[nodiscard]] static constexpr auto pad(basic_vector<Grid> v) noexcept
         {
-                return embedding::pad(orientation(v));
+                return embedding::pad(v);
         }
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
@@ -51,9 +54,11 @@ struct basic_board
                 return Grid.is_valid(square) and not Lake()(square);
         }
 
-        static constexpr auto embedding_table = [] {
-                auto table = std::array<std::optional<int>, Grid.size()>{};
-                for (auto index : std::views::iota(0, Grid.size())) {
+        using embedding_table_type = std::array<std::optional<int>, Grid.size()>;
+
+        static constexpr auto embedding_table = [] -> embedding_table_type {
+                auto table = embedding_table_type{};
+                for (auto const index : std::views::iota(0, Grid.size())) {
                         auto const [file, rank] = Grid.coordinates(index);
                         if (auto const square = basic_square<Grid>(file, rank); is_valid(square)) {
                                 table[static_cast<std::size_t>(index)] = pad(square).index();
@@ -95,26 +100,32 @@ public:
                 return {file, rank};
         }
 
-        static constexpr auto sequential0(basic_square<Grid> square) noexcept
-        {
-                return square.flip().index();
-        }
-
-        static constexpr auto sequential1(basic_square<Grid> square) noexcept
-        {
-                return sequential0(square) + 1;
-        }
-
-        static constexpr auto embedded(basic_square<Grid> square) noexcept
+        // The bit that represents the square.
+        [[nodiscard]] static constexpr auto embedded(basic_square<Grid> square) noexcept
         {
                 assert(square.is_valid());
-                return *embedding_table[static_cast<std::size_t>(square.index())];
+                auto const& bit = embedding_table[static_cast<std::size_t>(square.index())];
+                assert(bit.has_value());
+                return *bit;
         }
 
-        static constexpr auto strides = [] {
+        // The square's number in numeric notation, counted from 1 at the game's origin.
+        [[nodiscard]] static constexpr auto numeric(basic_square<Grid> square) noexcept
+        {
+                return Origin()(square).index() + 1;
+        }
+
+        // The square's name in algebraic notation, such as b10.
+        [[nodiscard]] static constexpr auto algebraic(basic_square<Grid> square)
+                -> std::string
+        {
+                return static_cast<char>('a' + square.file) + std::to_string(square.rank + 1);
+        }
+
+        static constexpr auto strides = [] -> std::array<int, std::size(basic_compass<Grid>::directions)> {
                 using compass = basic_compass<Grid>;
                 std::array<int, std::size(compass::directions)> table;
-                for (auto index = 0UZ; auto direction : compass::directions) {
+                for (auto index = 0UZ; auto const direction : compass::directions) {
                         table[index++] = pad(direction).stride();
                 }
                 return table;
