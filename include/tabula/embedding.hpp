@@ -6,8 +6,7 @@
 #ifndef TABULA_EMBEDDING_HPP
 #define TABULA_EMBEDDING_HPP
 
-#include <tabula/concepts.hpp>   // chequered
-#include <tabula/functional.hpp> // flip, idem, operator*
+#include <tabula/functional.hpp> // idem
 #include <tabula/padding.hpp>    // padding
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/vector.hpp>     // basic_vector
@@ -16,21 +15,11 @@
 
 namespace tabula {
 
-// A chequered grid numbers from the top left as draughts does, and any other grid from a1 as chess does.
-template<auto Grid>
-inline constexpr auto home_orientation = [] {
-        if constexpr (chequered<Grid>) {
-                return flip;
-        } else {
-                return idem;
-        }
-}();
-
 // Squares and lakes are given on Grid, and only the padded embedding sees them through the orientation.
 template<auto Grid, class Lake, padding Padding, class Orientation = decltype(idem)>
 class basic_embedding
 {
-        static constexpr auto orientation = Orientation() * home_orientation<Grid>;
+        static constexpr auto orientation = Orientation();
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
         {

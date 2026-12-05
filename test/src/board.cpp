@@ -6,7 +6,7 @@
 #include <tabula/board.hpp>          // basic_board
 #include <tabula/dihedral.hpp>       // d8
 #include <tabula/embedding.hpp>      // basic_embedding
-#include <tabula/games/chess.hpp>    // capablanca
+#include <tabula/games/chess.hpp>    // board, capablanca
 #include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9, mertens_cut_j10, turkish
 #include <tabula/games/stratego.hpp> // classic, l_attaque
 #include <tabula/padding.hpp>        // padding
@@ -36,11 +36,11 @@ constexpr auto highest_embedded() noexcept
         return highest;
 }
 
-template<auto Grid, class Lake, padding Padding>
-constexpr auto is_minimal(basic_board<Grid, Lake, Padding>) noexcept
+template<auto Grid, class Lake, padding Padding, class Origin>
+constexpr auto is_minimal(basic_board<Grid, Lake, Padding, Origin>) noexcept
 {
         return all_of(group::d8, [](auto g) {
-                return basic_board<Grid, Lake, Padding>::valid_size <= basic_embedding<Grid, Lake, Padding, decltype(g)>::valid_size;
+                return basic_board<Grid, Lake, Padding, Origin>::valid_size <= basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
         });
 }
 
@@ -83,6 +83,15 @@ BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
         static_assert(draughts_12x10::embedding::grid.width == 12);
         static_assert(draughts_10x12::embedding::grid.width == 12);
         BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(NotationNumbersFromTheGamesOrigin)
+{
+        using draughts::international;
+        BOOST_CHECK_EQUAL(international::sequential1(international::square(1, 9)), 1);
+        BOOST_CHECK_EQUAL(international::sequential1(international::square(0, 0)), 46);
+        BOOST_CHECK_EQUAL(chess::board::sequential0(chess::board::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(chess::board::sequential0(chess::board::square(7, 7)), 63);
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)

@@ -10,7 +10,7 @@
 #include <tabula/concepts.hpp>   // chequered
 #include <tabula/dihedral.hpp>   // d4c
 #include <tabula/embedding.hpp>  // basic_embedding
-#include <tabula/functional.hpp> // operator*, swap
+#include <tabula/functional.hpp> // idem, operator*, swap
 #include <tabula/padding.hpp>    // padding
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/tuple.hpp>      // min_element, transform
@@ -24,16 +24,17 @@
 
 namespace tabula {
 
-template<auto Grid, class Lake, padding Padding>
+// Origin turns a1 to where the game's notation starts numbering, and every orientation tried is composed onto it.
+template<auto Grid, class Lake, padding Padding, class Origin = decltype(idem)>
 struct basic_board
 {
         // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
         static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
 
         static constexpr auto orientation = std::get<min_element(transform(orientations, [](auto g) {
-                return basic_embedding<Grid, Lake, Padding, decltype(g)>::valid_size;
+                return basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
         }))>(orientations);
-        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation)>;
+        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
 
         static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
@@ -98,7 +99,7 @@ public:
 
         static constexpr auto sequential0(basic_square<Grid> square) noexcept
         {
-                return square.flip().index();
+                return Origin()(square).index();
         }
 
         static constexpr auto sequential1(basic_square<Grid> square) noexcept

@@ -14,16 +14,16 @@
 // A basic_board renders as its embedded squares, rank by rank from the top.
 // Specializing std::formatter on a program-defined type is the only mechanism
 // the standard offers for that, and [namespace.std]/2 expressly permits it.
-template<auto Grid, class Lake, tabula::padding Padding>
+template<auto Grid, class Lake, tabula::padding Padding, class Origin>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, see above
-struct std::formatter<tabula::basic_board<Grid, Lake, Padding>>
+struct std::formatter<tabula::basic_board<Grid, Lake, Padding, Origin>>
 {
         constexpr auto parse(auto& ctx)
         {
                 return ctx.begin();
         }
 
-        auto format(tabula::basic_board<Grid, Lake, Padding> const& board, auto& ctx) const
+        auto format(tabula::basic_board<Grid, Lake, Padding, Origin> const& board, auto& ctx) const
         {
                 for (auto rank : std::views::iota(0, board.height) | std::views::reverse) {
                         for (auto file : std::views::iota(0, board.width)) {
