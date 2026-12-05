@@ -43,13 +43,13 @@ struct std::formatter<tabula::basic_board<Grid, Lake, Padding, Origin>>
                                 if (auto const square = board.square(file, rank); board.is_valid(square)) {
                                         switch (label) {
                                                 case 'n':
-                                                        std::format_to(ctx.out(), "{:>4}", board.sequential1(square));
+                                                        std::format_to(ctx.out(), "{:>4}", board.numeric(square));
                                                         break;
                                                 case 'a':
-                                                        std::format_to(ctx.out(), "{:>4}", std::format("{:c}{}", static_cast<char>('a' + file), rank + 1));
+                                                        std::format_to(ctx.out(), "{:>4}", board.algebraic(square));
                                                         break;
                                                 default:
-                                                        std::format_to(ctx.out(), "{:>4}", board.embedded(square));
+                                                        std::format_to(ctx.out(), "{:>4}", board.embedding(square));
                                         }
                                 } else {
                                         std::format_to(ctx.out(), "{:>4}", "");

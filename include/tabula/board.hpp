@@ -20,6 +20,7 @@
 #include <cstddef>               // size_t
 #include <optional>              // optional
 #include <ranges>                // views
+#include <string>                // string, to_string
 #include <tuple>                 // get, tuple_cat
 
 namespace tabula {
@@ -34,18 +35,18 @@ struct basic_board
         static constexpr auto orientation = std::get<min_element(transform(orientations, [](auto g) {
                 return basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
         }))>(orientations);
-        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
+        using embedding_type              = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
 
-        static constexpr auto padded_grid = embedding::grid.pad(Padding);
+        static constexpr auto padded_grid = embedding_type::grid.pad(Padding);
 
         [[nodiscard]] static constexpr auto pad(basic_square<Grid> s) noexcept
         {
-                return embedding::pad(s);
+                return embedding_type::pad(s);
         }
 
         [[nodiscard]] static constexpr auto pad(basic_vector<Grid> v) noexcept
         {
-                return embedding::pad(v);
+                return embedding_type::pad(v);
         }
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
@@ -75,7 +76,7 @@ public:
         static constexpr auto padded_height = padded_grid.height;
         static constexpr auto padded_size   = padded_grid.size();
 
-        static constexpr auto valid_size = embedding::valid_size;
+        static constexpr auto valid_size = embedding_type::valid_size;
 
         static constexpr auto is_chequered = chequered<Grid>;
 
@@ -97,20 +98,24 @@ public:
                 return {file, rank};
         }
 
-        static constexpr auto sequential0(basic_square<Grid> square) noexcept
-        {
-                return Origin()(square).index();
-        }
-
-        static constexpr auto sequential1(basic_square<Grid> square) noexcept
-        {
-                return sequential0(square) + 1;
-        }
-
-        static constexpr auto embedded(basic_square<Grid> square) noexcept
+        // The bit that represents the square.
+        [[nodiscard]] static constexpr auto embedding(basic_square<Grid> square) noexcept
         {
                 assert(square.is_valid());
                 return *embedding_table[static_cast<std::size_t>(square.index())];
+        }
+
+        // The square's number in numeric notation, counted from 1 at the game's origin.
+        [[nodiscard]] static constexpr auto numeric(basic_square<Grid> square) noexcept
+        {
+                return Origin()(square).index() + 1;
+        }
+
+        // The square's name in algebraic notation, such as b10.
+        [[nodiscard]] static constexpr auto algebraic(basic_square<Grid> square)
+                -> std::string
+        {
+                return static_cast<char>('a' + square.file) + std::to_string(square.rank + 1);
         }
 
         static constexpr auto strides = [] {
