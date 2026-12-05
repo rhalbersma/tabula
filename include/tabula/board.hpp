@@ -35,18 +35,18 @@ struct basic_board
         static constexpr auto orientation = std::get<min_element(transform(orientations, [](auto g) {
                 return basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
         }))>(orientations);
-        using embedding_type              = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
+        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
 
-        static constexpr auto padded_grid = embedding_type::grid.pad(Padding);
+        static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
         [[nodiscard]] static constexpr auto pad(basic_square<Grid> s) noexcept
         {
-                return embedding_type::pad(s);
+                return embedding::pad(s);
         }
 
         [[nodiscard]] static constexpr auto pad(basic_vector<Grid> v) noexcept
         {
-                return embedding_type::pad(v);
+                return embedding::pad(v);
         }
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
@@ -76,7 +76,7 @@ public:
         static constexpr auto padded_height = padded_grid.height;
         static constexpr auto padded_size   = padded_grid.size();
 
-        static constexpr auto valid_size = embedding_type::valid_size;
+        static constexpr auto valid_size = embedding::valid_size;
 
         static constexpr auto is_chequered = chequered<Grid>;
 
@@ -99,7 +99,7 @@ public:
         }
 
         // The bit that represents the square.
-        [[nodiscard]] static constexpr auto embedding(basic_square<Grid> square) noexcept
+        [[nodiscard]] static constexpr auto embedded(basic_square<Grid> square) noexcept
         {
                 assert(square.is_valid());
                 return *embedding_table[static_cast<std::size_t>(square.index())];

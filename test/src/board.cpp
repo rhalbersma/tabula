@@ -24,13 +24,13 @@ using draughts_12x10 = basic_draughts<12, 10>;
 using draughts_10x12 = basic_draughts<10, 12>;
 
 template<class Board>
-constexpr auto highest_embedding() noexcept
+constexpr auto highest_embedded() noexcept
 {
         auto highest = -1;
         for (auto index : std::views::iota(0, Board::size)) {
                 auto const [file, rank] = Board::grid.coordinates(index);
                 if (auto const square = Board::square(file, rank); Board::is_valid(square)) {
-                        highest = std::max(highest, Board::embedding(square));
+                        highest = std::max(highest, Board::embedded(square));
                 }
         }
         return highest;
@@ -56,32 +56,32 @@ BOOST_AUTO_TEST_CASE(TwelveByTenDraughtsFitsSixtyFourBits)
 {
         static_assert(draughts_12x10::valid_size == 64);
         static_assert(draughts_10x12::valid_size == 64);
-        BOOST_CHECK_EQUAL(highest_embedding<draughts_12x10>(), 63);
-        BOOST_CHECK_EQUAL(highest_embedding<draughts_10x12>(), 63);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts_12x10>(), 63);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts_10x12>(), 63);
 }
 
 BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 {
         using board = draughts::international;
         static_assert(board::valid_size == 54);
-        BOOST_CHECK_EQUAL(board::embedding(board::square(1, 9)), 0);
-        BOOST_CHECK_EQUAL(board::embedding(board::square(0, 0)), 49);
-        BOOST_CHECK_EQUAL(board::embedding(board::square(8, 0)), 53);
+        BOOST_CHECK_EQUAL(board::embedded(board::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(board::embedded(board::square(0, 0)), 49);
+        BOOST_CHECK_EQUAL(board::embedded(board::square(8, 0)), 53);
 }
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
         using draughts::mertens_cut_j10;
         using draughts::turkish;
-        BOOST_CHECK_EQUAL(mertens_cut_j10::embedding(mertens_cut_j10::square(1, 9)), 0);
-        BOOST_CHECK_EQUAL(turkish::embedding(turkish::square(0, 0)), 0);
-        BOOST_CHECK_EQUAL(stratego::classic::embedding(stratego::classic::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(mertens_cut_j10::embedded(mertens_cut_j10::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(turkish::embedded(turkish::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(stratego::classic::embedded(stratego::classic::square(0, 0)), 0);
 }
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 {
-        static_assert(draughts_12x10::embedding_type::grid.width == 12);
-        static_assert(draughts_10x12::embedding_type::grid.width == 12);
+        static_assert(draughts_12x10::embedding::grid.width == 12);
+        static_assert(draughts_10x12::embedding::grid.width == 12);
         BOOST_CHECK(true);
 }
 
@@ -99,7 +99,7 @@ BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
 {
         static_assert(draughts::mertens_add_k9::valid_size == 56);
-        BOOST_CHECK_EQUAL(highest_embedding<draughts::mertens_add_k9>(), 55);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts::mertens_add_k9>(), 55);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

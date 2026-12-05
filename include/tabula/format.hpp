@@ -49,7 +49,7 @@ struct std::formatter<tabula::basic_board<Grid, Lake, Padding, Origin>>
                                                         std::format_to(ctx.out(), "{:>4}", board.algebraic(square));
                                                         break;
                                                 default:
-                                                        std::format_to(ctx.out(), "{:>4}", board.embedding(square));
+                                                        std::format_to(ctx.out(), "{:>4}", board.embedded(square));
                                         }
                                 } else {
                                         std::format_to(ctx.out(), "{:>4}", "");
