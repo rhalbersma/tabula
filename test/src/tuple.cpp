@@ -6,6 +6,7 @@
 #include <tabula/tuple.hpp>         // any_of_all, bool_c, int_c, remove_if, tuple_c
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <bitset>                   // bitset
+#include <climits>                  // CHAR_BIT
 #include <tuple>                    // tuple
 #include <type_traits>              // integral_constant, is_same_v
 
@@ -48,8 +49,9 @@ BOOST_AUTO_TEST_CASE(RemoveIfKeepsElementValues)
 
 BOOST_AUTO_TEST_CASE(AnyOfAllUnitesSets)
 {
-        constexpr auto bit = [](auto n) { return std::bitset<8>{}.set(n); };
-        BOOST_CHECK_EQUAL(any_of_all(tuple_c<int, 1, 3, 5>, bit), std::bitset<8>{0b0010'1010});
+        using bit_set      = std::bitset<CHAR_BIT>;
+        constexpr auto bit = [](auto n) { return bit_set{}.set(n); };
+        BOOST_CHECK_EQUAL(any_of_all(tuple_c<int, 1, 3, 5>, bit), bit_set{0b0010'1010});
 }
 
 BOOST_AUTO_TEST_CASE(AnyOfAllCallsEveryPredicate)
