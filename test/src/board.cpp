@@ -57,10 +57,21 @@ BOOST_AUTO_TEST_CASE(TwelveByTenDraughtsFitsSixtyFourBits)
         BOOST_CHECK(true);
 }
 
-BOOST_AUTO_TEST_CASE(InternationalDraughtsTakesTheQuarterTurn)
+BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 {
-        static_assert(draughts::international::min == 1);
-        static_assert(draughts::international::valid_size == 54);
+        using board = draughts::international;
+        static_assert(board::min == 5);
+        static_assert(board::valid_size == 54);
+        static_assert(board::embedded(board::square(1, 9)) == 0);
+        static_assert(board::embedded(board::square(0, 0)) == 49);
+        static_assert(board::embedded(board::square(8, 0)) == 53);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
+{
+        static_assert(basic_draughts<12, 10>::min == 5);
+        static_assert(basic_draughts<10, 12>::min == 1);
         BOOST_CHECK(true);
 }
 

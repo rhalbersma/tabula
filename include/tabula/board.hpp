@@ -19,18 +19,23 @@
 #include <cstddef>               // size_t
 #include <optional>              // optional
 #include <ranges>                // views
+#include <tuple>                 // get
 
 namespace tabula {
 
 template<auto Grid, class Lake, padding Padding>
 struct basic_board
 {
-        static constexpr auto min = min_element(
-                transform(tuple_c<int, 0, 1, 2, 3, 4, 5, 6, 7>, [](auto orientation) {
+        // Indices into group::d8, the four that keep ranks as rows first, so a tie never transposes the board.
+        static constexpr auto orientations = tuple_c<int, 0, 5, 7, 2, 1, 3, 4, 6>;
+
+        static constexpr auto min = std::get<min_element(
+                transform(orientations, [](auto orientation) {
                         return basic_embedding<Grid, Lake, Padding, orientation>::valid_size;
                 })
-        );
-        using embedding = basic_embedding<Grid, Lake, Padding, min>;
+        )>(orientations)
+                                            .value;
+        using embedding           = basic_embedding<Grid, Lake, Padding, min>;
 
         static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
