@@ -6,7 +6,7 @@
 #include <tabula/board.hpp>          // basic_board
 #include <tabula/embedding.hpp>      // basic_embedding
 #include <tabula/games/chess.hpp>    // capablanca
-#include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9
+#include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9, mertens_cut_j10, turkish
 #include <tabula/games/stratego.hpp> // classic, l_attaque
 #include <tabula/padding.hpp>        // padding
 #include <tabula/tuple.hpp>          // all_of, tuple_c
@@ -65,6 +65,14 @@ BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
         static_assert(board::embedded(board::square(1, 9)) == 0);
         static_assert(board::embedded(board::square(0, 0)) == 49);
         static_assert(board::embedded(board::square(8, 0)) == 53);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
+{
+        static_assert(draughts::mertens_cut_j10::min == 5);
+        static_assert(draughts::turkish::min == 0);
+        static_assert(stratego::classic::min == 0);
         BOOST_CHECK(true);
 }
 
