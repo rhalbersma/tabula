@@ -12,13 +12,16 @@
 #include <tabula/padding.hpp>        // padding
 #include <tabula/tuple.hpp>          // all_of
 #include <boost/mp11/list.hpp>       // mp_list
-#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                 // max
 #include <ranges>                    // iota
 
 using namespace tabula;
 
 BOOST_AUTO_TEST_SUITE(Board)
+
+using draughts_12x10 = basic_draughts<12, 10>;
+using draughts_10x12 = basic_draughts<10, 12>;
 
 template<class Board>
 constexpr auto highest_embedded() noexcept
@@ -41,7 +44,7 @@ constexpr auto is_minimal(basic_board<Grid, Lake, Padding>) noexcept
         });
 }
 
-using boards = boost::mp11::mp_list<basic_draughts<12, 10>, basic_draughts<10, 12>, draughts::international, draughts::mertens_add_k9, stratego::classic, stratego::l_attaque, chess::capablanca>;
+using boards = boost::mp11::mp_list<draughts_12x10, draughts_10x12, draughts::international, draughts::mertens_add_k9, stratego::classic, stratego::l_attaque, chess::capablanca>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheOrientationMinimizesTheValidSize, Board, boards)
 {
@@ -51,44 +54,41 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TheOrientationMinimizesTheValidSize, Board, boards
 
 BOOST_AUTO_TEST_CASE(TwelveByTenDraughtsFitsSixtyFourBits)
 {
-        static_assert(basic_draughts<12, 10>::valid_size == 64);
-        static_assert(basic_draughts<10, 12>::valid_size == 64);
-        static_assert(highest_embedded<basic_draughts<12, 10>>() == 63);
-        static_assert(highest_embedded<basic_draughts<10, 12>>() == 63);
-        BOOST_CHECK(true);
+        static_assert(draughts_12x10::valid_size == 64);
+        static_assert(draughts_10x12::valid_size == 64);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts_12x10>(), 63);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts_10x12>(), 63);
 }
 
 BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 {
         using board = draughts::international;
         static_assert(board::valid_size == 54);
-        static_assert(board::embedded(board::square(1, 9)) == 0);
-        static_assert(board::embedded(board::square(0, 0)) == 49);
-        static_assert(board::embedded(board::square(8, 0)) == 53);
-        BOOST_CHECK(true);
+        BOOST_CHECK_EQUAL(board::embedded(board::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(board::embedded(board::square(0, 0)), 49);
+        BOOST_CHECK_EQUAL(board::embedded(board::square(8, 0)), 53);
 }
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
         using draughts::mertens_cut_j10;
         using draughts::turkish;
-        static_assert(mertens_cut_j10::embedded(mertens_cut_j10::square(1, 9)) == 0);
-        static_assert(turkish::embedded(turkish::square(0, 0)) == 0);
-        static_assert(stratego::classic::embedded(stratego::classic::square(0, 0)) == 0);
-        BOOST_CHECK(true);
+        BOOST_CHECK_EQUAL(mertens_cut_j10::embedded(mertens_cut_j10::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(turkish::embedded(turkish::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(stratego::classic::embedded(stratego::classic::square(0, 0)), 0);
 }
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 {
-        static_assert(basic_draughts<12, 10>::embedding::grid.width == 12);
-        static_assert(basic_draughts<10, 12>::embedding::grid.width == 12);
+        static_assert(draughts_12x10::embedding::grid.width == 12);
+        static_assert(draughts_10x12::embedding::grid.width == 12);
         BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
 {
         static_assert(draughts::mertens_add_k9::valid_size == 56);
-        BOOST_CHECK(true);
+        BOOST_CHECK_EQUAL(highest_embedded<draughts::mertens_add_k9>(), 55);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

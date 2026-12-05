@@ -41,5 +41,5 @@ jobs:
       #
       # Both were established by bisecting against this job, not read off a
       # report: gcovr names the percentages but nothing outside CI can see them.
-      fail_under_line: 55.5
-      fail_under_branch: 18.2
+      fail_under_line: 72.8
+      fail_under_branch: 34.3
