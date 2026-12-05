@@ -8,7 +8,7 @@
 
 #include <functional>  // less
 #include <tuple>       // apply, tuple, tuple_cat
-#include <type_traits> // bool_constant, conditional_t, integral_constant
+#include <type_traits> // bool_constant, common_type_t, conditional_t, integral_constant, invoke_result_t, is_empty_v
 
 namespace tabula {
 
@@ -63,24 +63,38 @@ constexpr auto for_each(auto tup, auto fun) noexcept
                           tup);
 }
 
+// Every element's answer folded with |, without short-circuit: a union where the answers are sets.
 [[nodiscard]] constexpr auto any_of_all(auto tup, auto pred) noexcept
-        -> bool
 {
         return std::apply([=](auto... args) {
-                return (... | pred(args));
+                return static_cast<std::common_type_t<decltype(pred(args))...>>((... | pred(args)));
         },
                           tup);
 }
 
+// Whether Pred removes an Arg: by its result type's value, as for bool_c<B>, else by calling it on an empty Arg.
+template<class Pred, class Arg>
+inline constexpr auto removes = [] -> bool {
+        using result = std::invoke_result_t<Pred, Arg>;
+        if constexpr (requires { result::value; }) {
+                return result::value;
+        } else {
+                static_assert(std::is_empty_v<Arg>, "a predicate answering in its value needs an element empty of state, such as an integral_constant");
+                return Pred()(Arg());
+        }
+}();
+
+// The result's type depends on which elements go, so each answer is a constant: see removes.
 [[nodiscard]] constexpr auto remove_if(auto tup, auto pred) noexcept
 {
         return std::apply([=](auto... args) {
-                return std::tuple_cat(
-                        std::conditional_t<
-                                pred(args),
-                                std::tuple<>,
-                                std::tuple<decltype(args)>>{}...
-                );
+                return std::tuple_cat([=] -> std::conditional_t<removes<decltype(pred), decltype(args)>, std::tuple<>, std::tuple<decltype(args)>> {
+                        if constexpr (removes<decltype(pred), decltype(args)>) {
+                                return {};
+                        } else {
+                                return {args};
+                        }
+                }()...);
         },
                           tup);
 }
