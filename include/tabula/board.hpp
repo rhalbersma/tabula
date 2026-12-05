@@ -26,14 +26,8 @@ namespace tabula {
 template<auto Grid, class Lake, padding Padding>
 struct basic_board
 {
-        // Indices into group::d8 by preference: ranks as rows, from the top left on a chequered grid, else from a1.
-        static constexpr auto orientations = [] {
-                if constexpr (chequered<Grid>) {
-                        return tuple_c<int, 5, 0, 7, 2, 1, 3, 4, 6>;
-                } else {
-                        return tuple_c<int, 0, 5, 7, 2, 1, 3, 4, 6>;
-                }
-        }();
+        // Indices into group::d8, the four that keep ranks as rows first, so a tie never transposes the board.
+        static constexpr auto orientations = tuple_c<int, 0, 5, 7, 2, 1, 3, 4, 6>;
 
         static constexpr auto preferred_min = min_element(
                 transform(orientations, [](auto orientation) {

@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(TwelveByTenDraughtsFitsSixtyFourBits)
 BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 {
         using board = draughts::international;
-        static_assert(board::min == 5);
+        static_assert(board::min == 0);
         static_assert(board::valid_size == 54);
         static_assert(board::embedded(board::square(1, 9)) == 0);
         static_assert(board::embedded(board::square(0, 0)) == 49);
@@ -70,16 +70,18 @@ BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
-        static_assert(draughts::mertens_cut_j10::min == 5);
-        static_assert(draughts::turkish::min == 0);
-        static_assert(stratego::classic::min == 0);
+        using draughts::mertens_cut_j10;
+        using draughts::turkish;
+        static_assert(mertens_cut_j10::min == 0 and mertens_cut_j10::embedded(mertens_cut_j10::square(1, 9)) == 0);
+        static_assert(turkish::min == 0 and turkish::embedded(turkish::square(0, 0)) == 0);
+        static_assert(stratego::classic::min == 0 and stratego::classic::embedded(stratego::classic::square(0, 0)) == 0);
         BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 {
-        static_assert(basic_draughts<12, 10>::min == 5);
-        static_assert(basic_draughts<10, 12>::min == 1);
+        static_assert(basic_draughts<12, 10>::min == 0);
+        static_assert(basic_draughts<10, 12>::min == 4);
         BOOST_CHECK(true);
 }
 
