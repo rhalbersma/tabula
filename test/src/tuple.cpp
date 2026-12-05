@@ -31,6 +31,13 @@ BOOST_AUTO_TEST_CASE(RemoveIfCanRemoveAllOrNone)
         BOOST_CHECK(true);
 }
 
+BOOST_AUTO_TEST_CASE(RemoveIfTakesABoolPredicateOverConstants)
+{
+        constexpr auto rest = remove_if(tuple_c<int, 1, 2, 3>, [](auto n) { return n == int_c<2>; });
+        static_assert(std::is_same_v<decltype(rest), std::tuple<std::integral_constant<int, 1>, std::integral_constant<int, 3>> const>);
+        BOOST_CHECK(true);
+}
+
 BOOST_AUTO_TEST_CASE(RemoveIfKeepsElementValues)
 {
         constexpr auto kept = remove_if(std::tuple{int_c<2>, 3, int_c<4>}, is_constant);
