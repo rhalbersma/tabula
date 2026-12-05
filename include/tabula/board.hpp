@@ -8,12 +8,11 @@
 
 #include <tabula/compass.hpp>    // basic_compass
 #include <tabula/concepts.hpp>   // chequered
-#include <tabula/dihedral.hpp>   // d8
 #include <tabula/embedding.hpp>  // basic_embedding
 #include <tabula/functional.hpp> //
 #include <tabula/padding.hpp>    // padding
 #include <tabula/square.hpp>     // basic_square
-#include <tabula/tuple.hpp>      // min_element, transform
+#include <tabula/tuple.hpp>      // min_element, transform, tuple_c
 #include <tabula/vector.hpp>     // basic_vector
 #include <array>                 // array
 #include <cassert>               // assert
@@ -27,23 +26,22 @@ template<auto Grid, class Lake, padding Padding>
 struct basic_board
 {
         static constexpr auto min = min_element(
-                transform(group::d8, [](auto orientation) {
-                        return basic_embedding<orientation(Grid), Lake, Padding>::valid_size;
+                transform(tuple_c<int, 0, 1, 2, 3, 4, 5, 6, 7>, [](auto orientation) {
+                        return basic_embedding<Grid, Lake, Padding, orientation>::valid_size;
                 })
         );
-        static constexpr auto orientation = std::get<0>(group::d8);
-        using embedding                   = basic_embedding<orientation(Grid), Lake, Padding>;
+        using embedding = basic_embedding<Grid, Lake, Padding, min>;
 
         static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
         [[nodiscard]] static constexpr auto pad(basic_square<Grid> s) noexcept
         {
-                return embedding::pad(orientation(s));
+                return embedding::pad(s);
         }
 
         [[nodiscard]] static constexpr auto pad(basic_vector<Grid> v) noexcept
         {
-                return embedding::pad(orientation(v));
+                return embedding::pad(v);
         }
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
