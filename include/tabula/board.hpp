@@ -13,7 +13,6 @@
 #include <tabula/functional.hpp> // operator*, swap
 #include <tabula/grids.hpp>      // chequer, rectangle
 #include <tabula/padding.hpp>    // padding
-#include <tabula/ray.hpp>        // basic_rays
 #include <tabula/region.hpp>     // region
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/tuple.hpp>      // min_element, transform
@@ -25,7 +24,6 @@
 #include <limits>                // numeric_limits
 #include <optional>              // optional
 #include <ranges>                // views
-#include <span>                  // span
 #include <string>                // string
 #include <string_view>           // string_view
 #include <system_error>          // errc
@@ -234,13 +232,6 @@ public:
                 auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), square.rank + 1);
                 assert(error == std::errc{});
                 return {name.data(), end};
-        }
-
-        // The embedded bits a slider passes from a square in one direction, nearest first, computed on first use.
-        [[nodiscard]] static constexpr auto rays(basic_square<grid> from, std::size_t direction) noexcept
-                -> std::span<int const>
-        {
-                return basic_rays<basic_board>::ray(from, direction);
         }
 
         static constexpr auto strides = [] -> std::array<int, std::size(basic_compass<grid>::directions)> {

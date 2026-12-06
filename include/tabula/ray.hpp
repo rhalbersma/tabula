@@ -6,11 +6,11 @@
 #ifndef TABULA_RAY_HPP
 #define TABULA_RAY_HPP
 
+#include <tabula/board.hpp>   // basic_board, board
 #include <tabula/compass.hpp> // basic_compass
 #include <tabula/square.hpp>  // basic_square
 #include <algorithm>          // max
 #include <array>              // array
-#include <cassert>            // assert
 #include <cstddef>            // size_t
 #include <iterator>           // size
 #include <ranges>             // iota
@@ -18,55 +18,61 @@
 
 namespace tabula {
 
-// The embedded bits a slider passes from a square in one direction, nearest first, up to the first invalid square.
-template<class Board>
-class basic_rays
+// The embedded bits a slider passes in one direction, nearest first, up to the first invalid square.
+template<std::size_t Capacity>
+struct basic_ray_bits
 {
-        static constexpr auto grid = Board::grid;
-        using compass              = basic_compass<grid>;
-        using square_type          = basic_square<grid>;
+        std::array<int, Capacity> bits{};
+        std::size_t length = 0;
+};
 
-        static constexpr auto directions = std::size(compass::directions);
-
+template<class Board>
+[[nodiscard]] consteval auto make_ray_bits() noexcept
+{
+        using compass             = basic_compass<Board::grid>;
+        constexpr auto directions = std::size(compass::directions);
         // No step moves less than one file or rank, so no ray outruns the board's longer side.
-        static constexpr auto capacity = static_cast<std::size_t>(std::max(grid.width, grid.height) - 1);
+        constexpr auto capacity    = static_cast<std::size_t>(std::max(Board::width, Board::height) - 1);
+        constexpr auto padded_size = static_cast<std::size_t>(Board::padded_size);
+        using table_type           = std::array<std::array<basic_ray_bits<capacity>, padded_size>, directions>;
 
-        struct bits_type
-        {
-                std::array<int, capacity> bits{};
-                std::size_t length = 0;
-        };
-
-        using table_type = std::array<std::array<bits_type, directions>, static_cast<std::size_t>(grid.size())>;
-
-        static constexpr auto table = [] -> table_type {
-                auto result = table_type{};
-                for (auto const index : std::views::iota(0, grid.size())) {
-                        auto const [file, rank] = grid.coordinates(index);
-                        auto const from         = square_type{file, rank};
-                        if (not Board::is_valid(from)) {
-                                continue;
-                        }
-                        for (auto const direction : std::views::iota(0UZ, directions)) {
-                                auto& r = result[static_cast<std::size_t>(index)][direction];
-                                for (auto to = from + compass::directions[direction]; Board::is_valid(to); to += compass::directions[direction]) {
-                                        r.bits[r.length++] = Board::to_embedded(to);
-                                }
+        auto table = table_type{};
+        for (auto const index : std::views::iota(0, Board::size)) {
+                auto const [file, rank] = Board::grid.coordinates(index);
+                auto const from         = basic_square<Board::grid>{file, rank};
+                if (not Board::is_valid(from)) {
+                        continue;
+                }
+                for (auto const direction : std::views::iota(0UZ, directions)) {
+                        auto& ray = table[direction][static_cast<std::size_t>(Board::to_embedded(from))];
+                        for (auto to = from + compass::directions[direction]; Board::is_valid(to); to += compass::directions[direction]) {
+                                ray.bits[ray.length++] = Board::to_embedded(to);
                         }
                 }
-                return result;
-        }();
-
-public:
-        [[nodiscard]] static constexpr auto ray(square_type from, std::size_t direction) noexcept
-                -> std::span<int const>
-        {
-                assert(Board::is_valid(from));
-                assert(direction < directions);
-                auto const& r = table[static_cast<std::size_t>(from.index())][direction];
-                return {r.bits.data(), r.length};
         }
-};
+        return table;
+}
+
+// The storage that rays<B> views, indexed as it is; built on first use.
+template<board B>
+inline constexpr auto ray_bits = make_ray_bits<basic_board<B>>();
+
+template<board B>
+[[nodiscard]] consteval auto make_rays() noexcept
+{
+        auto table = std::array<std::array<std::span<int const>, ray_bits<B>[0].size()>, ray_bits<B>.size()>{};
+        for (auto const direction : std::views::iota(0UZ, table.size())) {
+                for (auto const bit : std::views::iota(0UZ, table[direction].size())) {
+                        auto const& ray       = ray_bits<B>[direction][bit];
+                        table[direction][bit] = std::span<int const>(ray.bits.data(), ray.length);
+                }
+        }
+        return table;
+}
+
+// Indexed by compass direction, then by the embedded bit of the square the slider starts from; built on first use.
+template<board B>
+inline constexpr auto rays = make_rays<B>();
 
 } // namespace tabula
 
