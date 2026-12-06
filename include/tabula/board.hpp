@@ -38,13 +38,13 @@ namespace tabula {
 // The parity of a board whose every square is playable, such as chess's, rather than one colour of a chequer.
 inline constexpr int no_parity = -1;
 
-// What a game says about its board: the squares it plays on, their colour, the padding around them and where numbering starts.
+// What a game says about its board: its squares, their colour, the padding around them and where numbering starts.
 struct board
 {
         tabula::region region;
-        int parity             = no_parity;
+        int parity              = no_parity;
         tabula::padding padding = {};
-        dihedral origin        = dihedral::identity;
+        dihedral origin         = dihedral::identity;
 
         [[nodiscard]] friend constexpr auto operator==(board const&, board const&) noexcept -> bool = default;
 };
@@ -58,7 +58,7 @@ struct basic_board
         static_assert(B.parity == no_parity or B.parity == 0 or B.parity == 1, "a board's parity is no_parity, 0 or 1");
         static_assert(B.region.is_well_formed(), "a region's terms are ordered, start at a1 and cut squares in one notation");
 
-        static constexpr auto grid = [] {
+        static constexpr auto grid = [] -> auto {
                 if constexpr (B.parity == no_parity) {
                         return rectangle{.width = B.region.width(), .height = B.region.height()};
                 } else {
@@ -146,7 +146,6 @@ public:
                 return table;
         }();
 
-public:
         static constexpr auto width  = grid.width;
         static constexpr auto height = grid.height;
         static constexpr auto size   = grid.size();

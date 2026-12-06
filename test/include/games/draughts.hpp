@@ -43,7 +43,7 @@ using spantsiretti = basic_draughts<10, 8>;
 template<int Width, int Height>
 using ktar = basic_draughts<Width, Height, 0>;
 
-// Removing square 5, which is j10, or adding square k9 to the 10x10 board yields a winning endgame of 3 kings vs 1 king.
+// Cutting square 5, which is j10, or adding k9 to the 10x10 board yields a winning endgame of 3 kings vs 1 king.
 using mertens_cut_5   = tabula::basic_board<draughts_board(tabula::rect(10, 10) - 5)>;
 using mertens_cut_j10 = tabula::basic_board<draughts_board(tabula::rect(10, 10) - "j10")>;
 using mertens_add_k9  = tabula::basic_board<draughts_board(tabula::rect(10, 10) + "k9")>;

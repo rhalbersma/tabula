@@ -49,6 +49,7 @@ struct square_id
                 rank -= 1;
         }
 
+        // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): file before rank, as algebraic notation names a square
         [[nodiscard]] static constexpr auto at(int file, int rank) noexcept
                 -> square_id
         {
@@ -145,15 +146,15 @@ struct region
         [[nodiscard]] friend constexpr auto operator==(region const&, region const&) noexcept -> bool = default;
 
         constexpr auto push(bool is_added, rect area)
-                -> region&
+                -> void
         {
-                return push({.is_added = is_added, .is_square = false, .area = area, .square = {}});
+                push({.is_added = is_added, .is_square = false, .area = area, .square = {}});
         }
 
         constexpr auto push(bool is_added, square_id square)
-                -> region&
+                -> void
         {
-                return push({.is_added = is_added, .is_square = true, .area = {}, .square = square});
+                push({.is_added = is_added, .is_square = true, .area = {}, .square = square});
         }
 
         [[nodiscard]] constexpr auto used() const noexcept
@@ -226,7 +227,7 @@ struct region
                 return any_added and low_file == 0 and low_rank == 0 and (cuts(numbered) or cuts(named));
         }
 
-        // Whether each named square is a playable square of the grid, each number within its size, and each rect within its bounds.
+        // Whether each named square is playable on the grid, each number within its size and each rect within its bounds.
         [[nodiscard]] constexpr auto is_on(auto grid) const noexcept
         {
                 auto const in_bounds = [=](square_id corner) -> bool {
@@ -242,38 +243,41 @@ struct region
 
 private:
         constexpr auto push(region_term term)
-                -> region&
+                -> void
         {
                 if (size == capacity) {
                         throw std::length_error("a region holds at most eight terms");
                 }
                 terms[size++] = term;
-                return *this;
         }
 };
 
 [[nodiscard]] constexpr auto operator+(region lhs, rect rhs)
         -> region
 {
-        return lhs.push(true, rhs);
+        lhs.push(true, rhs);
+        return lhs;
 }
 
 [[nodiscard]] constexpr auto operator+(region lhs, square_id rhs)
         -> region
 {
-        return lhs.push(true, rhs);
+        lhs.push(true, rhs);
+        return lhs;
 }
 
 [[nodiscard]] constexpr auto operator-(region lhs, rect rhs)
         -> region
 {
-        return lhs.push(false, rhs);
+        lhs.push(false, rhs);
+        return lhs;
 }
 
 [[nodiscard]] constexpr auto operator-(region lhs, square_id rhs)
         -> region
 {
-        return lhs.push(false, rhs);
+        lhs.push(false, rhs);
+        return lhs;
 }
 
 } // namespace tabula

@@ -39,7 +39,8 @@ auto main() -> int
                 // stratego
                 basic_board<plain(rect(9, 10) - rect("c5", "c6") - rect("e5", "e6") - rect("g5", "g6"), pad_right(1))>{}, basic_board<plain(rect(10, 10) - rect("c5", "d6") - rect("g5", "h6"), pad_right(1))>{}, basic_board<plain(rect(8, 8) - rect("c4", "c5") - rect("f4", "f5"), pad_right(1))>{},
                 // chess
-                basic_board<plain(rect(8, 8))>{}, basic_board<plain(rect(8, 8), pad_boxed(2, 1))>{}, basic_board<plain(rect(8, 8), padding{.top = 2, .right = 4, .bottom = 2, .left = 3})>{}, basic_board<plain(rect(8, 8), padding{.top = 2, .right = 3, .bottom = 2, .left = 4})>{}, basic_board<plain(rect(8, 8), padding{.top = 4, .right = 4, .bottom = 3, .left = 3})>{}, basic_board<plain(rect(8, 8), pad_right(8))>{}, basic_board<plain(rect(8, 8), pad_boxed(2, 4))>{}, basic_board<plain(rect(8, 8), pad_boxed(4, 4))>{}, basic_board<plain(rect(10, 8), pad_boxed(2, 1))>{}, basic_board<plain(rect(10, 10), pad_boxed(2, 1))>{}};
+                basic_board<plain(rect(8, 8))>{}, basic_board<plain(rect(8, 8), pad_boxed(2, 1))>{}, basic_board<plain(rect(8, 8), padding{.top = 2, .right = 4, .bottom = 2, .left = 3})>{}, basic_board<plain(rect(8, 8), padding{.top = 2, .right = 3, .bottom = 2, .left = 4})>{}, basic_board<plain(rect(8, 8), padding{.top = 4, .right = 4, .bottom = 3, .left = 3})>{}, basic_board<plain(rect(8, 8), pad_right(8))>{}, basic_board<plain(rect(8, 8), pad_boxed(2, 4))>{}, basic_board<plain(rect(8, 8), pad_boxed(4, 4))>{}, basic_board<plain(rect(10, 8), pad_boxed(2, 1))>{}, basic_board<plain(rect(10, 10), pad_boxed(2, 1))>{}
+        };
 
         for_each(boards, [](auto b) {
                 std::println("{}\n", b);

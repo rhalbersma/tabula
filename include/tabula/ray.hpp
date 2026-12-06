@@ -18,7 +18,7 @@
 
 namespace tabula {
 
-// The embedded bits a slider passes from a square in one compass direction, nearest first, up to the first invalid square.
+// The embedded bits a slider passes from a square in one direction, nearest first, up to the first invalid square.
 template<class Board>
 class basic_rays
 {

@@ -44,7 +44,7 @@ constexpr auto highest_embedded() noexcept
 template<class Board>
 constexpr auto is_minimal() noexcept
 {
-        using embedding = typename Board::embedding;
+        using embedding = Board::embedding;
         return all_of(group::d8, [](auto g) {
                 return Board::valid_size <= basic_embedding<Board::grid, typename embedding::lake_type, Board::spec.padding, decltype(g)>::valid_size;
         });
@@ -145,11 +145,14 @@ BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
         BOOST_CHECK(not named::is_valid(named::square(9, 9)));
 }
 
+constexpr auto ten_by_ten = draughts::international::spec.region;
+constexpr auto j10        = 5;
+constexpr auto hole       = 32;
+
 BOOST_AUTO_TEST_CASE(ALakeKeepsItsNumber)
 {
         using draughts::international;
-        constexpr auto hole = 32;
-        using holed         = basic_board<draughts_board(rect(10, 10) - hole)>;
+        using holed = basic_board<draughts_board(ten_by_ten - hole)>;
         static_assert(not holed::is_valid(international::from_numeric(hole)));
         static_assert(holed::is_valid(international::from_numeric(hole - 1)) and holed::is_valid(international::from_numeric(hole + 1)));
         BOOST_CHECK(holed::from_numeric(hole + 1) == international::from_numeric(hole + 1));
@@ -157,18 +160,19 @@ BOOST_AUTO_TEST_CASE(ALakeKeepsItsNumber)
 
 BOOST_AUTO_TEST_CASE(ARegionCutsItsSquaresInOneNotation)
 {
-        static_assert((rect(10, 10) - 5 - 32).is_well_formed());
-        static_assert((rect(10, 10) - "c5" - rect("f5", "g6")).is_well_formed());
-        static_assert(not(rect(10, 10) - 5 - "j10").is_well_formed());
+        static_assert((ten_by_ten - j10 - hole).is_well_formed());
+        static_assert((ten_by_ten - "c5" - rect("f5", "g6")).is_well_formed());
+        static_assert(not(ten_by_ten - j10 - "j10").is_well_formed());
         BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(ARegionAddsBlocksAndNamedSquaresFromA1)
 {
-        static_assert((rect(10, 10) + "k9").is_well_formed());
-        static_assert((rect(10, 10) + "k9").width() == 11 and (rect(10, 10) + "k9").height() == 10);
+        using draughts::international;
+        static_assert((ten_by_ten + "k9").is_well_formed());
+        static_assert((ten_by_ten + "k9").width() == international::width + 1 and (ten_by_ten + "k9").height() == international::height);
         // A number counts squares on a board that the added terms are still defining.
-        static_assert(not(rect(10, 10) + 55).is_well_formed());
+        static_assert(not(ten_by_ten + j10).is_well_formed());
         static_assert(not region(rect("c3", "h8")).is_well_formed());
         static_assert(not region(rect("d6", "c5")).is_well_formed());
         BOOST_CHECK(true);
@@ -176,20 +180,20 @@ BOOST_AUTO_TEST_CASE(ARegionAddsBlocksAndNamedSquaresFromA1)
 
 BOOST_AUTO_TEST_CASE(ASizeOnlyAdds)
 {
-        // rect(2, 2) is the block a1 to b2, which a cut would read as the corners of a block.
-        static_assert(not(rect(10, 10) - rect(2, 2)).is_well_formed());
-        static_assert((rect(10, 10) - rect("a1", "b2")).is_well_formed());
+        // A cut of rect(2, 2) could be read as squares 2 and 2, so a cut names its corners.
+        static_assert(not(ten_by_ten - rect(2, 2)).is_well_formed());
+        static_assert((ten_by_ten - rect("a1", "b2")).is_well_formed());
         BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 {
         using draughts::international;
-        static_assert((rect(10, 10) - "j10").is_on(international::grid));
+        static_assert((ten_by_ten - "j10").is_on(international::grid));
         // j9 is inside the 10x10 bounds but a light square, so a lake there would remove nothing.
-        static_assert(not(rect(10, 10) - "j9").is_on(international::grid));
+        static_assert(not(ten_by_ten - "j9").is_on(international::grid));
         constexpr auto last = international::grid.size();
-        static_assert((rect(10, 10) - last).is_on(international::grid) and not(rect(10, 10) - (last + 1)).is_on(international::grid));
+        static_assert((ten_by_ten - last).is_on(international::grid) and not(ten_by_ten - (last + 1)).is_on(international::grid));
         BOOST_CHECK(true);
 }
 

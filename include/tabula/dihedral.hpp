@@ -8,12 +8,23 @@
 
 #include <tabula/functional.hpp> // operator*, idem, flip, flop, swap
 #include <tabula/tuple.hpp>      // all_of
+#include <cstdint>               // uint8_t
 #include <tuple>                 // get, tuple
 
 namespace tabula {
 
 // An element of D8 by name, in the order group::d8 lists them, so a board's origin is a value rather than a type.
-enum struct dihedral { identity, rotate90, rotate180, rotate270, mirror_diagonal, mirror_vertical, mirror_antidiagonal, mirror_horizontal };
+enum struct dihedral : std::uint8_t
+{
+        identity,
+        rotate90,
+        rotate180,
+        rotate270,
+        mirror_diagonal,
+        mirror_vertical,
+        mirror_antidiagonal,
+        mirror_horizontal,
+};
 
 } // namespace tabula
 
