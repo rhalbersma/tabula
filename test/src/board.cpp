@@ -163,6 +163,16 @@ BOOST_AUTO_TEST_CASE(ALakeNamesItsSquaresInOneNotation)
         BOOST_CHECK(not(one_notation<5, "j10">));
 }
 
+BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
+{
+        using draughts::international;
+        static_assert(basic_lake<"j10">::is_on(international::grid));
+        // j9 is inside the 10x10 bounds but a light square, so a lake there would remove nothing.
+        static_assert(not basic_lake<"j9">::is_on(international::grid));
+        constexpr auto last = international::grid.size();
+        static_assert(basic_lake<last>::is_on(international::grid) and not basic_lake<last + 1>::is_on(international::grid));
+}
+
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
 {
         constexpr auto squares_and_ghosts = 56;
