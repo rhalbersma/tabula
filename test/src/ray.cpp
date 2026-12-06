@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TheRayStopsAtTheFirstInvalidSquare, Board, boards)
 
 BOOST_AUTO_TEST_CASE(ARookOnACornerSeesSevenSquaresAlongEachEdge)
 {
-        using board   = chess::board;
+        using chess::board;
         using compass = basic_compass<board::grid>;
         auto const a1 = board::square(0, 0);
         BOOST_CHECK_EQUAL(rays<board>(a1, compass::N).size(), 7);
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE(ARookOnACornerSeesSevenSquaresAlongEachEdge)
 
 BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
 {
-        using board         = chess::board;
+        using chess::board;
         using compass       = basic_compass<board::grid>;
         auto const d4       = board::square(3, 3);
         auto const ne       = rays<board>(d4, compass::NE);
@@ -83,21 +83,21 @@ BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
 
 BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 {
-        using board      = stratego::classic;
-        using compass    = basic_compass<board::grid>;
-        auto const c1    = board::square(2, 0);
-        auto const c4    = board::square(2, 3);
-        auto const north = rays<board>(c1, compass::N);
+        using stratego::classic;
+        using compass    = basic_compass<classic::grid>;
+        auto const c1    = classic::square(2, 0);
+        auto const c4    = classic::square(2, 3);
+        auto const north = rays<classic>(c1, compass::N);
         BOOST_CHECK_EQUAL(north.size(), 3);
-        BOOST_CHECK_EQUAL(north.back(), board::embedded(c4));
+        BOOST_CHECK_EQUAL(north.back(), classic::embedded(c4));
 }
 
 BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)
 {
-        using board   = draughts::international;
-        using compass = basic_compass<board::grid>;
-        auto const a1 = board::square(0, 0);
-        BOOST_CHECK_EQUAL(rays<board>(a1, compass::NE).size(), 9);
+        using draughts::international;
+        using compass = basic_compass<international::grid>;
+        auto const a1 = international::square(0, 0);
+        BOOST_CHECK_EQUAL(rays<international>(a1, compass::NE).size(), 9);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
