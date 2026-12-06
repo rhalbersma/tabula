@@ -17,10 +17,14 @@
 #include <tabula/vector.hpp>     // basic_vector
 #include <array>                 // array
 #include <cassert>               // assert
+#include <charconv>              // from_chars, to_chars
 #include <cstddef>               // size_t
+#include <limits>                // numeric_limits
 #include <optional>              // optional
 #include <ranges>                // views
-#include <string>                // string, to_string
+#include <string>                // string
+#include <string_view>           // string_view
+#include <system_error>          // errc
 #include <tuple>                 // get, tuple_cat
 
 namespace tabula {
@@ -162,11 +166,29 @@ public:
                 return *square;
         }
 
+        // The square with this name in algebraic notation, such as b10, which must name a square that is not a lake.
+        [[nodiscard]] static constexpr auto from_algebraic(std::string_view name) noexcept
+                -> basic_square<Grid>
+        {
+                assert(name.size() >= 2 and 'a' <= name.front() and name.front() < 'a' + width);
+                auto rank               = 0;
+                auto const tail         = name.substr(1);
+                auto const [end, error] = std::from_chars(tail.data(), tail.data() + tail.size(), rank);
+                assert(error == std::errc{} and end == tail.data() + tail.size() and 1 <= rank and rank <= height);
+                auto const square = basic_square<Grid>(name.front() - 'a', rank - 1);
+                assert(is_valid(square));
+                return square;
+        }
+
         // The square's name in algebraic notation, such as b10.
         [[nodiscard]] static constexpr auto algebraic(basic_square<Grid> square)
                 -> std::string
         {
-                return static_cast<char>('a' + square.file) + std::to_string(square.rank + 1);
+                auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
+                name.front()            = static_cast<char>('a' + square.file);
+                auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), square.rank + 1);
+                assert(error == std::errc{});
+                return {name.data(), end};
         }
 
         static constexpr auto strides = [] -> std::array<int, std::size(basic_compass<Grid>::directions)> {

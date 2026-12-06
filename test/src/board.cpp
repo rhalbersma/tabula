@@ -106,17 +106,17 @@ constexpr auto round_trips() noexcept
         return std::ranges::all_of(std::views::iota(0, Board::size), [](int index) -> bool {
                 auto const [file, rank] = Board::grid.coordinates(index);
                 auto const square       = Board::square(file, rank);
-                return not Board::is_valid(square) or (Board::from_embedded(Board::embedded(square)) == square and Board::from_numeric(Board::numeric(square)) == square);
+                return not Board::is_valid(square) or (Board::from_embedded(Board::embedded(square)) == square and Board::from_numeric(Board::numeric(square)) == square and Board::from_algebraic(Board::algebraic(square)) == square);
         });
 }
 
-BOOST_AUTO_TEST_CASE_TEMPLATE(EmbeddedAndNumericRoundTrip, Board, boards)
+BOOST_AUTO_TEST_CASE_TEMPLATE(EmbeddedNumericAndAlgebraicRoundTrip, Board, boards)
 {
         static_assert(round_trips<Board>());
         BOOST_CHECK(true);
 }
 
-BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedAndNumeric)
+BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
 {
         using draughts::international;
         BOOST_CHECK(international::from_embedded(0) == international::square(1, 9));
@@ -124,6 +124,8 @@ BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedAndNumeric)
         BOOST_CHECK(international::from_numeric(1) == international::square(1, 9));
         BOOST_CHECK(international::from_numeric(46) == international::square(0, 0));
         BOOST_CHECK(chess::board::from_numeric(64) == chess::board::square(7, 7));
+        BOOST_CHECK(international::from_algebraic("b10") == international::square(1, 9));
+        BOOST_CHECK(chess::board::from_algebraic("h8") == chess::board::square(7, 7));
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
