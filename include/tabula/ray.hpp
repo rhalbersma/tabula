@@ -27,7 +27,7 @@ struct basic_ray_bits
 };
 
 template<class Board>
-[[nodiscard]] consteval auto make_ray_bits() noexcept
+[[nodiscard]] constexpr auto make_ray_bits() noexcept
 {
         using compass             = basic_compass<Board::grid>;
         constexpr auto directions = std::size(compass::directions);
@@ -58,7 +58,7 @@ template<board B>
 inline constexpr auto ray_bits = make_ray_bits<basic_board<B>>();
 
 template<board B>
-[[nodiscard]] consteval auto make_rays() noexcept
+[[nodiscard]] constexpr auto make_rays() noexcept
 {
         auto table = std::array<std::array<std::span<int const>, ray_bits<B>[0].size()>, ray_bits<B>.size()>{};
         for (auto const direction : std::views::iota(0UZ, table.size())) {
