@@ -44,9 +44,8 @@ constexpr auto highest_embedded() noexcept
 template<class Board>
 constexpr auto is_minimal() noexcept
 {
-        using embedding = Board::embedding;
         return all_of(group::d8, [](auto g) {
-                return Board::valid_size <= basic_embedding<Board::grid, typename embedding::lake_type, Board::spec.padding, decltype(g)>::valid_size;
+                return Board::valid_size <= basic_embedding<Board::grid, typename Board::embedding::lake_type, Board::spec.padding, decltype(g)>::valid_size;
         });
 }
 
