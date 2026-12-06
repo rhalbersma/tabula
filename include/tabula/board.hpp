@@ -171,10 +171,10 @@ public:
                 -> basic_square<Grid>
         {
                 assert(name.size() >= 2 and 'a' <= name.front() and name.front() < 'a' + width);
-                auto rank               = 0;
-                auto const tail         = name.substr(1);
-                auto const [end, error] = std::from_chars(tail.data(), tail.data() + tail.size(), rank);
-                assert(error == std::errc{} and end == tail.data() + tail.size() and 1 <= rank and rank <= height);
+                auto rank                          = 0;
+                auto const tail                    = name.substr(1);
+                [[maybe_unused]] auto const parsed = std::from_chars(tail.data(), tail.data() + tail.size(), rank);
+                assert(parsed.ec == std::errc{} and parsed.ptr == tail.data() + tail.size() and 1 <= rank and rank <= height);
                 auto const square = basic_square<Grid>(name.front() - 'a', rank - 1);
                 assert(is_valid(square));
                 return square;
