@@ -14,7 +14,7 @@
 [![Coverage](https://codecov.io/gh/rhalbersma/tabula/branch/main/graph/badge.svg)](https://codecov.io/gh/rhalbersma/tabula)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/tabula/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/tabula)
 
-tabula is a header-only C++23 library for representing board-game grids, squares, and board embeddings. It aims to provide portable, compile-time building blocks for board representations and common chess, draughts, and Stratego layouts without requiring experimental language features.
+tabula is a header-only C++23 library for representing board-game grids, squares, and board embeddings. It aims to provide portable, compile-time building blocks for board representations: a board is a value, such as a 10x10 draughts board less one square or a Stratego board with its lakes cut out, and its tables follow from that value, without requiring experimental language features.
 
 ## Using tabula
 
@@ -47,7 +47,7 @@ add_subdirectory(external/tabula)
 target_link_libraries(my_target PRIVATE tabula::tabula)
 ```
 
-The target publishes the public headers and requires C++23. You can include individual headers directly, such as `<tabula/board.hpp>` or `<tabula/games/chess.hpp>`.
+The target publishes the public headers and requires C++23. You can include individual headers directly, such as `<tabula/board.hpp>` or `<tabula/region.hpp>`.
 
 None of this needs tabula's own test suite, which only matters when working on the library itself; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and run it.
 

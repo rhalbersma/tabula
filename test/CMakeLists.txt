@@ -23,6 +23,12 @@ target_link_libraries(
     tabula_warnings
 )
 
+# The game boards the tests run on are fixtures, not part of the installed interface.
+target_include_directories(
+    tabula_test_options INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
 # Each public header is compiled as its own translation unit (linked against
 # the same warning flags as the unit tests), proving it is self-sufficient.
 set(public_header_dir ${PROJECT_SOURCE_DIR}/include)

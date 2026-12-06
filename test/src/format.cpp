@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/format.hpp>         // formatter
-#include <tabula/games/draughts.hpp> // nano
-#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL
-#include <format>                    // format
-#include <string>                    // string
+#include <games/draughts.hpp>       // nano
+#include <tabula/format.hpp>        // IWYU pragma: keep; formatter
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL
+#include <format>                   // format
+#include <string>                   // string
 
-using namespace tabula;
+using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Format)
 
