@@ -6,51 +6,62 @@
 #ifndef GAMES_DRAUGHTS_HPP
 #define GAMES_DRAUGHTS_HPP
 
-#include <tabula/board.hpp>    // basic_board, board
+#include <tabula/board.hpp>    // basic_board, board, no_parity
 #include <tabula/dihedral.hpp> // dihedral
 #include <tabula/padding.hpp>  // padding, pad_right
 #include <tabula/region.hpp>   // rect, region
 
-namespace games {
+namespace games::draughts {
 
-// Draughts numbers its squares from the top left, so its origin flips the board.
-[[nodiscard]] constexpr auto draughts_board(tabula::region region, int parity = 1, tabula::padding padding = tabula::pad_right(1))
-        -> tabula::board
+// A draughts board: its playable squares, the colour of a1, and the columns of padding a move generator needs.
+struct board
 {
-        return {.region = region, .parity = parity, .padding = padding, .origin = tabula::dihedral::mirror_vertical};
-}
+        tabula::region region;
+        int parity              = 1;
+        tabula::padding padding = tabula::pad_right(1);
 
-template<int Width, int Height, int Parity = 1>
-using basic_draughts = tabula::basic_board<draughts_board(tabula::rect(Width, Height), Parity)>;
+        [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 
-namespace draughts {
+        // Draughts numbers its squares from the top left, so its origin flips the board.
+        [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
+        {
+                return {.region = region, .parity = parity, .padding = padding, .origin = tabula::dihedral::mirror_vertical};
+        }
+};
 
-using nano  = basic_draughts<4, 4>;
-using micro = basic_draughts<6, 6>;
+template<board B>
+using basic_board = tabula::basic_board<tabula::board(B)>;
 
-using checkers = basic_draughts<8, 8>;
-using latin    = basic_draughts<8, 8, 0>;
+inline constexpr auto nano  = board{.region = tabula::rect(4, 4)};
+inline constexpr auto micro = board{.region = tabula::rect(6, 6)};
 
-using international = basic_draughts<10, 10>;
-using frisian       = tabula::basic_board<draughts_board(tabula::rect(10, 10), 1, tabula::pad_right(2))>;
-using canadian      = basic_draughts<12, 12>;
-using sri_lankan    = basic_draughts<12, 12, 0>;
-using dumm          = basic_draughts<14, 14>;
+inline constexpr auto checkers = board{.region = tabula::rect(8, 8)};
+inline constexpr auto latin    = board{.region = tabula::rect(8, 8), .parity = 0};
+
+inline constexpr auto international = board{.region = tabula::rect(10, 10)};
+inline constexpr auto frisian       = board{.region = tabula::rect(10, 10), .padding = tabula::pad_right(2)};
+inline constexpr auto canadian      = board{.region = tabula::rect(12, 12)};
+inline constexpr auto sri_lankan    = board{.region = tabula::rect(12, 12), .parity = 0};
+inline constexpr auto dumm          = board{.region = tabula::rect(14, 14)};
 
 // Rectangular boards with W = H +/- 1 or W = H +/- 2 yield a winning endgame of 3 kings vs 1 king.
-using spantsiretti = basic_draughts<10, 8>;
+inline constexpr auto spantsiretti = board{.region = tabula::rect(10, 8)};
 
-template<int Width, int Height>
-using ktar = basic_draughts<Width, Height, 0>;
+// The rectangular boards of Ktar, whose a1 is a light square.
+[[nodiscard]] constexpr auto ktar(int width, int height) noexcept
+        -> board
+{
+        return {.region = tabula::rect(width, height), .parity = 0};
+}
 
 // Cutting square 5, which is j10, or adding k9 to the 10x10 board yields a winning endgame of 3 kings vs 1 king.
-using mertens_cut_5   = tabula::basic_board<draughts_board(tabula::rect(10, 10) - 5)>;
-using mertens_cut_j10 = tabula::basic_board<draughts_board(tabula::rect(10, 10) - "j10")>;
-using mertens_add_k9  = tabula::basic_board<draughts_board(tabula::rect(10, 10) + "k9")>;
+inline constexpr auto mertens_cut_5   = board{.region = tabula::rect(10, 10) - 5};
+inline constexpr auto mertens_cut_j10 = board{.region = tabula::rect(10, 10) - "j10"};
+inline constexpr auto mertens_add_k9  = board{.region = tabula::rect(10, 10) + "k9"};
 
-using turkish = tabula::basic_board<tabula::board{.region = tabula::rect(8, 8), .parity = tabula::no_parity, .padding = tabula::pad_right(1), .origin = tabula::dihedral::identity}>;
+// Turkish draughts moves along files and ranks, so every square is playable and squares count from a1.
+inline constexpr auto turkish = tabula::board{.region = tabula::rect(8, 8), .parity = tabula::no_parity, .padding = tabula::pad_right(1)};
 
-} // namespace draughts
-} // namespace games
+} // namespace games::draughts
 
 #endif // GAMES_DRAUGHTS_HPP

@@ -30,6 +30,12 @@ foreach(t ${targets})
         $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:stdc++exp>
     )
 
+    # The examples print the game boards the tests define.
+    target_include_directories(
+        ${target_id} PRIVATE
+        ${PROJECT_SOURCE_DIR}/test/include
+    )
+
     target_compile_options(
         ${target_id} PRIVATE
         ${cxx_compile_options_debugsym}
