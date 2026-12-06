@@ -6,9 +6,11 @@
 #ifndef TABULA_TUPLE_HPP
 #define TABULA_TUPLE_HPP
 
+#include <array>       // array
+#include <concepts>    // invocable, same_as
 #include <functional>  // less
-#include <tuple>       // apply, tuple, tuple_cat
-#include <type_traits> // bool_constant, common_type_t, conditional_t, integral_constant, invoke_result_t, is_empty_v
+#include <tuple>       // apply, tuple, tuple_cat, tuple_element_t
+#include <type_traits> // bool_constant, common_type_t, conditional_t, integral_constant, invoke_result_t, is_empty_v, is_nothrow_copy_constructible_v, is_nothrow_invocable_v
 
 namespace tabula {
 
@@ -33,6 +35,33 @@ constexpr auto for_each(auto tup, auto fun) noexcept
 {
         return std::apply([=](auto... args) {
                 return std::tuple{fun(args)...};
+        },
+                          tup);
+}
+
+// Every element's result has one type, so that they fit an array: a constant's own type differs per element.
+template<class Fun, class... Args>
+concept transforms_alike = sizeof...(Args) > 0 and (std::invocable<Fun&, Args> and ...) and (std::same_as<std::invoke_result_t<Fun&, Args>, std::invoke_result_t<Fun&, std::tuple_element_t<0, std::tuple<Args...>>>> and ...);
+
+template<class Fun, class Tuple>
+inline constexpr auto transforms_to_array = false;
+
+template<class Fun, class... Args>
+inline constexpr auto transforms_to_array<Fun, std::tuple<Args...>> = transforms_alike<Fun, Args...>;
+
+template<class Fun, class Tuple>
+inline constexpr auto transforms_to_array_nothrow = false;
+
+template<class Fun, class... Args>
+inline constexpr auto transforms_to_array_nothrow<Fun, std::tuple<Args...>> = ((std::is_nothrow_copy_constructible_v<Args> and std::is_nothrow_invocable_v<Fun&, Args>) and ...);
+
+// transform's results in a std::array, which a run-time index can subscript.
+template<class Tuple, class Fun>
+        requires transforms_to_array<Fun, Tuple>
+[[nodiscard]] constexpr auto transform_to_array(Tuple tup, Fun&& fun) noexcept(transforms_to_array_nothrow<Fun, Tuple>)
+{
+        return std::apply([&](auto... args) {
+                return std::array{fun(args)...};
         },
                           tup);
 }
