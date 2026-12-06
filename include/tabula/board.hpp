@@ -132,7 +132,7 @@ public:
         }
 
         // The bit that represents the square.
-        [[nodiscard]] static constexpr auto embedded(basic_square<Grid> square) noexcept
+        [[nodiscard]] static constexpr auto to_embedded(basic_square<Grid> square) noexcept
         {
                 assert(square.is_valid());
                 auto const& bit = embedding_table[static_cast<std::size_t>(square.index())];
@@ -141,12 +141,12 @@ public:
         }
 
         // The square's number in numeric notation, counted from 1 at the game's origin.
-        [[nodiscard]] static constexpr auto numeric(basic_square<Grid> square) noexcept
+        [[nodiscard]] static constexpr auto to_numeric(basic_square<Grid> square) noexcept
         {
                 return Origin()(square).index() + 1;
         }
 
-        // The square that the bit represents, which must be one that embedded returns.
+        // The square that the bit represents, which must be one that to_embedded returns.
         [[nodiscard]] static constexpr auto from_embedded(int index) noexcept
                 -> basic_square<Grid>
         {
@@ -181,7 +181,7 @@ public:
         }
 
         // The square's name in algebraic notation, such as b10.
-        [[nodiscard]] static constexpr auto algebraic(basic_square<Grid> square)
+        [[nodiscard]] static constexpr auto to_algebraic(basic_square<Grid> square)
                 -> std::string
         {
                 auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};

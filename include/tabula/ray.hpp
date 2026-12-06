@@ -50,7 +50,7 @@ class basic_rays
                         for (auto const direction : std::views::iota(0UZ, directions)) {
                                 auto& r = result[static_cast<std::size_t>(index)][direction];
                                 for (auto to = from + compass::directions[direction]; Board::is_valid(to); to += compass::directions[direction]) {
-                                        r.bits[r.length++] = Board::embedded(to);
+                                        r.bits[r.length++] = Board::to_embedded(to);
                                 }
                         }
                 }

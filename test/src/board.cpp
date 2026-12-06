@@ -32,7 +32,7 @@ constexpr auto highest_embedded() noexcept
         for (auto const index : std::views::iota(0, Board::size)) {
                 auto const [file, rank] = Board::grid.coordinates(index);
                 if (auto const square = Board::square(file, rank); Board::is_valid(square)) {
-                        highest = std::max(highest, Board::embedded(square));
+                        highest = std::max(highest, Board::to_embedded(square));
                 }
         }
         return highest;
@@ -68,18 +68,18 @@ BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
         using board                       = draughts::international;
         constexpr auto squares_and_ghosts = 54;
         static_assert(board::valid_size == squares_and_ghosts);
-        BOOST_CHECK_EQUAL(board::embedded(board::square(1, 9)), 0);
-        BOOST_CHECK_EQUAL(board::embedded(board::square(0, 0)), 49);
-        BOOST_CHECK_EQUAL(board::embedded(board::square(8, 0)), 53);
+        BOOST_CHECK_EQUAL(board::to_embedded(board::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(board::to_embedded(board::square(0, 0)), 49);
+        BOOST_CHECK_EQUAL(board::to_embedded(board::square(8, 0)), 53);
 }
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
         using draughts::mertens_cut_j10;
         using draughts::turkish;
-        BOOST_CHECK_EQUAL(mertens_cut_j10::embedded(mertens_cut_j10::square(1, 9)), 0);
-        BOOST_CHECK_EQUAL(turkish::embedded(turkish::square(0, 0)), 0);
-        BOOST_CHECK_EQUAL(stratego::classic::embedded(stratego::classic::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(mertens_cut_j10::to_embedded(mertens_cut_j10::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(turkish::to_embedded(turkish::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(stratego::classic::to_embedded(stratego::classic::square(0, 0)), 0);
 }
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
@@ -92,12 +92,12 @@ BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 {
         using draughts::international;
-        BOOST_CHECK_EQUAL(international::numeric(international::square(1, 9)), 1);
-        BOOST_CHECK_EQUAL(international::numeric(international::square(0, 0)), 46);
-        BOOST_CHECK_EQUAL(chess::board::numeric(chess::board::square(0, 0)), 1);
-        BOOST_CHECK_EQUAL(chess::board::numeric(chess::board::square(7, 7)), 64);
-        BOOST_CHECK_EQUAL(international::algebraic(international::square(1, 9)), "b10");
-        BOOST_CHECK_EQUAL(chess::board::algebraic(chess::board::square(7, 7)), "h8");
+        BOOST_CHECK_EQUAL(international::to_numeric(international::square(1, 9)), 1);
+        BOOST_CHECK_EQUAL(international::to_numeric(international::square(0, 0)), 46);
+        BOOST_CHECK_EQUAL(chess::board::to_numeric(chess::board::square(0, 0)), 1);
+        BOOST_CHECK_EQUAL(chess::board::to_numeric(chess::board::square(7, 7)), 64);
+        BOOST_CHECK_EQUAL(international::to_algebraic(international::square(1, 9)), "b10");
+        BOOST_CHECK_EQUAL(chess::board::to_algebraic(chess::board::square(7, 7)), "h8");
 }
 
 template<class Board>
@@ -106,7 +106,7 @@ constexpr auto round_trips() noexcept
         return std::ranges::all_of(std::views::iota(0, Board::size), [](int index) -> bool {
                 auto const [file, rank] = Board::grid.coordinates(index);
                 auto const square       = Board::square(file, rank);
-                return not Board::is_valid(square) or (Board::from_embedded(Board::embedded(square)) == square and Board::from_numeric(Board::numeric(square)) == square and Board::from_algebraic(Board::algebraic(square)) == square);
+                return not Board::is_valid(square) or (Board::from_embedded(Board::to_embedded(square)) == square and Board::from_numeric(Board::to_numeric(square)) == square and Board::from_algebraic(Board::to_algebraic(square)) == square);
         });
 }
 
