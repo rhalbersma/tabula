@@ -3,23 +3,25 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/board.hpp>          // basic_board
-#include <tabula/dihedral.hpp>       // d8
-#include <tabula/embedding.hpp>      // basic_embedding
-#include <tabula/games/chess.hpp>    // board, capablanca
-#include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
-#include <tabula/games/stratego.hpp> // classic, l_attaque
-#include <tabula/lake.hpp>           // basic_lake, lake_square
-#include <tabula/padding.hpp>        // padding
-#include <tabula/tuple.hpp>          // all_of
-#include <boost/mp11/list.hpp>       // mp_list
-#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                 // all_of, max
-#include <cstdint>                   // uint64_t
-#include <limits>                    // numeric_limits
-#include <ranges>                    // iota
+#include <games/chess.hpp>          // board, capablanca
+#include <games/draughts.hpp>       // basic_draughts, draughts_board, international, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
+#include <games/stratego.hpp>       // classic, l_attaque
+#include <tabula/board.hpp>         // basic_board, board
+#include <tabula/dihedral.hpp>      // d8, dihedral
+#include <tabula/embedding.hpp>     // basic_embedding
+#include <tabula/padding.hpp>       // pad_right
+#include <tabula/region.hpp>        // rect, region
+#include <tabula/tuple.hpp>         // all_of
+#include <boost/mp11/list.hpp>      // mp_list
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                // all_of, max
+#include <concepts>                 // same_as
+#include <cstdint>                  // uint64_t
+#include <limits>                   // numeric_limits
+#include <ranges>                   // iota
 
 using namespace tabula;
+using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
@@ -39,12 +41,12 @@ constexpr auto highest_embedded() noexcept
         return highest;
 }
 
-template<auto Grid, class Lake, padding Padding, class Origin>
-constexpr auto is_minimal(basic_board<Grid, Lake, Padding, Origin>) noexcept
+template<class Board>
+constexpr auto is_minimal() noexcept
 {
-        using board = basic_board<Grid, Lake, Padding, Origin>;
+        using embedding = typename Board::embedding;
         return all_of(group::d8, [](auto g) {
-                return board::valid_size <= basic_embedding<Grid, typename board::origin_lake, Padding, decltype(g * Origin())>::valid_size;
+                return Board::valid_size <= basic_embedding<Board::grid, typename embedding::lake_type, Board::spec.padding, decltype(g)>::valid_size;
         });
 }
 
@@ -52,7 +54,7 @@ using boards = boost::mp11::mp_list<draughts_12x10, draughts_10x12, draughts::in
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheOrientationMinimizesTheValidSize, Board, boards)
 {
-        static_assert(is_minimal(Board{}));
+        static_assert(is_minimal<Board>());
         BOOST_CHECK(true);
 }
 
@@ -147,30 +149,55 @@ BOOST_AUTO_TEST_CASE(ALakeKeepsItsNumber)
 {
         using draughts::international;
         constexpr auto hole = 32;
-        using holed         = basic_draughts<10, 10, 1, basic_lake<hole>>;
+        using holed         = basic_board<draughts_board(rect(10, 10) - hole)>;
         static_assert(not holed::is_valid(international::from_numeric(hole)));
         static_assert(holed::is_valid(international::from_numeric(hole - 1)) and holed::is_valid(international::from_numeric(hole + 1)));
         BOOST_CHECK(holed::from_numeric(hole + 1) == international::from_numeric(hole + 1));
 }
 
-template<lake_square... Squares>
-concept one_notation = requires { typename basic_lake<Squares...>; };
-
-BOOST_AUTO_TEST_CASE(ALakeNamesItsSquaresInOneNotation)
+BOOST_AUTO_TEST_CASE(ARegionCutsItsSquaresInOneNotation)
 {
-        BOOST_CHECK((one_notation<5, 32>));
-        BOOST_CHECK((one_notation<"c5", "c6">));
-        BOOST_CHECK(not(one_notation<5, "j10">));
+        static_assert((rect(10, 10) - 5 - 32).is_well_formed());
+        static_assert((rect(10, 10) - "c5" - rect("f5", "g6")).is_well_formed());
+        static_assert(not(rect(10, 10) - 5 - "j10").is_well_formed());
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ARegionAddsBlocksAndNamedSquaresFromA1)
+{
+        static_assert((rect(10, 10) + "k9").is_well_formed());
+        static_assert((rect(10, 10) + "k9").width() == 11 and (rect(10, 10) + "k9").height() == 10);
+        // A number counts squares on a board that the added terms are still defining.
+        static_assert(not(rect(10, 10) + 55).is_well_formed());
+        static_assert(not region(rect("c3", "h8")).is_well_formed());
+        static_assert(not region(rect("d6", "c5")).is_well_formed());
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ASizeOnlyAdds)
+{
+        // rect(2, 2) is the block a1 to b2, which a cut would read as the corners of a block.
+        static_assert(not(rect(10, 10) - rect(2, 2)).is_well_formed());
+        static_assert((rect(10, 10) - rect("a1", "b2")).is_well_formed());
+        BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 {
         using draughts::international;
-        static_assert(basic_lake<"j10">::is_on(international::grid));
+        static_assert((rect(10, 10) - "j10").is_on(international::grid));
         // j9 is inside the 10x10 bounds but a light square, so a lake there would remove nothing.
-        static_assert(not basic_lake<"j9">::is_on(international::grid));
+        static_assert(not(rect(10, 10) - "j9").is_on(international::grid));
         constexpr auto last = international::grid.size();
-        static_assert(basic_lake<last>::is_on(international::grid) and not basic_lake<last + 1>::is_on(international::grid));
+        static_assert((rect(10, 10) - last).is_on(international::grid) and not(rect(10, 10) - (last + 1)).is_on(international::grid));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
+{
+        using spelled = basic_board<board{.region = rect(10, 10), .parity = 1, .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
+        static_assert(std::same_as<spelled, draughts::international>);
+        BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)

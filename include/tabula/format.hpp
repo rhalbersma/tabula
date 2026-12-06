@@ -6,17 +6,16 @@
 #ifndef TABULA_FORMAT_HPP
 #define TABULA_FORMAT_HPP
 
-#include <tabula/board.hpp>   // basic_board
-#include <tabula/padding.hpp> // padding
-#include <format>             // format, format_error, format_to, formatter
-#include <ranges>             // iota, reverse
+#include <tabula/board.hpp> // basic_board, board
+#include <format>           // format, format_error, format_to, formatter
+#include <ranges>           // iota, reverse
 
 // A basic_board renders rank by rank from the top, each valid square as its bit, notation number or algebraic name.
 // Specializing std::formatter on a program-defined type is the only mechanism
 // the standard offers for that, and [namespace.std]/2 expressly permits it.
-template<auto Grid, class Lake, tabula::padding Padding, class Origin>
+template<tabula::board B>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, see above
-struct std::formatter<tabula::basic_board<Grid, Lake, Padding, Origin>>
+struct std::formatter<tabula::basic_board<B>>
 {
         // e: the embedding's bit, n: the numeric notation counted from the game's origin, a: the algebraic name.
         char label = 'e';
@@ -36,7 +35,7 @@ struct std::formatter<tabula::basic_board<Grid, Lake, Padding, Origin>>
                 return it;
         }
 
-        auto format(tabula::basic_board<Grid, Lake, Padding, Origin> const& board, auto& ctx) const
+        auto format(tabula::basic_board<B> const& board, auto& ctx) const
         {
                 for (auto rank : std::views::iota(0, board.height) | std::views::reverse) {
                         for (auto file : std::views::iota(0, board.width)) {

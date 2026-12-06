@@ -31,13 +31,13 @@ class basic_rays
         // No step moves less than one file or rank, so no ray outruns the board's longer side.
         static constexpr auto capacity = static_cast<std::size_t>(std::max(grid.width, grid.height) - 1);
 
-        struct ray
+        struct bits_type
         {
                 std::array<int, capacity> bits{};
                 std::size_t length = 0;
         };
 
-        using table_type = std::array<std::array<ray, directions>, static_cast<std::size_t>(grid.size())>;
+        using table_type = std::array<std::array<bits_type, directions>, static_cast<std::size_t>(grid.size())>;
 
         static constexpr auto table = [] -> table_type {
                 auto result = table_type{};
@@ -58,7 +58,7 @@ class basic_rays
         }();
 
 public:
-        [[nodiscard]] static constexpr auto operator()(square_type from, std::size_t direction) noexcept
+        [[nodiscard]] static constexpr auto ray(square_type from, std::size_t direction) noexcept
                 -> std::span<int const>
         {
                 assert(Board::is_valid(from));
@@ -67,9 +67,6 @@ public:
                 return {r.bits.data(), r.length};
         }
 };
-
-template<class Board>
-inline constexpr auto rays = basic_rays<Board>{};
 
 } // namespace tabula
 

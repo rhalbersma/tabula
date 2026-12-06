@@ -45,15 +45,12 @@ target_sources(
         include/tabula/embedding.hpp
         include/tabula/format.hpp
         include/tabula/functional.hpp
-        include/tabula/games.hpp
-        include/tabula/games/chess.hpp
-        include/tabula/games/draughts.hpp
-        include/tabula/games/stratego.hpp
         include/tabula/grids.hpp
         include/tabula/grids/chequer.hpp
         include/tabula/grids/rectangle.hpp
-        include/tabula/lake.hpp
         include/tabula/padding.hpp
+        include/tabula/ray.hpp
+        include/tabula/region.hpp
         include/tabula/square.hpp
         include/tabula/tuple.hpp
         include/tabula/vector.hpp
