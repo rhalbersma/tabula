@@ -8,6 +8,7 @@ project(
     tabula
     VERSION 0.1.0
     DESCRIPTION "Board game utilities"
+    # Spelled out: project() expands its arguments before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL "https://github.com/rhalbersma/tabula"
     LANGUAGES CXX
 )
@@ -65,6 +66,7 @@ target_sources(
 if(PROJECT_IS_TOP_LEVEL)
     include(CTest)
     if(BUILD_TESTING)
+        include(cmake/tabulaWarnings.cmake)
         add_subdirectory(test)
         add_subdirectory(example)
     endif()

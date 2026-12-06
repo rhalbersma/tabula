@@ -22,8 +22,8 @@ foreach(t ${targets})
 
     target_link_libraries(
         ${target_id} PRIVATE
-        ${CMAKE_PROJECT_NAME}
-        tabula_test_options
+        ${PROJECT_NAME}::${PROJECT_NAME}
+        tabula_warnings
         # winlibs MinGW splits <print>'s terminal-write internals
         # (std::__open_terminal, std::__write_to_terminal) into a separate
         # static lib that isn't pulled in automatically.
