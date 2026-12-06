@@ -17,6 +17,7 @@
 #include <span>               // span
 
 namespace tabula {
+namespace detail {
 
 // The embedded bits a slider passes in one direction, nearest first, up to the first invalid square.
 template<std::size_t Capacity>
@@ -70,9 +71,11 @@ template<board B>
         return table;
 }
 
+} // namespace detail
+
 // Indexed by compass direction, then by the embedded bit of the square the slider starts from; built on first use.
 template<board B>
-inline constexpr auto rays = make_rays<B>();
+inline constexpr auto rays = detail::make_rays<B>();
 
 } // namespace tabula
 
