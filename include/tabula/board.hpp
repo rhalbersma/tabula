@@ -33,13 +33,22 @@ namespace tabula {
 template<auto Grid, class Lake, padding Padding, class Origin = decltype(idem)>
 struct basic_board
 {
+        // The lake with any square it names by number resolved at the game's origin, as the embedding needs it.
+        struct origin_lake
+        {
+                [[nodiscard]] constexpr auto operator()(basic_square<Grid> square) const noexcept
+                {
+                        return Lake()(square, Origin()(square).index() + 1);
+                }
+        };
+
         // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
         static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
 
         static constexpr auto orientation = std::get<min_element(transform(orientations, [](auto g) {
-                return basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
+                return basic_embedding<Grid, origin_lake, Padding, decltype(g * Origin())>::valid_size;
         }))>(orientations);
-        using embedding                   = basic_embedding<Grid, Lake, Padding, decltype(orientation * Origin())>;
+        using embedding                   = basic_embedding<Grid, origin_lake, Padding, decltype(orientation * Origin())>;
 
         static constexpr auto padded_grid = embedding::grid.pad(Padding);
 
@@ -55,7 +64,7 @@ struct basic_board
 
         [[nodiscard]] static constexpr auto is_valid(basic_square<Grid> square) noexcept
         {
-                return Grid.is_valid(square) and not Lake()(square);
+                return Grid.is_valid(square) and not origin_lake()(square);
         }
 
         using embedding_table_type = std::array<std::optional<int>, Grid.size()>;

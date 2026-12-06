@@ -9,6 +9,7 @@
 #include <tabula/games/chess.hpp>    // board, capablanca
 #include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9, mertens_cut_j10, turkish
 #include <tabula/games/stratego.hpp> // classic, l_attaque
+#include <tabula/lake.hpp>           // basic_lake, square_literals
 #include <tabula/padding.hpp>        // padding
 #include <tabula/tuple.hpp>          // all_of
 #include <boost/mp11/list.hpp>       // mp_list
@@ -19,6 +20,7 @@
 #include <ranges>                    // iota
 
 using namespace tabula;
+using namespace tabula::square_literals;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
@@ -41,8 +43,9 @@ constexpr auto highest_embedded() noexcept
 template<auto Grid, class Lake, padding Padding, class Origin>
 constexpr auto is_minimal(basic_board<Grid, Lake, Padding, Origin>) noexcept
 {
+        using board = basic_board<Grid, Lake, Padding, Origin>;
         return all_of(group::d8, [](auto g) {
-                return basic_board<Grid, Lake, Padding, Origin>::valid_size <= basic_embedding<Grid, Lake, Padding, decltype(g * Origin())>::valid_size;
+                return board::valid_size <= basic_embedding<Grid, typename board::origin_lake, Padding, decltype(g * Origin())>::valid_size;
         });
 }
 
@@ -126,6 +129,19 @@ BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
         BOOST_CHECK(chess::board::from_numeric(64) == chess::board::square(7, 7));
         BOOST_CHECK(international::from_algebraic("b10") == international::square(1, 9));
         BOOST_CHECK(chess::board::from_algebraic("h8") == chess::board::square(7, 7));
+}
+
+BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
+{
+        using numbered = basic_draughts<10, 10, 1, basic_lake<5_sq>>;
+        using named    = draughts::mertens_cut_j10;
+        static_assert(std::ranges::all_of(std::views::iota(0, named::size), [](int index) -> bool {
+                auto const [file, rank] = named::grid.coordinates(index);
+                return numbered::is_valid(numbered::square(file, rank)) == named::is_valid(named::square(file, rank));
+        }));
+        static_assert(numbered::valid_size == named::valid_size);
+        BOOST_CHECK_EQUAL(named::to_numeric(named::from_algebraic("h10")), 4);
+        BOOST_CHECK(not named::is_valid(named::square(9, 9)));
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)

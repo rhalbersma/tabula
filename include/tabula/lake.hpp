@@ -7,19 +7,40 @@
 #define TABULA_LAKE_HPP
 
 #include <charconv> // from_chars
+#include <concepts> // same_as
 #include <cstddef>  // size_t
-#include <utility>  // get, pair
+#include <utility>  // pair
 
 namespace tabula {
 
 using square_ = std::pair<int, int>;
 
-template<square_... Squares>
+// A square named by its number in the game's numeric notation, which a lake keeps.
+struct square_number
+{
+        int value;
+};
+
+template<class T>
+concept lake_square = std::same_as<T, square_> or std::same_as<T, square_number>;
+
+template<lake_square auto... Squares>
 struct basic_lake
 {
-        [[nodiscard]] constexpr auto operator()(auto square [[maybe_unused]]) const noexcept
+        [[nodiscard]] constexpr auto operator()(auto square [[maybe_unused]], int number [[maybe_unused]]) const noexcept
         {
-                return (... || (square == decltype(square){std::get<0>(Squares), std::get<1>(Squares)}));
+                return (... || is_named(Squares, square, number));
+        }
+
+private:
+        [[nodiscard]] static constexpr auto is_named(square_ name, auto square, int) noexcept
+        {
+                return square == decltype(square){name.first, name.second};
+        }
+
+        [[nodiscard]] static constexpr auto is_named(square_number name, auto, int number) noexcept
+        {
+                return number == name.value;
         }
 };
 
@@ -33,6 +54,12 @@ inline namespace square_literals {
         auto rank       = 0;
         std::from_chars(str + 1, str + n, rank);
         return {file - 'a', rank - 1};
+}
+
+[[nodiscard]] constexpr auto operator""_sq(unsigned long long number) noexcept
+        -> square_number
+{
+        return {static_cast<int>(number)};
 }
 
 } // namespace square_literals
