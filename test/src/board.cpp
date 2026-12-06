@@ -13,7 +13,7 @@
 #include <tabula/tuple.hpp>          // all_of
 #include <boost/mp11/list.hpp>       // mp_list
 #include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                 // max
+#include <algorithm>                 // all_of, max
 #include <cstdint>                   // uint64_t
 #include <limits>                    // numeric_limits
 #include <ranges>                    // iota
@@ -32,7 +32,7 @@ constexpr auto highest_embedded() noexcept
         for (auto const index : std::views::iota(0, Board::size)) {
                 auto const [file, rank] = Board::grid.coordinates(index);
                 if (auto const square = Board::square(file, rank); Board::is_valid(square)) {
-                        highest = std::max(highest, Board::embedded(square));
+                        highest = std::max(highest, Board::to_embedded(square));
                 }
         }
         return highest;
@@ -68,18 +68,18 @@ BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
         using board                       = draughts::international;
         constexpr auto squares_and_ghosts = 54;
         static_assert(board::valid_size == squares_and_ghosts);
-        BOOST_CHECK_EQUAL(board::embedded(board::square(1, 9)), 0);
-        BOOST_CHECK_EQUAL(board::embedded(board::square(0, 0)), 49);
-        BOOST_CHECK_EQUAL(board::embedded(board::square(8, 0)), 53);
+        BOOST_CHECK_EQUAL(board::to_embedded(board::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(board::to_embedded(board::square(0, 0)), 49);
+        BOOST_CHECK_EQUAL(board::to_embedded(board::square(8, 0)), 53);
 }
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
         using draughts::mertens_cut_j10;
         using draughts::turkish;
-        BOOST_CHECK_EQUAL(mertens_cut_j10::embedded(mertens_cut_j10::square(1, 9)), 0);
-        BOOST_CHECK_EQUAL(turkish::embedded(turkish::square(0, 0)), 0);
-        BOOST_CHECK_EQUAL(stratego::classic::embedded(stratego::classic::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(mertens_cut_j10::to_embedded(mertens_cut_j10::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(turkish::to_embedded(turkish::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(stratego::classic::to_embedded(stratego::classic::square(0, 0)), 0);
 }
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
@@ -92,12 +92,40 @@ BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 {
         using draughts::international;
-        BOOST_CHECK_EQUAL(international::numeric(international::square(1, 9)), 1);
-        BOOST_CHECK_EQUAL(international::numeric(international::square(0, 0)), 46);
-        BOOST_CHECK_EQUAL(chess::board::numeric(chess::board::square(0, 0)), 1);
-        BOOST_CHECK_EQUAL(chess::board::numeric(chess::board::square(7, 7)), 64);
-        BOOST_CHECK_EQUAL(international::algebraic(international::square(1, 9)), "b10");
-        BOOST_CHECK_EQUAL(chess::board::algebraic(chess::board::square(7, 7)), "h8");
+        BOOST_CHECK_EQUAL(international::to_numeric(international::square(1, 9)), 1);
+        BOOST_CHECK_EQUAL(international::to_numeric(international::square(0, 0)), 46);
+        BOOST_CHECK_EQUAL(chess::board::to_numeric(chess::board::square(0, 0)), 1);
+        BOOST_CHECK_EQUAL(chess::board::to_numeric(chess::board::square(7, 7)), 64);
+        BOOST_CHECK_EQUAL(international::to_algebraic(international::square(1, 9)), "b10");
+        BOOST_CHECK_EQUAL(chess::board::to_algebraic(chess::board::square(7, 7)), "h8");
+}
+
+template<class Board>
+constexpr auto round_trips() noexcept
+{
+        return std::ranges::all_of(std::views::iota(0, Board::size), [](int index) -> bool {
+                auto const [file, rank] = Board::grid.coordinates(index);
+                auto const square       = Board::square(file, rank);
+                return not Board::is_valid(square) or (Board::from_embedded(Board::to_embedded(square)) == square and Board::from_numeric(Board::to_numeric(square)) == square and Board::from_algebraic(Board::to_algebraic(square)) == square);
+        });
+}
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(EmbeddedNumericAndAlgebraicRoundTrip, Board, boards)
+{
+        static_assert(round_trips<Board>());
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
+{
+        using draughts::international;
+        BOOST_CHECK(international::from_embedded(0) == international::square(1, 9));
+        BOOST_CHECK(international::from_embedded(53) == international::square(8, 0));
+        BOOST_CHECK(international::from_numeric(1) == international::square(1, 9));
+        BOOST_CHECK(international::from_numeric(46) == international::square(0, 0));
+        BOOST_CHECK(chess::board::from_numeric(64) == chess::board::square(7, 7));
+        BOOST_CHECK(international::from_algebraic("b10") == international::square(1, 9));
+        BOOST_CHECK(chess::board::from_algebraic("h8") == chess::board::square(7, 7));
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)

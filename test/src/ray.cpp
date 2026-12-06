@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(EveryStepShiftsByTheStride, Board, boards)
                         continue;
                 }
                 for (auto const direction : std::views::iota(0UZ, std::size(compass::directions))) {
-                        auto previous = Board::embedded(from);
+                        auto previous = Board::to_embedded(from);
                         for (auto const bit : rays<Board>(from, direction)) {
                                 BOOST_CHECK_EQUAL(bit - previous, Board::strides[direction]);
                                 previous = bit;
@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
         using compass       = basic_compass<board::grid>;
         auto const d4       = board::square(3, 3);
         auto const ne       = rays<board>(d4, compass::NE);
-        auto const expected = std::array{board::embedded(board::square(4, 4)), board::embedded(board::square(5, 5)), board::embedded(board::square(6, 6)), board::embedded(board::square(7, 7))};
+        auto const expected = std::array{board::to_embedded(board::square(4, 4)), board::to_embedded(board::square(5, 5)), board::to_embedded(board::square(6, 6)), board::to_embedded(board::square(7, 7))};
         BOOST_CHECK(std::ranges::equal(ne, expected));
 }
 
@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
         auto const c4    = classic::square(2, 3);
         auto const north = rays<classic>(c1, compass::N);
         BOOST_CHECK_EQUAL(north.size(), 3);
-        BOOST_CHECK_EQUAL(north.back(), classic::embedded(c4));
+        BOOST_CHECK_EQUAL(north.back(), classic::to_embedded(c4));
 }
 
 BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)

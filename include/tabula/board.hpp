@@ -17,10 +17,14 @@
 #include <tabula/vector.hpp>     // basic_vector
 #include <array>                 // array
 #include <cassert>               // assert
+#include <charconv>              // from_chars, to_chars
 #include <cstddef>               // size_t
+#include <limits>                // numeric_limits
 #include <optional>              // optional
 #include <ranges>                // views
-#include <string>                // string, to_string
+#include <string>                // string
+#include <string_view>           // string_view
+#include <system_error>          // errc
 #include <tuple>                 // get, tuple_cat
 
 namespace tabula {
@@ -67,6 +71,33 @@ struct basic_board
                 return table;
         }();
 
+        using square_table_type = std::array<std::optional<basic_square<Grid>>, Grid.size()>;
+
+        // Indexed by numeric notation less 1, which counts every square of the grid, lakes included.
+        static constexpr auto numeric_table = [] -> square_table_type {
+                auto table = square_table_type{};
+                for (auto const index : std::views::iota(0, Grid.size())) {
+                        auto const [file, rank] = Grid.coordinates(index);
+                        if (auto const square = basic_square<Grid>(file, rank); is_valid(square)) {
+                                table[static_cast<std::size_t>(Origin()(square).index())] = square;
+                        }
+                }
+                return table;
+        }();
+
+        using unembedding_table_type = std::array<std::optional<basic_square<Grid>>, padded_grid.size()>;
+
+        static constexpr auto unembedding_table = [] -> unembedding_table_type {
+                auto table = unembedding_table_type{};
+                for (auto const index : std::views::iota(0, Grid.size())) {
+                        auto const [file, rank] = Grid.coordinates(index);
+                        if (auto const square = basic_square<Grid>(file, rank); is_valid(square)) {
+                                table[static_cast<std::size_t>(pad(square).index())] = square;
+                        }
+                }
+                return table;
+        }();
+
 public:
         static constexpr auto grid = Grid;
 
@@ -101,7 +132,7 @@ public:
         }
 
         // The bit that represents the square.
-        [[nodiscard]] static constexpr auto embedded(basic_square<Grid> square) noexcept
+        [[nodiscard]] static constexpr auto to_embedded(basic_square<Grid> square) noexcept
         {
                 assert(square.is_valid());
                 auto const& bit = embedding_table[static_cast<std::size_t>(square.index())];
@@ -110,16 +141,54 @@ public:
         }
 
         // The square's number in numeric notation, counted from 1 at the game's origin.
-        [[nodiscard]] static constexpr auto numeric(basic_square<Grid> square) noexcept
+        [[nodiscard]] static constexpr auto to_numeric(basic_square<Grid> square) noexcept
         {
                 return Origin()(square).index() + 1;
         }
 
+        // The square that the bit represents, which must be one that to_embedded returns.
+        [[nodiscard]] static constexpr auto from_embedded(int index) noexcept
+                -> basic_square<Grid>
+        {
+                assert(0 <= index and index < padded_size);
+                auto const& square = unembedding_table[static_cast<std::size_t>(index)];
+                assert(square.has_value());
+                return *square;
+        }
+
+        // The square with this number in numeric notation, which must not be a lake.
+        [[nodiscard]] static constexpr auto from_numeric(int number) noexcept
+                -> basic_square<Grid>
+        {
+                assert(1 <= number and number <= size);
+                auto const& square = numeric_table[static_cast<std::size_t>(number - 1)];
+                assert(square.has_value());
+                return *square;
+        }
+
+        // The square with this name in algebraic notation, such as b10, which must name a square that is not a lake.
+        [[nodiscard]] static constexpr auto from_algebraic(std::string_view name) noexcept
+                -> basic_square<Grid>
+        {
+                assert(name.size() >= 2 and 'a' <= name.front() and name.front() < 'a' + width);
+                auto rank                          = 0;
+                auto const tail                    = name.substr(1);
+                [[maybe_unused]] auto const parsed = std::from_chars(tail.data(), tail.data() + tail.size(), rank);
+                assert(parsed.ec == std::errc{} and parsed.ptr == tail.data() + tail.size() and 1 <= rank and rank <= height);
+                auto const square = basic_square<Grid>(name.front() - 'a', rank - 1);
+                assert(is_valid(square));
+                return square;
+        }
+
         // The square's name in algebraic notation, such as b10.
-        [[nodiscard]] static constexpr auto algebraic(basic_square<Grid> square)
+        [[nodiscard]] static constexpr auto to_algebraic(basic_square<Grid> square)
                 -> std::string
         {
-                return static_cast<char>('a' + square.file) + std::to_string(square.rank + 1);
+                auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
+                name.front()            = static_cast<char>('a' + square.file);
+                auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), square.rank + 1);
+                assert(error == std::errc{});
+                return {name.data(), end};
         }
 
         static constexpr auto strides = [] -> std::array<int, std::size(basic_compass<Grid>::directions)> {
