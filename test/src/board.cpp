@@ -7,9 +7,9 @@
 #include <tabula/dihedral.hpp>       // d8
 #include <tabula/embedding.hpp>      // basic_embedding
 #include <tabula/games/chess.hpp>    // board, capablanca
-#include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9, mertens_cut_j10, turkish
+#include <tabula/games/draughts.hpp> // basic_draughts, international, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
 #include <tabula/games/stratego.hpp> // classic, l_attaque
-#include <tabula/lake.hpp>           // basic_lake, square_literals
+#include <tabula/lake.hpp>           // basic_lake, lake_square
 #include <tabula/padding.hpp>        // padding
 #include <tabula/tuple.hpp>          // all_of
 #include <boost/mp11/list.hpp>       // mp_list
@@ -20,7 +20,6 @@
 #include <ranges>                    // iota
 
 using namespace tabula;
-using namespace tabula::square_literals;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
@@ -78,9 +77,9 @@ BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
-        using draughts::mertens_cut_j10;
+        using draughts::mertens_cut_5;
         using draughts::turkish;
-        BOOST_CHECK_EQUAL(mertens_cut_j10::to_embedded(mertens_cut_j10::square(1, 9)), 0);
+        BOOST_CHECK_EQUAL(mertens_cut_5::to_embedded(mertens_cut_5::square(1, 9)), 0);
         BOOST_CHECK_EQUAL(turkish::to_embedded(turkish::square(0, 0)), 0);
         BOOST_CHECK_EQUAL(stratego::classic::to_embedded(stratego::classic::square(0, 0)), 0);
 }
@@ -133,7 +132,7 @@ BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
 
 BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
 {
-        using numbered = basic_draughts<10, 10, 1, basic_lake<5_sq>>;
+        using numbered = draughts::mertens_cut_5;
         using named    = draughts::mertens_cut_j10;
         static_assert(std::ranges::all_of(std::views::iota(0, named::size), [](int index) -> bool {
                 auto const [file, rank] = named::grid.coordinates(index);
@@ -142,6 +141,26 @@ BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
         static_assert(numbered::valid_size == named::valid_size);
         BOOST_CHECK_EQUAL(named::to_numeric(named::from_algebraic("h10")), 4);
         BOOST_CHECK(not named::is_valid(named::square(9, 9)));
+}
+
+BOOST_AUTO_TEST_CASE(ALakeKeepsItsNumber)
+{
+        using draughts::international;
+        constexpr auto hole = 32;
+        using holed         = basic_draughts<10, 10, 1, basic_lake<hole>>;
+        static_assert(not holed::is_valid(international::from_numeric(hole)));
+        static_assert(holed::is_valid(international::from_numeric(hole - 1)) and holed::is_valid(international::from_numeric(hole + 1)));
+        BOOST_CHECK(holed::from_numeric(hole + 1) == international::from_numeric(hole + 1));
+}
+
+template<lake_square... Squares>
+concept one_notation = requires { typename basic_lake<Squares...>; };
+
+BOOST_AUTO_TEST_CASE(ALakeNamesItsSquaresInOneNotation)
+{
+        BOOST_CHECK((one_notation<5, 32>));
+        BOOST_CHECK((one_notation<"c5", "c6">));
+        BOOST_CHECK(not(one_notation<5, "j10">));
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)

@@ -5,7 +5,7 @@
 
 #include <tabula/compass.hpp>        // basic_compass
 #include <tabula/games/chess.hpp>    // board, board_0x88
-#include <tabula/games/draughts.hpp> // frisian, international, mertens_cut_j10
+#include <tabula/games/draughts.hpp> // frisian, international, mertens_cut_5
 #include <tabula/games/stratego.hpp> // classic
 #include <tabula/grids.hpp>          // basic_compass for chequer and rectangle
 #include <tabula/ray.hpp>            // rays
@@ -20,7 +20,7 @@ using namespace tabula;
 
 BOOST_AUTO_TEST_SUITE(Ray)
 
-using boards = boost::mp11::mp_list<chess::board, chess::board_0x88, draughts::international, draughts::frisian, draughts::mertens_cut_j10, stratego::classic>;
+using boards = boost::mp11::mp_list<chess::board, chess::board_0x88, draughts::international, draughts::frisian, draughts::mertens_cut_5, stratego::classic>;
 
 // Each step adds the direction's stride, so a slider's targets are its origin shifted the same way on every board.
 BOOST_AUTO_TEST_CASE_TEMPLATE(EveryStepShiftsByTheStride, Board, boards)

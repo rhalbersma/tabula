@@ -9,7 +9,7 @@
 #include <tabula/board.hpp>      // basic_board
 #include <tabula/functional.hpp> // flip
 #include <tabula/grids.hpp>      // chequer, rectangle
-#include <tabula/lake.hpp>       // basic_lake, square_literals
+#include <tabula/lake.hpp>       // basic_lake
 #include <tabula/padding.hpp>    // padding, pad_right
 
 namespace tabula {
@@ -48,11 +48,11 @@ using spantsiretti = basic_draughts<10, 8>;
 template<int Width, int Height>
 using ktar = basic_draughts<Width, Height, 0>;
 
-// Removing square j10 or adding square k9 to the 10x10 board
+// Removing square 5, which is j10, or adding square k9 to the 10x10 board
 // yields a winning endgame of 3 kings vs 1 king.
-using namespace tabula::square_literals;
-using mertens_cut_j10 = basic_draughts<10, 10, 1, basic_lake<"j10"_sq>>;
-using mertens_add_k9  = basic_draughts<11, 10, 1, basic_lake<"k7"_sq, "k5"_sq, "k3"_sq, "k1"_sq>>;
+using mertens_cut_5   = basic_draughts<10, 10, 1, basic_lake<5>>;
+using mertens_cut_j10 = basic_draughts<10, 10, 1, basic_lake<"j10">>;
+using mertens_add_k9  = basic_draughts<11, 10, 1, basic_lake<"k7", "k5", "k3", "k1">>;
 
 using turkish = basic_board<rectangle{.width = 8, .height = 8}, basic_lake<>, pad_right(1)>;
 using dameo   = turkish;

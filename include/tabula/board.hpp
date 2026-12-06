@@ -42,6 +42,8 @@ struct basic_board
                 }
         };
 
+        static_assert(Lake::is_on(Grid), "a lake names a square that is not a playable square of the board");
+
         // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
         static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
 

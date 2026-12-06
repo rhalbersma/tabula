@@ -8,7 +8,7 @@
 
 #include <tabula/board.hpp>   // basic_board
 #include <tabula/grids.hpp>   // rectangle
-#include <tabula/lake.hpp>    // basic_lake, square_literals
+#include <tabula/lake.hpp>    // basic_lake
 #include <tabula/padding.hpp> // pad_right
 
 namespace tabula {
@@ -19,19 +19,17 @@ using basic_stratego = basic_board<rectangle{Width, Height}, Lake, Padding>;
 
 namespace stratego {
 
-using namespace tabula::square_literals;
-
 // A precursor to classic Stratego is the game L'Attaque, which is played on a 9x10 board
 // with three 1x2 lakes on the 5th and 6th rows of the c, e and g files.
-using l_attaque = basic_stratego<9, 10, basic_lake<"c6"_sq, "e6"_sq, "g6"_sq, "c5"_sq, "e5"_sq, "g5"_sq>>;
+using l_attaque = basic_stratego<9, 10, basic_lake<"c6", "e6", "g6", "c5", "e5", "g5">>;
 
 // Classic Stratego is played on a 10x10 board
 // with two 2x2 lakes on the 5th and 6th rows of the c, d, g and h files.
-using classic = basic_stratego<10, 10, basic_lake<"c6"_sq, "d6"_sq, "g6"_sq, "h6"_sq, "c5"_sq, "d5"_sq, "g5"_sq, "h5"_sq>>;
+using classic = basic_stratego<10, 10, basic_lake<"c6", "d6", "g6", "h6", "c5", "d5", "g5", "h5">>;
 
 // Quick Arena is a variation from stratego.com which is played on an 8x8 board
 // with two 1x2 lakes on the 4th and 5th rows of the c and f files.
-using quick_arena = basic_stratego<8, 8, basic_lake<"c5"_sq, "f5"_sq, "c4"_sq, "f4"_sq>>;
+using quick_arena = basic_stratego<8, 8, basic_lake<"c5", "f5", "c4", "f4">>;
 
 } // namespace stratego
 } // namespace tabula

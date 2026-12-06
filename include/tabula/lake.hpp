@@ -6,64 +6,67 @@
 #ifndef TABULA_LAKE_HPP
 #define TABULA_LAKE_HPP
 
-#include <charconv> // from_chars
-#include <concepts> // same_as
-#include <cstddef>  // size_t
-#include <utility>  // pair
+#include <charconv>     // from_chars
+#include <cstddef>      // size_t
+#include <stdexcept>    // invalid_argument
+#include <system_error> // errc
+#include <utility>      // pair
 
 namespace tabula {
 
-using square_ = std::pair<int, int>;
-
-// A square named by its number in the game's numeric notation, which a lake keeps.
-struct square_number
+// A lake's square, named by its number in numeric notation, such as 32, or in algebraic notation, such as "c5".
+struct lake_square
 {
-        int value;
+        int file   = -1;
+        int rank   = -1;
+        int number = 0;
+
+        // NOLINTNEXTLINE(misc-explicit-constructor): basic_lake<32> spells a lake by number
+        consteval lake_square(int n)
+                : number(n)
+        {
+                if (n < 1) {
+                        throw std::invalid_argument("a square's number counts from 1");
+                }
+        }
+
+        template<std::size_t N>
+        // NOLINTNEXTLINE(misc-explicit-constructor, modernize-avoid-c-arrays): basic_lake<"c5"> spells a lake by name
+        consteval lake_square(char const (&name)[N])
+                : file(name[0] - 'a')
+                , rank(0)
+        {
+                auto const last   = name + N - 1;
+                auto const parsed = std::from_chars(name + 1, last, rank);
+                if (name[0] < 'a' or 'z' < name[0] or parsed.ec != std::errc{} or parsed.ptr != last or rank < 1) {
+                        throw std::invalid_argument("a square's name is a file letter and a rank from 1");
+                }
+                rank -= 1;
+        }
+
+        [[nodiscard]] constexpr auto is_numbered() const noexcept
+        {
+                return number != 0;
+        }
 };
 
-template<class T>
-concept lake_square = std::same_as<T, square_> or std::same_as<T, square_number>;
-
-template<lake_square auto... Squares>
+// A lake names its squares in one notation, all by number or all by name.
+template<lake_square... Squares>
+        requires ((... and Squares.is_numbered()) or (... and not Squares.is_numbered()))
 struct basic_lake
 {
+        // Whether each square is a playable square of the grid, by a number up to its size or by a name on it.
+        [[nodiscard]] static constexpr auto is_on(auto grid [[maybe_unused]]) noexcept
+        {
+                return (... and (Squares.is_numbered() ? Squares.number <= grid.size() : grid.is_valid(std::pair{Squares.file, Squares.rank})));
+        }
+
         [[nodiscard]] constexpr auto operator()(auto square [[maybe_unused]], int number [[maybe_unused]]) const noexcept
         {
-                return (... || is_named(Squares, square, number));
-        }
-
-private:
-        [[nodiscard]] static constexpr auto is_named(square_ name, auto square, int) noexcept
-        {
-                return square == decltype(square){name.first, name.second};
-        }
-
-        [[nodiscard]] static constexpr auto is_named(square_number name, auto, int number) noexcept
-        {
-                return number == name.value;
+                return (... or (Squares.is_numbered() ? number == Squares.number : square.file == Squares.file and square.rank == Squares.rank));
         }
 };
 
-inline namespace literals {
-inline namespace square_literals {
-
-[[nodiscard]] constexpr auto operator""_sq(const char* str, std::size_t n) noexcept
-        -> square_
-{
-        auto const file = str[0];
-        auto rank       = 0;
-        std::from_chars(str + 1, str + n, rank);
-        return {file - 'a', rank - 1};
-}
-
-[[nodiscard]] constexpr auto operator""_sq(unsigned long long number) noexcept
-        -> square_number
-{
-        return {static_cast<int>(number)};
-}
-
-} // namespace square_literals
-} // namespace literals
 } // namespace tabula
 
 #endif // TABULA_LAKE_HPP

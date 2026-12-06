@@ -14,7 +14,7 @@
 int main()
 {
         using namespace tabula;
-        constexpr auto boards = std::tuple{draughts::nano{}, draughts::micro{}, draughts::checkers{}, draughts::latin{}, draughts::international{}, draughts::frisian{}, draughts::canadian{}, draughts::sri_lankan{}, draughts::dumm{}, draughts::spantsiretti{}, draughts::ktar<10, 11>{}, draughts::ktar<10, 12>{}, basic_draughts<19, 10>{}, basic_draughts<10, 10, 0, basic_lake<>, pad_right(9)>{}, draughts::mertens_cut_j10{}, draughts::mertens_add_k9{}, draughts::turkish{}, basic_draughts<10, 10, 0, basic_lake<>, padding{1, 1, 1, 0}>{}, basic_draughts<10, 10, 0, basic_lake<>, pad_right(9)>{}
+        constexpr auto boards = std::tuple{draughts::nano{}, draughts::micro{}, draughts::checkers{}, draughts::latin{}, draughts::international{}, draughts::frisian{}, draughts::canadian{}, draughts::sri_lankan{}, draughts::dumm{}, draughts::spantsiretti{}, draughts::ktar<10, 11>{}, draughts::ktar<10, 12>{}, basic_draughts<19, 10>{}, basic_draughts<10, 10, 0, basic_lake<>, pad_right(9)>{}, draughts::mertens_cut_5{}, draughts::mertens_add_k9{}, draughts::turkish{}, basic_draughts<10, 10, 0, basic_lake<>, padding{1, 1, 1, 0}>{}, basic_draughts<10, 10, 0, basic_lake<>, pad_right(9)>{}
 
                                            ,
                                            stratego::l_attaque{}, stratego::classic{}, stratego::quick_arena{}
