@@ -4,15 +4,6 @@
 #          http://www.boost.org/LICENSE_1_0.txt)
 
 add_library(tabula_test_options INTERFACE)
-option(TABULA_WARNINGS_AS_ERRORS "Treat warnings as errors in tabula tests" ${PROJECT_IS_TOP_LEVEL})
-
-# clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style
-# driver flags, not GNU-style ones like -pedantic-errors.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-    set(tabula_is_clang_cl ON)
-else()
-    set(tabula_is_clang_cl OFF)
-endif()
 
 set(cxx_compile_definitions
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE  # https://github.com/boostorg/config/issues/207
@@ -23,54 +14,15 @@ set(cxx_compile_definitions
     >
 )
 
-set(cxx_compile_options_warnings
-    $<$<CXX_COMPILER_ID:MSVC>:
-        /W4
-        /permissive-
-    >
-    $<$<CXX_COMPILER_ID:Clang>:
-        -Weverything
-        -Wno-unknown-warning-option         # forward compatibility for new Clang warnings
-        -Wno-c++98-compat
-        -Wno-c++98-compat-pedantic
-        -Wno-c++20-extensions
-        -Wno-padded
-        -Wno-unsafe-buffer-usage
-        -Wno-nrvo                           # constexpr IIFE table init: no runtime cost either way
-        -Wno-c2y-extensions                 # triggered by Boost.Test's use of __COUNTER__
-        -Wno-disabled-macro-expansion       # triggered by Boost.Test
-        -Wno-global-constructors            # triggered by Boost.Test
-        -Wno-used-but-marked-unused         # triggered by Boost.Test
-    >
-    $<$<CXX_COMPILER_ID:GNU>:
-        -Wall
-        -Wextra
-        -Wpedantic
-        -Wconversion
-        -Wshadow
-        -Wsign-compare
-        -Wsign-conversion
-        -Wsign-promo
-    >
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${tabula_is_clang_cl}>>>:
-        -pedantic-errors
-    >
-)
-
 target_compile_definitions(
     tabula_test_options INTERFACE
     ${cxx_compile_definitions}
 )
-target_compile_options(
+target_link_libraries(
     tabula_test_options INTERFACE
-    ${cxx_compile_options_warnings}
-    $<$<AND:$<BOOL:${TABULA_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
-    $<$<AND:$<BOOL:${TABULA_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
-    # Pre-empts MinGW's 32-byte aligned stores to a 16-byte aligned stack, which bite the
-    # moment AVX is enabled. The assembler rewrites them unaligned, so 256-bit vectors
-    # survive (rhalbersma/bit_set#54, GCC PR target/54412, binutils 2.38+).
-    $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:-Wa$<COMMA>-muse-unaligned-vector-move>
+    tabula_warnings
 )
+
 # Each public header is compiled as its own translation unit (linked against
 # the same warning flags as the unit tests), proving it is self-sufficient.
 set(public_header_dir ${PROJECT_SOURCE_DIR}/include)
