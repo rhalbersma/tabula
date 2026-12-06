@@ -20,7 +20,7 @@ struct basic_vector
 
         [[nodiscard]] friend constexpr auto operator==(basic_vector const&, basic_vector const&) noexcept -> bool = default;
 
-        [[nodiscard]] constexpr auto operator+=(basic_vector other) noexcept
+        constexpr auto operator+=(basic_vector other) noexcept
                 -> basic_vector&
         {
                 this->file += other.file;
@@ -28,7 +28,7 @@ struct basic_vector
                 return *this;
         }
 
-        [[nodiscard]] constexpr auto operator-=(basic_vector other) noexcept
+        constexpr auto operator-=(basic_vector other) noexcept
                 -> basic_vector&
         {
                 this->file -= other.file;
@@ -36,7 +36,7 @@ struct basic_vector
                 return *this;
         }
 
-        [[nodiscard]] constexpr auto operator*=(int n) noexcept
+        constexpr auto operator*=(int n) noexcept
                 -> basic_vector&
         {
                 file *= n;
