@@ -59,7 +59,7 @@ Running tabula's own test suite does have dependencies, which consumers never bu
 
 ### Continuously tested toolchains
 
-tabula is continuously tested with the following conforming C++23 compilers, against all three mainstream standard libraries (libstdc++, the MSVC STL, and libc++). Following the model of [apt.llvm.org](https://apt.llvm.org/), which publishes its packages for a stable, a qualification and a development branch, we track the same three channels for every compiler: the established release, the newest release still being qualified, and the current development branch. Every leg in the table below is required, including every `Development` entry - a break there fails CI the same as a break on a stable release does - except the MSVC 2026 and 2026-Preview legs, which are intentionally allowed to fail while the runner image lacks the upstream compiler fix.
+tabula is continuously tested with the following conforming C++23 compilers, against all three mainstream standard libraries (libstdc++, the MSVC STL, and libc++). Following the model of [apt.llvm.org](https://apt.llvm.org/), which publishes its packages for a stable, a qualification and a development branch, we track the same three channels for every compiler: the established release, the newest release still being qualified, and the current development branch. Every leg in the table below is required, including every `Development` entry - a break there fails CI the same as a break on a stable release does.
 
 | Platform | Compiler | Standard Library | Stable | Qualification | Development | CI |
 | :------- | :------- | :--------------- | :----- | :------------ | :---------- | :- |
@@ -69,13 +69,11 @@ tabula is continuously tested with the following conforming C++23 compilers, aga
 | Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang-libc++](https://github.com/rhalbersma/tabula/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/clang-libc%2B%2B.yml) |
 | macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/tabula/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/apple-clang.yml) |
 | Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/tabula/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/clang-cl.yml) |
-| Windows | MSVC | MSVC | — | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/tabula/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/msvc.yml) |
+| Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/tabula/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/msvc.yml) |
 
 The Clang workflows name their apt.llvm.org suite directly - a versioned `llvm-toolchain-<codename>-<version>` for stable and qualification, the unversioned `llvm-toolchain-<codename>` for development - rather than letting `llvm.sh` derive it. That script resolves a version through a hardcoded table which lags LLVM's annual rollover, so in the weeks around a release it can neither be asked for the new development version nor find the previous one in the unversioned suite it resolves to.
 
 `Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that leg tests the latest stable Xcode release from each of the two supported series.
-
-MSVC currently fails outright on an ambiguous partial-specialization bug (`basic_compass<chequer{...}>`), [reported fixed upstream in VS 18.7.0](https://developercommunity.visualstudio.com/t/VS-2019-164:-Ambiguous-partial-speciali/865810) per Microsoft's own tracker but not independently verified - Compiler Explorer's msvc-latest is still on the 18.6 line (`_MSC_VER` 1951), so there's no publicly reachable 18.7.0 build to confirm it yet - and not present on GitHub Actions' runner image either ([actions/runner-images#14130](https://github.com/actions/runner-images/issues/14130) tracks a bump to 18.6.x, still short of 18.7.0). MSVC is not a required PR status check, so this failure is visible but doesn't block merging.
 
 ## Acknowledgments
 
