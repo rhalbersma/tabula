@@ -67,6 +67,33 @@ struct basic_board
                 return table;
         }();
 
+        using square_table_type = std::array<std::optional<basic_square<Grid>>, Grid.size()>;
+
+        // Indexed by numeric notation less 1, which counts every square of the grid, lakes included.
+        static constexpr auto numeric_table = [] -> square_table_type {
+                auto table = square_table_type{};
+                for (auto const index : std::views::iota(0, Grid.size())) {
+                        auto const [file, rank] = Grid.coordinates(index);
+                        if (auto const square = basic_square<Grid>(file, rank); is_valid(square)) {
+                                table[static_cast<std::size_t>(Origin()(square).index())] = square;
+                        }
+                }
+                return table;
+        }();
+
+        using unembedding_table_type = std::array<std::optional<basic_square<Grid>>, padded_grid.size()>;
+
+        static constexpr auto unembedding_table = [] -> unembedding_table_type {
+                auto table = unembedding_table_type{};
+                for (auto const index : std::views::iota(0, Grid.size())) {
+                        auto const [file, rank] = Grid.coordinates(index);
+                        if (auto const square = basic_square<Grid>(file, rank); is_valid(square)) {
+                                table[static_cast<std::size_t>(pad(square).index())] = square;
+                        }
+                }
+                return table;
+        }();
+
 public:
         static constexpr auto grid = Grid;
 
@@ -113,6 +140,26 @@ public:
         [[nodiscard]] static constexpr auto numeric(basic_square<Grid> square) noexcept
         {
                 return Origin()(square).index() + 1;
+        }
+
+        // The square that the bit represents, which must be one that embedded returns.
+        [[nodiscard]] static constexpr auto from_embedded(int index) noexcept
+                -> basic_square<Grid>
+        {
+                assert(0 <= index and index < padded_size);
+                auto const& square = unembedding_table[static_cast<std::size_t>(index)];
+                assert(square.has_value());
+                return *square;
+        }
+
+        // The square with this number in numeric notation, which must not be a lake.
+        [[nodiscard]] static constexpr auto from_numeric(int number) noexcept
+                -> basic_square<Grid>
+        {
+                assert(1 <= number and number <= size);
+                auto const& square = numeric_table[static_cast<std::size_t>(number - 1)];
+                assert(square.has_value());
+                return *square;
         }
 
         // The square's name in algebraic notation, such as b10.

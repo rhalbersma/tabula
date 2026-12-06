@@ -13,7 +13,7 @@
 #include <tabula/tuple.hpp>          // all_of
 #include <boost/mp11/list.hpp>       // mp_list
 #include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                 // max
+#include <algorithm>                 // all_of, max
 #include <cstdint>                   // uint64_t
 #include <limits>                    // numeric_limits
 #include <ranges>                    // iota
@@ -98,6 +98,32 @@ BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
         BOOST_CHECK_EQUAL(chess::board::numeric(chess::board::square(7, 7)), 64);
         BOOST_CHECK_EQUAL(international::algebraic(international::square(1, 9)), "b10");
         BOOST_CHECK_EQUAL(chess::board::algebraic(chess::board::square(7, 7)), "h8");
+}
+
+template<class Board>
+constexpr auto round_trips() noexcept
+{
+        return std::ranges::all_of(std::views::iota(0, Board::size), [](int index) -> bool {
+                auto const [file, rank] = Board::grid.coordinates(index);
+                auto const square       = Board::square(file, rank);
+                return not Board::is_valid(square) or (Board::from_embedded(Board::embedded(square)) == square and Board::from_numeric(Board::numeric(square)) == square);
+        });
+}
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(EmbeddedAndNumericRoundTrip, Board, boards)
+{
+        static_assert(round_trips<Board>());
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedAndNumeric)
+{
+        using draughts::international;
+        BOOST_CHECK(international::from_embedded(0) == international::square(1, 9));
+        BOOST_CHECK(international::from_embedded(53) == international::square(8, 0));
+        BOOST_CHECK(international::from_numeric(1) == international::square(1, 9));
+        BOOST_CHECK(international::from_numeric(46) == international::square(0, 0));
+        BOOST_CHECK(chess::board::from_numeric(64) == chess::board::square(7, 7));
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
