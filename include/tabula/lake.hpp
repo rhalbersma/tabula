@@ -22,7 +22,7 @@ struct lake_square
         int number = 0;
 
         // NOLINTNEXTLINE(misc-explicit-constructor): basic_lake<32> spells a lake by number
-        consteval lake_square(int n)
+        constexpr lake_square(int n)
                 : number(n)
         {
                 if (n < 1) {
@@ -32,7 +32,7 @@ struct lake_square
 
         template<std::size_t N>
         // NOLINTNEXTLINE(misc-explicit-constructor, modernize-avoid-c-arrays): basic_lake<"c5"> spells a lake by name
-        consteval lake_square(char const (&name)[N])
+        constexpr lake_square(char const (&name)[N])
                 : file(name[0] - 'a')
                 , rank(0)
         {
