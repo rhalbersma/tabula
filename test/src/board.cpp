@@ -3,9 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // board, capablanca
-#include <games/draughts.hpp>       // basic_draughts, draughts_board, international, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
-#include <games/stratego.hpp>       // classic, l_attaque
+#include <games/chess.hpp>          // basic_board, capablanca, standard
+#include <games/draughts.hpp>       // basic_board, board, international, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
+#include <games/stratego.hpp>       // basic_board, classic, l_attaque
 #include <tabula/board.hpp>         // basic_board, board
 #include <tabula/dihedral.hpp>      // d8, dihedral
 #include <tabula/embedding.hpp>     // basic_embedding
@@ -25,8 +25,16 @@ using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
-using draughts_12x10 = basic_draughts<12, 10>;
-using draughts_10x12 = basic_draughts<10, 12>;
+using draughts_12x10 = draughts::basic_board<draughts::board{.region = rect(12, 10)}>;
+using draughts_10x12 = draughts::basic_board<draughts::board{.region = rect(10, 12)}>;
+using international  = draughts::basic_board<draughts::international>;
+using mertens_cut_5  = draughts::basic_board<draughts::mertens_cut_5>;
+using mertens_add_k9 = draughts::basic_board<draughts::mertens_add_k9>;
+using turkish        = basic_board<draughts::turkish>;
+using chess_board    = chess::basic_board<chess::standard>;
+using capablanca     = chess::basic_board<chess::capablanca>;
+using classic        = stratego::basic_board<stratego::classic>;
+using l_attaque      = stratego::basic_board<stratego::l_attaque>;
 
 template<class Board>
 constexpr auto highest_embedded() noexcept
@@ -49,7 +57,7 @@ constexpr auto is_minimal() noexcept
         });
 }
 
-using boards = boost::mp11::mp_list<draughts_12x10, draughts_10x12, draughts::international, draughts::mertens_add_k9, stratego::classic, stratego::l_attaque, chess::capablanca>;
+using boards = boost::mp11::mp_list<draughts_12x10, draughts_10x12, international, mertens_add_k9, classic, l_attaque, capablanca>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheOrientationMinimizesTheValidSize, Board, boards)
 {
@@ -68,7 +76,7 @@ BOOST_AUTO_TEST_CASE(TwelveByTenDraughtsFitsSixtyFourBits)
 
 BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 {
-        using board                       = draughts::international;
+        using board                       = international;
         constexpr auto squares_and_ghosts = 54;
         static_assert(board::valid_size == squares_and_ghosts);
         BOOST_CHECK_EQUAL(board::to_embedded(board::square(1, 9)), 0);
@@ -78,11 +86,9 @@ BOOST_AUTO_TEST_CASE(InternationalDraughtsNumbersFromTheTopLeft)
 
 BOOST_AUTO_TEST_CASE(TiesNumberAsTheGameDoes)
 {
-        using draughts::mertens_cut_5;
-        using draughts::turkish;
         BOOST_CHECK_EQUAL(mertens_cut_5::to_embedded(mertens_cut_5::square(1, 9)), 0);
         BOOST_CHECK_EQUAL(turkish::to_embedded(turkish::square(0, 0)), 0);
-        BOOST_CHECK_EQUAL(stratego::classic::to_embedded(stratego::classic::square(0, 0)), 0);
+        BOOST_CHECK_EQUAL(classic::to_embedded(classic::square(0, 0)), 0);
 }
 
 BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
@@ -94,13 +100,12 @@ BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 
 BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 {
-        using draughts::international;
         BOOST_CHECK_EQUAL(international::to_numeric(international::square(1, 9)), 1);
         BOOST_CHECK_EQUAL(international::to_numeric(international::square(0, 0)), 46);
-        BOOST_CHECK_EQUAL(chess::board::to_numeric(chess::board::square(0, 0)), 1);
-        BOOST_CHECK_EQUAL(chess::board::to_numeric(chess::board::square(7, 7)), 64);
+        BOOST_CHECK_EQUAL(chess_board::to_numeric(chess_board::square(0, 0)), 1);
+        BOOST_CHECK_EQUAL(chess_board::to_numeric(chess_board::square(7, 7)), 64);
         BOOST_CHECK_EQUAL(international::to_algebraic(international::square(1, 9)), "b10");
-        BOOST_CHECK_EQUAL(chess::board::to_algebraic(chess::board::square(7, 7)), "h8");
+        BOOST_CHECK_EQUAL(chess_board::to_algebraic(chess_board::square(7, 7)), "h8");
 }
 
 template<class Board>
@@ -121,20 +126,19 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(EmbeddedNumericAndAlgebraicRoundTrip, Board, board
 
 BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
 {
-        using draughts::international;
         BOOST_CHECK(international::from_embedded(0) == international::square(1, 9));
         BOOST_CHECK(international::from_embedded(53) == international::square(8, 0));
         BOOST_CHECK(international::from_numeric(1) == international::square(1, 9));
         BOOST_CHECK(international::from_numeric(46) == international::square(0, 0));
-        BOOST_CHECK(chess::board::from_numeric(64) == chess::board::square(7, 7));
+        BOOST_CHECK(chess_board::from_numeric(64) == chess_board::square(7, 7));
         BOOST_CHECK(international::from_algebraic("b10") == international::square(1, 9));
-        BOOST_CHECK(chess::board::from_algebraic("h8") == chess::board::square(7, 7));
+        BOOST_CHECK(chess_board::from_algebraic("h8") == chess_board::square(7, 7));
 }
 
 BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
 {
-        using numbered = draughts::mertens_cut_5;
-        using named    = draughts::mertens_cut_j10;
+        using numbered = mertens_cut_5;
+        using named    = draughts::basic_board<draughts::mertens_cut_j10>;
         static_assert(std::ranges::all_of(std::views::iota(0, named::size), [](int index) -> bool {
                 auto const [file, rank] = named::grid.coordinates(index);
                 return numbered::is_valid(numbered::square(file, rank)) == named::is_valid(named::square(file, rank));
@@ -144,14 +148,13 @@ BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
         BOOST_CHECK(not named::is_valid(named::square(9, 9)));
 }
 
-constexpr auto ten_by_ten = draughts::international::spec.region;
+constexpr auto ten_by_ten = draughts::international.region;
 constexpr auto j10        = 5;
 constexpr auto hole       = 32;
 
 BOOST_AUTO_TEST_CASE(ALakeKeepsItsNumber)
 {
-        using draughts::international;
-        using holed = basic_board<draughts_board(ten_by_ten - hole)>;
+        using holed = draughts::basic_board<draughts::board{.region = ten_by_ten - hole}>;
         static_assert(not holed::is_valid(international::from_numeric(hole)));
         static_assert(holed::is_valid(international::from_numeric(hole - 1)) and holed::is_valid(international::from_numeric(hole + 1)));
         BOOST_CHECK(holed::from_numeric(hole + 1) == international::from_numeric(hole + 1));
@@ -167,7 +170,6 @@ BOOST_AUTO_TEST_CASE(ARegionCutsItsSquaresInOneNotation)
 
 BOOST_AUTO_TEST_CASE(ARegionAddsBlocksAndNamedSquaresFromA1)
 {
-        using draughts::international;
         static_assert((ten_by_ten + "k9").is_well_formed());
         static_assert((ten_by_ten + "k9").width() == international::width + 1 and (ten_by_ten + "k9").height() == international::height);
         // A number counts squares on a board that the added terms are still defining.
@@ -187,7 +189,6 @@ BOOST_AUTO_TEST_CASE(ASizeOnlyAdds)
 
 BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 {
-        using draughts::international;
         static_assert((ten_by_ten - "j10").is_on(international::grid));
         // j9 is inside the 10x10 bounds but a light square, so a lake there would remove nothing.
         static_assert(not(ten_by_ten - "j9").is_on(international::grid));
@@ -199,15 +200,15 @@ BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
 {
         using spelled = basic_board<board{.region = rect(10, 10), .parity = 1, .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
-        static_assert(std::same_as<spelled, draughts::international>);
+        static_assert(std::same_as<spelled, international>);
         BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)
 {
         constexpr auto squares_and_ghosts = 56;
-        static_assert(draughts::mertens_add_k9::valid_size == squares_and_ghosts);
-        BOOST_CHECK_EQUAL(highest_embedded<draughts::mertens_add_k9>(), squares_and_ghosts - 1);
+        static_assert(mertens_add_k9::valid_size == squares_and_ghosts);
+        BOOST_CHECK_EQUAL(highest_embedded<mertens_add_k9>(), squares_and_ghosts - 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -3,9 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // board, board_0x88
-#include <games/draughts.hpp>       // frisian, international, mertens_cut_5
-#include <games/stratego.hpp>       // classic
+#include <games/chess.hpp>          // basic_board, board_0x88, standard
+#include <games/draughts.hpp>       // basic_board, frisian, international, mertens_cut_5
+#include <games/stratego.hpp>       // basic_board, classic
 #include <tabula/compass.hpp>       // basic_compass
 #include <tabula/grids.hpp>         // basic_compass for chequer and rectangle
 #include <tabula/ray.hpp>           // rays
@@ -28,7 +28,11 @@ constexpr auto ray_of(auto from, std::size_t direction) noexcept -> auto const&
         return rays<Board::spec>[direction][static_cast<std::size_t>(Board::to_embedded(from))];
 }
 
-using boards = boost::mp11::mp_list<chess::board, chess::board_0x88, draughts::international, draughts::frisian, draughts::mertens_cut_5, stratego::classic>;
+using chess_board   = chess::basic_board<chess::standard>;
+using international = draughts::basic_board<draughts::international>;
+using classic       = stratego::basic_board<stratego::classic>;
+
+using boards = boost::mp11::mp_list<chess_board, chess::basic_board<chess::board_0x88>, international, draughts::basic_board<draughts::frisian>, draughts::basic_board<draughts::mertens_cut_5>, classic>;
 
 // Each step adds the direction's stride, so a slider's targets are its origin shifted the same way on every board.
 BOOST_AUTO_TEST_CASE_TEMPLATE(EveryStepShiftsByTheStride, Board, boards)
@@ -70,7 +74,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TheRayStopsAtTheFirstInvalidSquare, Board, boards)
 
 BOOST_AUTO_TEST_CASE(ARookOnACornerSeesSevenSquaresAlongEachEdge)
 {
-        using chess::board;
+        using board   = chess_board;
         using compass = basic_compass<board::grid>;
         auto const a1 = board::square(0, 0);
         BOOST_CHECK_EQUAL(ray_of<board>(a1, compass::N).size(), 7);
@@ -81,7 +85,7 @@ BOOST_AUTO_TEST_CASE(ARookOnACornerSeesSevenSquaresAlongEachEdge)
 
 BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
 {
-        using chess::board;
+        using board         = chess_board;
         using compass       = basic_compass<board::grid>;
         auto const d4       = board::square(3, 3);
         auto const ne       = ray_of<board>(d4, compass::NE);
@@ -91,7 +95,6 @@ BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
 
 BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 {
-        using stratego::classic;
         using compass    = basic_compass<classic::grid>;
         auto const c1    = classic::square(2, 0);
         auto const c4    = classic::square(2, 3);
@@ -102,7 +105,6 @@ BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 
 BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)
 {
-        using draughts::international;
         using compass = basic_compass<international::grid>;
         auto const a1 = international::square(0, 0);
         BOOST_CHECK_EQUAL(ray_of<international>(a1, compass::NE).size(), 9);
