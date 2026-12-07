@@ -103,8 +103,6 @@ BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 {
         BOOST_CHECK_EQUAL(international::to_numeric(international::square(1, 9)), 1);
         BOOST_CHECK_EQUAL(international::to_numeric(international::square(0, 0)), 46);
-        BOOST_CHECK_EQUAL(chess_board::to_numeric(chess_board::square(0, 0)), 1);
-        BOOST_CHECK_EQUAL(chess_board::to_numeric(chess_board::square(7, 7)), 64);
         BOOST_CHECK_EQUAL(international::to_algebraic(international::square(1, 9)), "b10");
         BOOST_CHECK_EQUAL(chess_board::to_algebraic(chess_board::square(7, 7)), "h8");
 }
@@ -113,9 +111,16 @@ template<class Board>
 constexpr auto round_trips() noexcept
 {
         return std::ranges::all_of(std::views::iota(0, Board::size), [](int index) -> bool {
-                auto const [file, rank] = Board::grid.coordinates(index);
-                auto const square       = Board::square(file, rank);
-                return not Board::is_valid(square) or (Board::from_embedded(Board::to_embedded(square)) == square and Board::from_numeric(Board::to_numeric(square)) == square and Board::from_algebraic(Board::to_algebraic(square)) == square);
+                auto const [file, rank]        = Board::grid.coordinates(index);
+                auto const square              = Board::square(file, rank);
+                auto const numeric_round_trips = [=] -> bool {
+                        if constexpr (Board::is_chequered) {
+                                return Board::from_numeric(Board::to_numeric(square)) == square;
+                        } else {
+                                return true;
+                        }
+                };
+                return not Board::is_valid(square) or (Board::from_embedded(Board::to_embedded(square)) == square and numeric_round_trips() and Board::from_algebraic(Board::to_algebraic(square)) == square);
         });
 }
 
@@ -125,13 +130,25 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(EmbeddedNumericAndAlgebraicRoundTrip, Board, board
         BOOST_CHECK(true);
 }
 
+template<class Board>
+concept has_draughts_numbering = requires { Board::to_numeric(Board::square(0, 0)); };
+
+template<class Board>
+concept has_shogi_notation = requires { Board::to_shogi(Board::square(0, 0)); };
+
+BOOST_AUTO_TEST_CASE(OnlyAChequeredBoardHasDraughtsNumbering)
+{
+        static_assert(has_draughts_numbering<international> and not has_shogi_notation<international>);
+        static_assert(has_shogi_notation<chess_board> and not has_draughts_numbering<chess_board>);
+        BOOST_CHECK_THROW(static_cast<void>(rect(8, 8) - 1), std::invalid_argument);
+}
+
 BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
 {
         BOOST_CHECK(international::from_embedded(0) == international::square(1, 9));
         BOOST_CHECK(international::from_embedded(53) == international::square(8, 0));
         BOOST_CHECK(international::from_numeric(1) == international::square(1, 9));
         BOOST_CHECK(international::from_numeric(46) == international::square(0, 0));
-        BOOST_CHECK(chess_board::from_numeric(64) == chess_board::square(7, 7));
         BOOST_CHECK(international::from_algebraic("b10") == international::square(1, 9));
         BOOST_CHECK(chess_board::from_algebraic("h8") == chess_board::square(7, 7));
 }

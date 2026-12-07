@@ -6,19 +6,19 @@
 #ifndef TABULA_REGION_HPP
 #define TABULA_REGION_HPP
 
-#include <tabula/dihedral.hpp> // d8, dihedral
-#include <tabula/grids.hpp>    // chequer, rectangle
-#include <algorithm>           // all_of, any_of, max, min, none_of
-#include <array>               // array
-#include <charconv>            // from_chars
-#include <cstddef>             // size_t
-#include <cstdint>             // int8_t
-#include <ranges>              // iota
-#include <span>                // span
-#include <stdexcept>           // invalid_argument, length_error, out_of_range
-#include <system_error>        // errc
-#include <tuple>               // get
-#include <utility>             // index_sequence, make_index_sequence, pair, to_underlying
+#include <tabula/dihedral.hpp>      // d8, dihedral
+#include <tabula/grids/chequer.hpp> // chequer
+#include <algorithm>                // all_of, any_of, max, min, none_of
+#include <array>                    // array
+#include <charconv>                 // from_chars
+#include <cstddef>                  // size_t
+#include <cstdint>                  // int8_t
+#include <ranges>                   // iota
+#include <span>                     // span
+#include <stdexcept>                // invalid_argument, length_error, out_of_range
+#include <system_error>             // errc
+#include <tuple>                    // get
+#include <utility>                  // index_sequence, make_index_sequence, pair, to_underlying
 
 namespace tabula {
 
@@ -147,14 +147,13 @@ struct region
         std::size_t size = 0;
 
         tabula::coloring coloring = tabula::coloring::none;
-        dihedral origin           = dihedral::identity;
+        dihedral origin           = dihedral::identity; // where draughts numbering starts, on a chequered region
         bool is_numbered          = false;
 
         constexpr region() = default;
 
-        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block, numbered from a1
-        constexpr region(rect area, dihedral o = dihedral::identity)
-                : origin(o)
+        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block
+        constexpr region(rect area)
         {
                 push({.is_added = true, .area = area});
         }
@@ -273,14 +272,6 @@ private:
                 }
         };
 
-        [[nodiscard]] constexpr auto with_grid(auto f) const
-        {
-                if (coloring == tabula::coloring::none) {
-                        return f(rectangle{.width = width(), .height = height()});
-                }
-                return f(chequer{.width = width(), .height = height(), .parity = std::to_underlying(coloring)});
-        }
-
         [[nodiscard]] constexpr auto number_on(auto grid, coordinates square) const noexcept
         {
                 auto const placed = placed_square<decltype(grid)>{grid, square};
@@ -295,17 +286,16 @@ private:
         [[nodiscard]] constexpr auto square_numbered(int number) const
                 -> coordinates
         {
-                return with_grid([=, this](auto grid) -> coordinates {
-                        for (auto const rank : std::views::iota(0, grid.height)) {
-                                for (auto const file : std::views::iota(0, grid.width)) {
-                                        auto const square = coordinates{.file = file, .rank = rank};
-                                        if (grid.is_valid(std::pair{file, rank}) and number_on(grid, square) == number) {
-                                                return square;
-                                        }
+                auto const grid = chequer{.width = width(), .height = height(), .parity = std::to_underlying(coloring)};
+                for (auto const rank : std::views::iota(0, grid.height)) {
+                        for (auto const file : std::views::iota(0, grid.width)) {
+                                auto const square = coordinates{.file = file, .rank = rank};
+                                if (grid.is_valid(std::pair{file, rank}) and number_on(grid, square) == number) {
+                                        return square;
                                 }
                         }
-                        throw std::out_of_range("a square's number lies beyond the board");
-                });
+                }
+                throw std::out_of_range("a square's number lies beyond the board");
         }
 
         constexpr auto push(region_term term)
@@ -338,12 +328,15 @@ private:
         return lhs;
 }
 
-// A number cuts the square it counts to from the region's origin, which only the block that sets the outline fixes.
+// A number cuts the square that draughts numbering, counted from the region's origin, gives it.
 [[nodiscard]] constexpr auto operator-(region lhs, int number)
         -> region
 {
         if (number < 1) {
                 throw std::invalid_argument("a square's number counts from 1");
+        }
+        if (lhs.coloring == tabula::coloring::none) {
+                throw std::invalid_argument("a number counts the squares of a chequered board, as draughts numbers them");
         }
         if (lhs.size > 1 and not lhs.is_numbered) {
                 throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");

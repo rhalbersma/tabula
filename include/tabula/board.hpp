@@ -122,7 +122,7 @@ public:
 
         using square_table_type = std::array<std::optional<basic_square<grid>>, grid.size()>;
 
-        // Indexed by numeric notation less 1, which counts every square of the grid, lakes included.
+        // Indexed by draughts numbering less 1, which counts every square of the grid, lakes included.
         static constexpr auto numeric_table = [] -> square_table_type {
                 auto table = square_table_type{};
                 for (auto const index : std::views::iota(0, grid.size())) {
@@ -174,8 +174,9 @@ public:
                 return *bit;
         }
 
-        // The square's number in numeric notation, counted from 1 at the game's origin.
+        // The square's number in draughts numbering, counted from 1 at the region's origin.
         [[nodiscard]] static constexpr auto to_numeric(basic_square<grid> square) noexcept
+                requires chequered<grid>
         {
                 return origin_type()(square).index() + 1;
         }
@@ -190,9 +191,10 @@ public:
                 return *square;
         }
 
-        // The square with this number in numeric notation, which must not be a lake.
+        // The square with this number in draughts numbering, which must not be a lake.
         [[nodiscard]] static constexpr auto from_numeric(int number) noexcept
                 -> basic_square<grid>
+                requires chequered<grid>
         {
                 assert(1 <= number and number <= size);
                 auto const& square = numeric_table[static_cast<std::size_t>(number - 1)];
@@ -221,6 +223,30 @@ public:
                 auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
                 name.front()            = static_cast<char>('a' + square.file);
                 auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), square.rank + 1);
+                assert(error == std::errc{});
+                return {name.data(), end};
+        }
+
+        // The square's name in shogi notation, such as 7f: its file from the right, its rank lettered from the top.
+        [[nodiscard]] static constexpr auto to_shogi(basic_square<grid> square)
+                -> std::string
+                requires (not chequered<grid>)
+        {
+                auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
+                auto const [end, error] = std::to_chars(name.data(), name.data() + name.size() - 1, width - square.file);
+                assert(error == std::errc{});
+                *end = static_cast<char>('a' + (height - 1 - square.rank));
+                return {name.data(), end + 1};
+        }
+
+        // The square's name in Battleship notation, such as B7: its row lettered from the top, its column numbered.
+        [[nodiscard]] static constexpr auto to_battleship(basic_square<grid> square)
+                -> std::string
+                requires (not chequered<grid>)
+        {
+                auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
+                name.front()            = static_cast<char>('A' + (height - 1 - square.rank));
+                auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), square.file + 1);
                 assert(error == std::errc{});
                 return {name.data(), end};
         }
