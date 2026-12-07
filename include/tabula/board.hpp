@@ -13,12 +13,11 @@
 #include <tabula/functional.hpp> // operator*, swap
 #include <tabula/grids.hpp>      // chequer, rectangle
 #include <tabula/padding.hpp>    // padding
-#include <tabula/region.hpp>     // region
+#include <tabula/region.hpp>     // parity, region
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/tuple.hpp>      // min_element, transform
 #include <tabula/vector.hpp>     // basic_vector
 #include <array>                 // array
-#include <concepts>              // same_as
 #include <cassert>               // assert
 #include <charconv>              // from_chars, to_chars
 #include <cstddef>               // size_t
@@ -34,14 +33,7 @@
 
 namespace tabula {
 
-// The colour of a chequered board's playable squares: odd where a1 is one of them, as in international draughts.
-enum class parity
-{
-        even,
-        odd,
-};
-
-// What a game says about a board whose every square is playable: its squares, its padding and its origin.
+// What a game says about its board: its squares and their colour, the padding around them and where numbering starts.
 struct board
 {
         tabula::region region;
@@ -51,48 +43,19 @@ struct board
         [[nodiscard]] friend constexpr auto operator==(board const&, board const&) noexcept -> bool = default;
 };
 
-// What a game says about a board played on one colour: its squares, that colour, its padding and its origin.
-struct chequered_board
-{
-        tabula::region region;
-        tabula::parity parity   = tabula::parity::odd;
-        tabula::padding padding = {};
-        dihedral origin         = dihedral::identity;
-
-        [[nodiscard]] friend constexpr auto operator==(chequered_board const&, chequered_board const&) noexcept -> bool = default;
-};
-
-template<class T>
-concept board_spec = std::same_as<T, board> or std::same_as<T, chequered_board>;
-
 namespace detail {
 
-// A board whose every square is playable has no parity.
-template<class Board, bool IsChequered>
-struct parity_members
-{};
-
-// Typed rather than deduced, so the initializers wait until the board they read is complete.
-template<class Board>
-struct parity_members<Board, true>
-{
-        static constexpr tabula::parity parity        = Board::spec.parity;
-        static constexpr tabula::parity padded_parity = Board::padded_grid.parity == 1 ? tabula::parity::odd : tabula::parity::even;
-};
-
-} // namespace detail
-
-// The tables a board spec determines, shared by every spec that compares equal.
-template<board_spec auto B>
-struct basic_board : detail::parity_members<basic_board<B>, std::same_as<std::remove_cvref_t<decltype(B)>, chequered_board>>
+// What a board spec determines before any table: its grid, its orientation and its embedding.
+template<board B>
+struct board_geometry
 {
         static constexpr auto spec = B;
 
         static_assert(B.region.is_well_formed(), "a region's terms are ordered, start at a1 and cut squares in one notation");
 
         static constexpr auto grid = [] -> auto {
-                if constexpr (std::same_as<std::remove_cvref_t<decltype(B)>, chequered_board>) {
-                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = B.parity == tabula::parity::odd ? 1 : 0};
+                if constexpr (B.region.is_chequered) {
+                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = B.region.parity == parity::odd ? 1 : 0};
                 } else {
                         return rectangle{.width = B.region.width(), .height = B.region.height()};
                 }
@@ -100,7 +63,6 @@ struct basic_board : detail::parity_members<basic_board<B>, std::same_as<std::re
 
         static_assert(B.region.is_on(grid), "a region names a square that is not a playable square of the board");
 
-private:
         using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(B.origin)>(group::d8))>;
 
         // The squares of the bounding box outside the region, with numbers counted from the game's origin.
@@ -112,7 +74,6 @@ private:
                 }
         };
 
-public:
         // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
         static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
 
@@ -122,6 +83,38 @@ public:
         using embedding                   = basic_embedding<grid, origin_lake, B.padding, decltype(orientation * origin_type())>;
 
         static constexpr auto padded_grid = embedding::grid.pad(B.padding);
+};
+
+// A board whose every square is playable has no parity.
+template<board B, bool IsChequered = B.region.is_chequered>
+struct board_parity : board_geometry<B>
+{};
+
+template<board B>
+struct board_parity<B, true> : board_geometry<B>
+{
+        static constexpr auto parity        = B.region.parity;
+        static constexpr auto padded_parity = board_geometry<B>::padded_grid.parity == 1 ? tabula::parity::odd : tabula::parity::even;
+};
+
+} // namespace detail
+
+// The tables a board spec determines, shared by every spec that compares equal.
+template<board B>
+struct basic_board : detail::board_parity<B>
+{
+private:
+        using geometry = detail::board_geometry<B>;
+        using typename geometry::origin_lake;
+        using typename geometry::origin_type;
+
+public:
+        using geometry::grid;
+        using geometry::orientation;
+        using geometry::orientations;
+        using geometry::padded_grid;
+        using geometry::spec;
+        using typename geometry::embedding;
 
         [[nodiscard]] static constexpr auto pad(basic_square<grid> s) noexcept
         {

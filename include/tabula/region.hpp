@@ -10,6 +10,7 @@
 #include <array>        // array
 #include <charconv>     // from_chars
 #include <cstddef>      // size_t
+#include <cstdint>      // uint8_t
 #include <span>         // span
 #include <stdexcept>    // invalid_argument, length_error
 #include <system_error> // errc
@@ -108,6 +109,28 @@ struct rect
         }
 };
 
+// The colour of a chequered board's playable squares: odd where a1 is one of them, as in international draughts.
+enum class parity : std::uint8_t
+{
+        even,
+        odd,
+};
+
+// A block from a1 whose playable squares are one colour of a chequer.
+struct cheq
+{
+        rect area;
+        tabula::parity parity = tabula::parity::odd;
+
+        // The width comes first, as for a rect, and a1 is playable unless the parity is even.
+        constexpr cheq(int width, int height, tabula::parity p = tabula::parity::odd) noexcept
+                : area(width, height)
+                , parity(p)
+        {}
+
+        [[nodiscard]] friend constexpr auto operator==(cheq const&, cheq const&) noexcept -> bool = default;
+};
+
 // One rect or one square, added to a region or cut from it.
 struct region_term
 {
@@ -135,12 +158,24 @@ struct region
         std::array<region_term, capacity> terms{};
         std::size_t size = 0;
 
+        // Whether the playable squares are one colour of a chequer, and which; the parity means nothing otherwise.
+        bool is_chequered     = false;
+        tabula::parity parity = tabula::parity::odd;
+
         constexpr region() = default;
 
         // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block
         constexpr region(rect area)
         {
                 push(true, area);
+        }
+
+        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = cheq{10, 10}} spells a board by its one block
+        constexpr region(cheq block)
+                : is_chequered(true)
+                , parity(block.parity)
+        {
+                push(true, block.area);
         }
 
         [[nodiscard]] friend constexpr auto operator==(region const&, region const&) noexcept -> bool = default;

@@ -10,7 +10,7 @@
 #include <tabula/dihedral.hpp>      // d8, dihedral
 #include <tabula/embedding.hpp>     // basic_embedding
 #include <tabula/padding.hpp>       // pad_right
-#include <tabula/region.hpp>        // rect, region
+#include <tabula/region.hpp>        // cheq, parity, rect, region
 #include <tabula/tuple.hpp>         // all_of
 #include <boost/mp11/list.hpp>      // mp_list
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
@@ -25,8 +25,8 @@ using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
-using draughts_12x10 = draughts::basic_board<draughts::board{.region = rect(12, 10)}>;
-using draughts_10x12 = draughts::basic_board<draughts::board{.region = rect(10, 12)}>;
+using draughts_12x10 = draughts::basic_board<draughts::board{.region = cheq(12, 10)}>;
+using draughts_10x12 = draughts::basic_board<draughts::board{.region = cheq(10, 12)}>;
 using international  = draughts::basic_board<draughts::international>;
 using mertens_cut_5  = draughts::basic_board<draughts::mertens_cut_5>;
 using mertens_add_k9 = draughts::basic_board<draughts::mertens_add_k9>;
@@ -199,7 +199,7 @@ BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 
 BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
 {
-        using spelled = basic_board<chequered_board{.region = rect(10, 10), .parity = parity::odd, .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
+        using spelled = basic_board<board{.region = cheq(10, 10), .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
         static_assert(std::same_as<spelled, international>);
         BOOST_CHECK(true);
 }
