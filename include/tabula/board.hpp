@@ -18,6 +18,7 @@
 #include <tabula/tuple.hpp>      // min_element, transform
 #include <tabula/vector.hpp>     // basic_vector
 #include <array>                 // array
+#include <concepts>              // same_as
 #include <cassert>               // assert
 #include <charconv>              // from_chars, to_chars
 #include <cstddef>               // size_t
@@ -33,34 +34,67 @@
 
 namespace tabula {
 
-// The parity of a board whose every square is playable, such as chess's, rather than one colour of a chequer.
-inline constexpr int no_parity = -1;
+// The colour of a chequered board's playable squares: odd where a1 is one of them, as in international draughts.
+enum class parity
+{
+        even,
+        odd,
+};
 
-// What a game says about its board: its squares, their colour, the padding around them and where numbering starts.
+// What a game says about a board whose every square is playable: its squares, its padding and its origin.
 struct board
 {
         tabula::region region;
-        int parity              = no_parity;
         tabula::padding padding = {};
         dihedral origin         = dihedral::identity;
 
         [[nodiscard]] friend constexpr auto operator==(board const&, board const&) noexcept -> bool = default;
 };
 
+// What a game says about a board played on one colour: its squares, that colour, its padding and its origin.
+struct chequered_board
+{
+        tabula::region region;
+        tabula::parity parity   = tabula::parity::odd;
+        tabula::padding padding = {};
+        dihedral origin         = dihedral::identity;
+
+        [[nodiscard]] friend constexpr auto operator==(chequered_board const&, chequered_board const&) noexcept -> bool = default;
+};
+
+template<class T>
+concept board_spec = std::same_as<T, board> or std::same_as<T, chequered_board>;
+
+namespace detail {
+
+// A board whose every square is playable has no parity.
+template<class Board, bool IsChequered>
+struct parity_members
+{};
+
+// Typed rather than deduced, so the initializers wait until the board they read is complete.
+template<class Board>
+struct parity_members<Board, true>
+{
+        static constexpr tabula::parity parity        = Board::spec.parity;
+        static constexpr tabula::parity padded_parity = Board::padded_grid.parity == 1 ? tabula::parity::odd : tabula::parity::even;
+};
+
+} // namespace detail
+
 // The tables a board spec determines, shared by every spec that compares equal.
-template<board B>
-struct basic_board
+template<board_spec auto B>
+struct basic_board : detail::parity_members<basic_board<B>, std::same_as<std::remove_cvref_t<decltype(B)>, chequered_board>>
 {
         static constexpr auto spec = B;
 
-        static_assert(B.parity == no_parity or B.parity == 0 or B.parity == 1, "a board's parity is no_parity, 0 or 1");
         static_assert(B.region.is_well_formed(), "a region's terms are ordered, start at a1 and cut squares in one notation");
 
         static constexpr auto grid = [] -> auto {
-                if constexpr (B.parity == no_parity) {
-                        return rectangle{.width = B.region.width(), .height = B.region.height()};
+                if constexpr (std::same_as<std::remove_cvref_t<decltype(B)>, chequered_board>) {
+                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = B.parity == tabula::parity::odd ? 1 : 0};
                 } else {
-                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = B.parity};
+                        return rectangle{.width = B.region.width(), .height = B.region.height()};
                 }
         }();
 
@@ -155,18 +189,6 @@ public:
         static constexpr auto valid_size = embedding::valid_size;
 
         static constexpr auto is_chequered = chequered<grid>;
-
-        static constexpr auto parity() noexcept
-                requires chequered<grid>
-        {
-                return grid.parity;
-        }
-
-        static constexpr auto padded_parity() noexcept
-                requires chequered<padded_grid>
-        {
-                return padded_grid.parity;
-        }
 
         static constexpr auto square(int file, int rank) noexcept
                 -> basic_square<grid>

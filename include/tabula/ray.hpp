@@ -6,7 +6,7 @@
 #ifndef TABULA_RAY_HPP
 #define TABULA_RAY_HPP
 
-#include <tabula/board.hpp>   // basic_board, board
+#include <tabula/board.hpp>   // basic_board, board_spec
 #include <tabula/compass.hpp> // basic_compass
 #include <tabula/square.hpp>  // basic_square
 #include <algorithm>          // max
@@ -55,10 +55,10 @@ template<class Board>
 }
 
 // The storage that rays<B> views, indexed as it is; built on first use.
-template<board B>
+template<board_spec auto B>
 inline constexpr auto ray_bits = make_ray_bits<basic_board<B>>();
 
-template<board B>
+template<board_spec auto B>
 [[nodiscard]] constexpr auto make_rays() noexcept
 {
         auto table = std::array<std::array<std::span<int const>, ray_bits<B>[0].size()>, ray_bits<B>.size()>{};
@@ -74,7 +74,7 @@ template<board B>
 } // namespace detail
 
 // Indexed by compass direction, then by the embedded bit of the square the slider starts from; built on first use.
-template<board B>
+template<board_spec auto B>
 inline constexpr auto rays = detail::make_rays<B>();
 
 } // namespace tabula

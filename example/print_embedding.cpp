@@ -6,7 +6,7 @@
 #include <games/chess.hpp>    // basic_board, board_08x08, board_10x12, board_15x12_33, board_15x12_34, board_15x15, board_16x08, board_16x12, board_16x16, capablanca, grand
 #include <games/draughts.hpp> // basic_board, board, canadian, checkers, dumm, frisian, international, ktar, latin, mertens_add_k9, mertens_cut_5, micro, nano, spantsiretti, sri_lankan, turkish
 #include <games/stratego.hpp> // basic_board, classic, l_attaque, quick_arena
-#include <tabula/board.hpp>   // basic_board
+#include <tabula/board.hpp>   // basic_board, parity
 #include <tabula/format.hpp>  // formatter
 #include <tabula/padding.hpp> // padding, pad_right
 #include <tabula/region.hpp>  // rect
@@ -20,7 +20,7 @@ auto main() -> int
 {
         constexpr auto boards = std::tuple{
                 // draughts
-                draughts::basic_board<draughts::nano>{}, draughts::basic_board<draughts::micro>{}, draughts::basic_board<draughts::checkers>{}, draughts::basic_board<draughts::latin>{}, draughts::basic_board<draughts::international>{}, draughts::basic_board<draughts::frisian>{}, draughts::basic_board<draughts::canadian>{}, draughts::basic_board<draughts::sri_lankan>{}, draughts::basic_board<draughts::dumm>{}, draughts::basic_board<draughts::spantsiretti>{}, draughts::basic_board<draughts::ktar(10, 11)>{}, draughts::basic_board<draughts::ktar(10, 12)>{}, draughts::basic_board<draughts::board{.region = tabula::rect(19, 10)}>{}, draughts::basic_board<draughts::board{.region = tabula::rect(10, 10), .parity = 0, .padding = tabula::pad_right(9)}>{}, draughts::basic_board<draughts::mertens_cut_5>{}, draughts::basic_board<draughts::mertens_add_k9>{}, tabula::basic_board<draughts::turkish>{}, draughts::basic_board<draughts::board{.region = tabula::rect(10, 10), .parity = 0, .padding = tabula::padding{1, 1, 1, 0}}>{},
+                draughts::basic_board<draughts::nano>{}, draughts::basic_board<draughts::micro>{}, draughts::basic_board<draughts::checkers>{}, draughts::basic_board<draughts::latin>{}, draughts::basic_board<draughts::international>{}, draughts::basic_board<draughts::frisian>{}, draughts::basic_board<draughts::canadian>{}, draughts::basic_board<draughts::sri_lankan>{}, draughts::basic_board<draughts::dumm>{}, draughts::basic_board<draughts::spantsiretti>{}, draughts::basic_board<draughts::ktar(10, 11)>{}, draughts::basic_board<draughts::ktar(10, 12)>{}, draughts::basic_board<draughts::board{.region = tabula::rect(19, 10)}>{}, draughts::basic_board<draughts::board{.region = tabula::rect(10, 10), .parity = tabula::parity::even, .padding = tabula::pad_right(9)}>{}, draughts::basic_board<draughts::mertens_cut_5>{}, draughts::basic_board<draughts::mertens_add_k9>{}, tabula::basic_board<draughts::turkish>{}, draughts::basic_board<draughts::board{.region = tabula::rect(10, 10), .parity = tabula::parity::even, .padding = tabula::padding{1, 1, 1, 0}}>{},
                 // stratego
                 stratego::basic_board<stratego::l_attaque>{}, stratego::basic_board<stratego::classic>{}, stratego::basic_board<stratego::quick_arena>{},
                 // chess
@@ -31,12 +31,12 @@ auto main() -> int
                 std::println("{}\n", b);
                 std::print("config: W = {}, H = {}", b.width, b.height);
                 if constexpr (b.is_chequered) {
-                        std::print(", P = {}", b.parity());
+                        std::print(", P = {}", b.parity == tabula::parity::odd ? "odd" : "even");
                 }
                 std::println(", size = {}", b.size);
                 std::print("padded: W = {}, H = {}", b.padded_width, b.padded_height);
                 if constexpr (b.is_chequered) {
-                        std::print(", P = {}", b.padded_parity());
+                        std::print(", P = {}", b.padded_parity == tabula::parity::odd ? "odd" : "even");
                 }
                 std::println(", size = {} ({})", b.padded_size, b.valid_size);
                 std::println("directional strides: {}", b.strides);

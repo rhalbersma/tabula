@@ -6,7 +6,7 @@
 #ifndef GAMES_STRATEGO_HPP
 #define GAMES_STRATEGO_HPP
 
-#include <tabula/board.hpp>   // basic_board, board, no_parity
+#include <tabula/board.hpp>   // basic_board, board
 #include <tabula/padding.hpp> // pad_right
 #include <tabula/region.hpp>  // rect, region
 
@@ -22,7 +22,7 @@ struct board
         // Stratego plays on both colours, and moves along files and ranks, which one column of padding separates.
         [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
         {
-                return {.region = region, .parity = tabula::no_parity, .padding = tabula::pad_right(1)};
+                return {.region = region, .padding = tabula::pad_right(1)};
         }
 };
 

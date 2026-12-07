@@ -6,14 +6,14 @@
 #ifndef TABULA_FORMAT_HPP
 #define TABULA_FORMAT_HPP
 
-#include <tabula/board.hpp> // basic_board, board
+#include <tabula/board.hpp> // basic_board, board_spec
 #include <format>           // format, format_error, format_to, formatter
 #include <ranges>           // iota, reverse
 
 // A basic_board renders rank by rank from the top, each valid square as its bit, notation number or algebraic name.
 // Specializing std::formatter on a program-defined type is the only mechanism
 // the standard offers for that, and [namespace.std]/2 expressly permits it.
-template<tabula::board B>
+template<tabula::board_spec auto B>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, see above
 struct std::formatter<tabula::basic_board<B>>
 {

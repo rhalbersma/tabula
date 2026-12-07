@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/chess.hpp>          // basic_board, capablanca, standard
-#include <games/draughts.hpp>       // basic_board, board, international, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
+#include <games/draughts.hpp>       // basic_board, board, international, latin, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
 #include <games/stratego.hpp>       // basic_board, classic, l_attaque
 #include <tabula/board.hpp>         // basic_board, board
 #include <tabula/dihedral.hpp>      // d8, dihedral
@@ -199,8 +199,18 @@ BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 
 BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
 {
-        using spelled = basic_board<board{.region = rect(10, 10), .parity = 1, .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
+        using spelled = basic_board<chequered_board{.region = rect(10, 10), .parity = parity::odd, .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
         static_assert(std::same_as<spelled, international>);
+        BOOST_CHECK(true);
+}
+
+template<class Board>
+concept has_parity = requires { Board::parity; };
+
+BOOST_AUTO_TEST_CASE(OnlyAChequeredBoardHasAParity)
+{
+        static_assert(not has_parity<chess_board> and not has_parity<turkish> and has_parity<international>);
+        static_assert(international::parity == parity::odd and draughts::basic_board<draughts::latin>::parity == parity::even);
         BOOST_CHECK(true);
 }
 
