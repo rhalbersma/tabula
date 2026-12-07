@@ -179,11 +179,11 @@ BOOST_AUTO_TEST_CASE(ARegionAddsBlocksAndNamedSquaresFromA1)
         BOOST_CHECK(true);
 }
 
-BOOST_AUTO_TEST_CASE(ASizeOnlyAdds)
+BOOST_AUTO_TEST_CASE(ASizeIsTheBlockBetweenItsCorners)
 {
-        // A cut of rect(2, 2) could be read as squares 2 and 2, so a cut names its corners.
-        static_assert(not(ten_by_ten - rect(2, 2)).is_well_formed());
-        static_assert((ten_by_ten - rect("a1", "b2")).is_well_formed());
+        static_assert(rect(2, 2) == rect("a1", "b2"));
+        static_assert((ten_by_ten - rect(2, 2)) == (ten_by_ten - rect("a1", "b2")));
+        static_assert(std::same_as<basic_board<board{.region = rect(8, 8)}>, basic_board<board{.region = rect("a1", "h8")}>>);
         BOOST_CHECK(true);
 }
 

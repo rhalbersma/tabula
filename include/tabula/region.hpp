@@ -78,7 +78,6 @@ struct rect
 {
         square_id lower_left;
         square_id upper_right;
-        bool is_size = false;
 
         constexpr rect() = default;
 
@@ -86,7 +85,6 @@ struct rect
         constexpr rect(int width, int height) noexcept
                 : lower_left(square_id::at(0, 0))
                 , upper_right(square_id::at(width - 1, height - 1))
-                , is_size(true)
         {}
 
         template<std::size_t N, std::size_t M>
@@ -247,8 +245,7 @@ struct region
                 auto low_rank       = 0;
                 auto any_added      = false;
                 for (auto const& term : terms_used) {
-                        // A size such as rect{4, 2} is a block from a1, which a cut would read as squares 4 and 2.
-                        if (not term.is_square and (not term.area.is_ordered() or (term.area.is_size and not term.is_added))) {
+                        if (not term.is_square and not term.area.is_ordered()) {
                                 return false;
                         }
                         if (term.is_added) {
