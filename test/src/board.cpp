@@ -10,7 +10,7 @@
 #include <tabula/dihedral.hpp>      // d8, dihedral
 #include <tabula/embedding.hpp>     // basic_embedding
 #include <tabula/padding.hpp>       // pad_right
-#include <tabula/region.hpp>        // cheq, parity, rect, region
+#include <tabula/region.hpp>        // cheq, coloring, rect, region
 #include <tabula/tuple.hpp>         // all_of
 #include <boost/mp11/list.hpp>      // mp_list
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
@@ -204,14 +204,17 @@ BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
         BOOST_CHECK(true);
 }
 
-template<class Board>
-concept has_parity = requires { Board::parity; };
-
-BOOST_AUTO_TEST_CASE(OnlyAChequeredBoardHasAParity)
+BOOST_AUTO_TEST_CASE(EveryBoardHasAColoring)
 {
-        static_assert(not has_parity<chess_board> and not has_parity<turkish> and has_parity<international>);
-        static_assert(international::parity == parity::odd and draughts::basic_board<draughts::latin>::parity == parity::even);
+        static_assert(chess_board::coloring == coloring::none and turkish::coloring == coloring::none);
+        static_assert(chess_board::padded_coloring == coloring::none);
+        static_assert(international::coloring == coloring::odd and draughts::basic_board<draughts::latin>::coloring == coloring::even);
         BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(AnUncolouredChequerIsARect)
+{
+        BOOST_CHECK_THROW(cheq(8, 8, coloring::none), std::invalid_argument);
 }
 
 BOOST_AUTO_TEST_CASE(LakesTurnWithTheBoard)

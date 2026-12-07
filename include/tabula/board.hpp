@@ -13,7 +13,7 @@
 #include <tabula/functional.hpp> // operator*, swap
 #include <tabula/grids.hpp>      // chequer, rectangle
 #include <tabula/padding.hpp>    // padding
-#include <tabula/region.hpp>     // parity, region
+#include <tabula/region.hpp>     // coloring, region
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/tuple.hpp>      // min_element, transform
 #include <tabula/vector.hpp>     // basic_vector
@@ -43,26 +43,25 @@ struct board
         [[nodiscard]] friend constexpr auto operator==(board const&, board const&) noexcept -> bool = default;
 };
 
-namespace detail {
-
-// What a board spec determines before any table: its grid, its orientation and its embedding.
+// The tables a board spec determines, shared by every spec that compares equal.
 template<board B>
-struct board_geometry
+struct basic_board
 {
         static constexpr auto spec = B;
 
         static_assert(B.region.is_well_formed(), "a region's terms are ordered, start at a1 and cut squares in one notation");
 
         static constexpr auto grid = [] -> auto {
-                if constexpr (B.region.is_chequered) {
-                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = B.region.parity == parity::odd ? 1 : 0};
-                } else {
+                if constexpr (B.region.coloring == tabula::coloring::none) {
                         return rectangle{.width = B.region.width(), .height = B.region.height()};
+                } else {
+                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = std::to_underlying(B.region.coloring)};
                 }
         }();
 
         static_assert(B.region.is_on(grid), "a region names a square that is not a playable square of the board");
 
+private:
         using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(B.origin)>(group::d8))>;
 
         // The squares of the bounding box outside the region, with numbers counted from the game's origin.
@@ -74,6 +73,7 @@ struct board_geometry
                 }
         };
 
+public:
         // The group D8, its four orientations that keep ranks as rows first, so a tie never transposes the board.
         static constexpr auto orientations = std::tuple_cat(group::d4c, transform(group::d4c, [](auto g) { return swap * g; }));
 
@@ -83,38 +83,15 @@ struct board_geometry
         using embedding                   = basic_embedding<grid, origin_lake, B.padding, decltype(orientation * origin_type())>;
 
         static constexpr auto padded_grid = embedding::grid.pad(B.padding);
-};
 
-// A board whose every square is playable has no parity.
-template<board B, bool IsChequered = B.region.is_chequered>
-struct board_parity : board_geometry<B>
-{};
-
-template<board B>
-struct board_parity<B, true> : board_geometry<B>
-{
-        static constexpr auto parity        = B.region.parity;
-        static constexpr auto padded_parity = board_geometry<B>::padded_grid.parity == 1 ? tabula::parity::odd : tabula::parity::even;
-};
-
-} // namespace detail
-
-// The tables a board spec determines, shared by every spec that compares equal.
-template<board B>
-struct basic_board : detail::board_parity<B>
-{
-private:
-        using geometry = detail::board_geometry<B>;
-        using typename geometry::origin_lake;
-        using typename geometry::origin_type;
-
-public:
-        using geometry::grid;
-        using geometry::orientation;
-        using geometry::orientations;
-        using geometry::padded_grid;
-        using geometry::spec;
-        using typename geometry::embedding;
+        static constexpr auto coloring        = B.region.coloring;
+        static constexpr auto padded_coloring = [] {
+                if constexpr (coloring == tabula::coloring::none) {
+                        return tabula::coloring::none;
+                } else {
+                        return static_cast<tabula::coloring>(padded_grid.parity);
+                }
+        }();
 
         [[nodiscard]] static constexpr auto pad(basic_square<grid> s) noexcept
         {

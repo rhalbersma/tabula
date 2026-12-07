@@ -9,7 +9,7 @@
 #include <tabula/board.hpp>    // basic_board, board
 #include <tabula/dihedral.hpp> // dihedral
 #include <tabula/padding.hpp>  // padding, pad_right
-#include <tabula/region.hpp>   // cheq, parity, rect, region
+#include <tabula/region.hpp>   // cheq, coloring, rect, region
 
 namespace games::draughts {
 
@@ -35,12 +35,12 @@ inline constexpr auto nano  = board{.region = tabula::cheq(4, 4)};
 inline constexpr auto micro = board{.region = tabula::cheq(6, 6)};
 
 inline constexpr auto checkers = board{.region = tabula::cheq(8, 8)};
-inline constexpr auto latin    = board{.region = tabula::cheq(8, 8, tabula::parity::even)};
+inline constexpr auto latin    = board{.region = tabula::cheq(8, 8, tabula::coloring::even)};
 
 inline constexpr auto international = board{.region = tabula::cheq(10, 10)};
 inline constexpr auto frisian       = board{.region = tabula::cheq(10, 10), .padding = tabula::pad_right(2)};
 inline constexpr auto canadian      = board{.region = tabula::cheq(12, 12)};
-inline constexpr auto sri_lankan    = board{.region = tabula::cheq(12, 12, tabula::parity::even)};
+inline constexpr auto sri_lankan    = board{.region = tabula::cheq(12, 12, tabula::coloring::even)};
 inline constexpr auto dumm          = board{.region = tabula::cheq(14, 14)};
 
 // Rectangular boards with W = H +/- 1 or W = H +/- 2 yield a winning endgame of 3 kings vs 1 king.
@@ -50,7 +50,7 @@ inline constexpr auto spantsiretti = board{.region = tabula::cheq(10, 8)};
 [[nodiscard]] constexpr auto ktar(int width, int height)
         -> board
 {
-        return {.region = tabula::cheq(width, height, tabula::parity::even)};
+        return {.region = tabula::cheq(width, height, tabula::coloring::even)};
 }
 
 // Cutting square 5, which is j10, or adding k9 to the 10x10 board yields a winning endgame of 3 kings vs 1 king.

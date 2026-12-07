@@ -10,7 +10,7 @@
 #include <array>        // array
 #include <charconv>     // from_chars
 #include <cstddef>      // size_t
-#include <cstdint>      // uint8_t
+#include <cstdint>      // int8_t
 #include <span>         // span
 #include <stdexcept>    // invalid_argument, length_error
 #include <system_error> // errc
@@ -109,24 +109,29 @@ struct rect
         }
 };
 
-// The colour of a chequered board's playable squares: odd where a1 is one of them, as in international draughts.
-enum class parity : std::uint8_t
+// The playable squares: every square, or one colour of a chequer, whose underlying 0 or 1 is the chequer's parity.
+enum class coloring : std::int8_t
 {
-        even,
-        odd,
+        none = -1,
+        even = 0,
+        odd  = 1, // a1 is playable, as in international draughts
 };
 
 // A block from a1 whose playable squares are one colour of a chequer.
 struct cheq
 {
         rect area;
-        tabula::parity parity = tabula::parity::odd;
+        tabula::coloring coloring = tabula::coloring::odd;
 
-        // The width comes first, as for a rect, and a1 is playable unless the parity is even.
-        constexpr cheq(int width, int height, tabula::parity p = tabula::parity::odd) noexcept
+        // The width comes first, as for a rect, and a1 is playable unless the coloring is even.
+        constexpr cheq(int width, int height, tabula::coloring c = tabula::coloring::odd)
                 : area(width, height)
-                , parity(p)
-        {}
+                , coloring(c)
+        {
+                if (c == tabula::coloring::none) {
+                        throw std::invalid_argument("a chequered block is coloured even or odd: an uncoloured one is a rect");
+                }
+        }
 
         [[nodiscard]] friend constexpr auto operator==(cheq const&, cheq const&) noexcept -> bool = default;
 };
@@ -158,9 +163,7 @@ struct region
         std::array<region_term, capacity> terms{};
         std::size_t size = 0;
 
-        // Whether the playable squares are one colour of a chequer, and which; the parity means nothing otherwise.
-        bool is_chequered     = false;
-        tabula::parity parity = tabula::parity::odd;
+        tabula::coloring coloring = tabula::coloring::none;
 
         constexpr region() = default;
 
@@ -172,8 +175,7 @@ struct region
 
         // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = cheq{10, 10}} spells a board by its one block
         constexpr region(cheq block)
-                : is_chequered(true)
-                , parity(block.parity)
+                : coloring(block.coloring)
         {
                 push(true, block.area);
         }
