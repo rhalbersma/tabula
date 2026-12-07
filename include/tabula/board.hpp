@@ -85,7 +85,7 @@ public:
         static constexpr auto padded_grid = embedding::grid.pad(B.padding);
 
         static constexpr auto coloring        = B.region.coloring;
-        static constexpr auto padded_coloring = [] {
+        static constexpr auto padded_coloring = [] -> tabula::coloring {
                 if constexpr (coloring == tabula::coloring::none) {
                         return tabula::coloring::none;
                 } else {

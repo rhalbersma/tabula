@@ -18,13 +18,13 @@ struct board
 {
         tabula::region region;
         tabula::padding padding = tabula::pad_right(1);
+        tabula::dihedral origin = tabula::dihedral::mirror_vertical; // most draughts games number from the top left
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 
-        // Draughts numbers its squares from the top left, so its origin flips the board.
         [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
         {
-                return {.region = region, .padding = padding, .origin = tabula::dihedral::mirror_vertical};
+                return {.region = region, .padding = padding, .origin = origin};
         }
 };
 
@@ -36,6 +36,9 @@ inline constexpr auto micro = board{.region = tabula::cheq(6, 6)};
 
 inline constexpr auto checkers = board{.region = tabula::cheq(8, 8)};
 inline constexpr auto latin    = board{.region = tabula::cheq(8, 8, tabula::coloring::even)};
+
+// Portuguese and Spanish draughts play on the latin board, numbered from White's lower right corner, right to left.
+inline constexpr auto portuguese = board{.region = latin.region, .origin = tabula::dihedral::mirror_horizontal};
 
 inline constexpr auto international = board{.region = tabula::cheq(10, 10)};
 inline constexpr auto frisian       = board{.region = tabula::cheq(10, 10), .padding = tabula::pad_right(2)};

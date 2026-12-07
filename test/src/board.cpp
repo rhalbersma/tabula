@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/chess.hpp>          // basic_board, capablanca, standard
-#include <games/draughts.hpp>       // basic_board, board, international, latin, mertens_add_k9, mertens_cut_5, mertens_cut_j10, turkish
+#include <games/draughts.hpp>       // basic_board, board, international, latin, mertens_add_k9, mertens_cut_5, mertens_cut_j10, portuguese, turkish
 #include <games/stratego.hpp>       // basic_board, classic, l_attaque
 #include <tabula/board.hpp>         // basic_board, board
 #include <tabula/dihedral.hpp>      // d8, dihedral
@@ -19,6 +19,7 @@
 #include <cstdint>                  // uint64_t
 #include <limits>                   // numeric_limits
 #include <ranges>                   // iota
+#include <stdexcept>                // invalid_argument, length_error
 
 using namespace tabula;
 using namespace games;
@@ -172,18 +173,33 @@ BOOST_AUTO_TEST_CASE(ARegionAddsBlocksAndNamedSquaresFromA1)
 {
         static_assert((ten_by_ten + "k9").is_well_formed());
         static_assert((ten_by_ten + "k9").width() == international::width + 1 and (ten_by_ten + "k9").height() == international::height);
-        // A number counts squares on a board that the added terms are still defining.
-        static_assert(not(ten_by_ten + j10).is_well_formed());
         static_assert(not region(rect("c3", "h8")).is_well_formed());
         static_assert(not region(rect("d6", "c5")).is_well_formed());
         BOOST_CHECK(true);
+}
+
+constexpr auto adds = [](auto lhs, auto rhs) -> bool { return requires { lhs + rhs; }; };
+constexpr auto cuts = [](auto lhs, auto rhs) -> bool { return requires { lhs - rhs; }; };
+
+BOOST_AUTO_TEST_CASE(ANumberOnlyCutsAndACharacterIsNoNumber)
+{
+        static_assert(cuts(ten_by_ten, j10) and not adds(ten_by_ten, j10));
+        static_assert(not cuts(ten_by_ten, 'j'));
+        BOOST_CHECK_THROW(static_cast<void>(ten_by_ten - 0), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(ARegionHoldsFourTerms)
+{
+        static_assert(stratego::l_attaque.region.size == region::capacity);
+        BOOST_CHECK_THROW(static_cast<void>(stratego::l_attaque.region - "a1"), std::length_error);
 }
 
 BOOST_AUTO_TEST_CASE(ASizeIsTheBlockBetweenItsCorners)
 {
         static_assert(rect(2, 2) == rect("a1", "b2"));
         static_assert((ten_by_ten - rect(2, 2)) == (ten_by_ten - rect("a1", "b2")));
-        static_assert(std::same_as<basic_board<board{.region = rect(8, 8)}>, basic_board<board{.region = rect("a1", "h8")}>>);
+        constexpr auto files_and_ranks = 8;
+        static_assert(std::same_as<basic_board<board{.region = rect(files_and_ranks, files_and_ranks)}>, basic_board<board{.region = rect("a1", "h8")}>>);
         BOOST_CHECK(true);
 }
 
@@ -202,6 +218,21 @@ BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
         using spelled = basic_board<board{.region = cheq(10, 10), .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
         static_assert(std::same_as<spelled, international>);
         BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ItalianAndPortugueseNumberTheLatinBoardAsTheirRuleBooks)
+{
+        using italian    = draughts::basic_board<draughts::latin>;
+        using portuguese = draughts::basic_board<draughts::portuguese>;
+        BOOST_CHECK(italian::from_numeric(1) == italian::from_algebraic("a8"));
+        BOOST_CHECK(italian::from_numeric(4) == italian::from_algebraic("g8"));
+        BOOST_CHECK(italian::from_numeric(5) == italian::from_algebraic("b7"));
+        BOOST_CHECK(italian::from_numeric(32) == italian::from_algebraic("h1"));
+        BOOST_CHECK(portuguese::from_numeric(1) == portuguese::from_algebraic("h1"));
+        BOOST_CHECK(portuguese::from_numeric(4) == portuguese::from_algebraic("b1"));
+        BOOST_CHECK(portuguese::from_numeric(5) == portuguese::from_algebraic("g2"));
+        BOOST_CHECK(portuguese::from_numeric(32) == portuguese::from_algebraic("a8"));
+        static_assert(portuguese::valid_size == italian::valid_size);
 }
 
 BOOST_AUTO_TEST_CASE(EveryBoardHasAColoring)

@@ -18,80 +18,32 @@
 
 namespace tabula {
 
-// A square named by its number in numeric notation, such as 32, or in algebraic notation, such as "c5".
-struct square_id
+// A square's place on a board, counted from a1.
+struct coordinates
 {
-        int file   = -1;
-        int rank   = -1;
-        int number = 0;
+        int file = 0;
+        int rank = 0;
 
-        constexpr square_id() = default;
-
-        // NOLINTNEXTLINE(misc-explicit-constructor): rect{10, 10} - 32 cuts a square by number
-        constexpr square_id(int n)
-                : number(n)
-        {
-                if (n < 1) {
-                        throw std::invalid_argument("a square's number counts from 1");
-                }
-        }
-
-        template<std::size_t N>
-        // NOLINTNEXTLINE(misc-explicit-constructor, modernize-avoid-c-arrays): rect{10, 10} - "c5" cuts a square by name
-        constexpr square_id(char const (&name)[N])
-                : file(name[0] - 'a')
-                , rank(0)
-        {
-                auto const last   = name + N - 1;
-                auto const parsed = std::from_chars(name + 1, last, rank);
-                if (name[0] < 'a' or 'z' < name[0] or parsed.ec != std::errc{} or parsed.ptr != last or rank < 1) {
-                        throw std::invalid_argument("a square's name is a file letter and a rank from 1");
-                }
-                rank -= 1;
-        }
-
-        // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): file before rank, as algebraic notation names a square
-        [[nodiscard]] static constexpr auto at(int file, int rank) noexcept
-                -> square_id
-        {
-                auto id = square_id();
-                id.file = file;
-                id.rank = rank;
-                return id;
-        }
-
-        [[nodiscard]] friend constexpr auto operator==(square_id const&, square_id const&) noexcept -> bool = default;
-
-        [[nodiscard]] constexpr auto is_numbered() const noexcept
-        {
-                return number != 0;
-        }
-
-        [[nodiscard]] constexpr auto is_named() const noexcept
-        {
-                return file >= 0;
-        }
+        [[nodiscard]] friend constexpr auto operator==(coordinates const&, coordinates const&) noexcept -> bool = default;
 };
 
 // A block of squares from its lower-left to its upper-right corner, both included.
 struct rect
 {
-        square_id lower_left;
-        square_id upper_right;
+        coordinates lower_left;
+        coordinates upper_right;
 
         constexpr rect() = default;
 
         // The width comes first: rect{10, 8} is ten files by eight ranks, from a1.
         constexpr rect(int width, int height) noexcept
-                : lower_left(square_id::at(0, 0))
-                , upper_right(square_id::at(width - 1, height - 1))
+                : rect(coordinates{.file = 0, .rank = 0}, coordinates{.file = width - 1, .rank = height - 1})
         {}
 
         template<std::size_t N, std::size_t M>
         // NOLINTNEXTLINE(modernize-avoid-c-arrays): rect{"c5", "d6"} spells a block by its corners
         constexpr rect(char const (&lower_left_name)[N], char const (&upper_right_name)[M])
-                : lower_left(lower_left_name)
-                , upper_right(upper_right_name)
+                : rect(parse(lower_left_name), parse(upper_right_name))
         {}
 
         [[nodiscard]] friend constexpr auto operator==(rect const&, rect const&) noexcept -> bool = default;
@@ -101,9 +53,35 @@ struct rect
                 return lower_left.file <= upper_right.file and lower_left.rank <= upper_right.rank;
         }
 
+        [[nodiscard]] constexpr auto is_square() const noexcept
+        {
+                return lower_left == upper_right;
+        }
+
         [[nodiscard]] constexpr auto contains(int file, int rank) const noexcept
         {
                 return lower_left.file <= file and file <= upper_right.file and lower_left.rank <= rank and rank <= upper_right.rank;
+        }
+
+private:
+        // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): lower left before upper right, as both public constructors write them
+        constexpr rect(coordinates lower_left_corner, coordinates upper_right_corner) noexcept
+                : lower_left(lower_left_corner)
+                , upper_right(upper_right_corner)
+        {}
+
+        template<std::size_t N>
+        // NOLINTNEXTLINE(modernize-avoid-c-arrays): a name in algebraic notation, such as "c5"
+        [[nodiscard]] static constexpr auto parse(char const (&name)[N])
+                -> coordinates
+        {
+                auto rank         = 0;
+                auto const last   = name + N - 1;
+                auto const parsed = std::from_chars(name + 1, last, rank);
+                if (name[0] < 'a' or 'z' < name[0] or parsed.ec != std::errc{} or parsed.ptr != last or rank < 1) {
+                        throw std::invalid_argument("a square's name is a file letter and a rank from 1");
+                }
+                return {.file = name[0] - 'a', .rank = rank - 1};
         }
 };
 
@@ -134,29 +112,36 @@ struct cheq
         [[nodiscard]] friend constexpr auto operator==(cheq const&, cheq const&) noexcept -> bool = default;
 };
 
-// One rect or one square, added to a region or cut from it.
+// One rect added to a region or cut from it, or one square cut by its number, which the board's origin resolves.
 struct region_term
 {
-        bool is_added  = true;
-        bool is_square = false;
+        bool is_added = true;
         rect area;
-        square_id square;
+        int number = 0;
 
         [[nodiscard]] friend constexpr auto operator==(region_term const&, region_term const&) noexcept -> bool = default;
 
-        [[nodiscard]] constexpr auto contains(int file, int rank, int number) const noexcept
+        [[nodiscard]] constexpr auto is_numbered() const noexcept
         {
-                if (not is_square) {
-                        return area.contains(file, rank);
-                }
-                return square.is_numbered() ? number == square.number : file == square.file and rank == square.rank;
+                return number != 0;
+        }
+
+        [[nodiscard]] constexpr auto contains(int file, int rank, int square_number) const noexcept
+        {
+                return is_numbered() ? square_number == number : area.contains(file, rank);
         }
 };
+
+struct region;
+
+[[nodiscard]] constexpr auto operator+(region lhs, rect rhs) -> region;
+[[nodiscard]] constexpr auto operator-(region lhs, rect rhs) -> region;
+[[nodiscard]] constexpr auto operator-(region lhs, int number) -> region;
 
 // The squares of a board: the union of the added terms less the union of the cut ones, whatever their order.
 struct region
 {
-        static constexpr auto capacity = 8UZ;
+        static constexpr auto capacity = 4UZ;
 
         std::array<region_term, capacity> terms{};
         std::size_t size = 0;
@@ -168,29 +153,17 @@ struct region
         // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block
         constexpr region(rect area)
         {
-                push(true, area);
+                push({.is_added = true, .area = area, .number = 0});
         }
 
         // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = cheq{10, 10}} spells a board by its one block
         constexpr region(cheq block)
                 : coloring(block.coloring)
         {
-                push(true, block.area);
+                push({.is_added = true, .area = block.area, .number = 0});
         }
 
         [[nodiscard]] friend constexpr auto operator==(region const&, region const&) noexcept -> bool = default;
-
-        constexpr auto push(bool is_added, rect area)
-                -> void
-        {
-                push({.is_added = is_added, .is_square = false, .area = area, .square = {}});
-        }
-
-        constexpr auto push(bool is_added, square_id square)
-                -> void
-        {
-                push({.is_added = is_added, .is_square = true, .area = {}, .square = square});
-        }
 
         [[nodiscard]] constexpr auto used() const noexcept
         {
@@ -214,7 +187,7 @@ struct region
                 auto files = 0;
                 for (auto const& term : used()) {
                         if (term.is_added) {
-                                files = std::max(files, 1 + (term.is_square ? term.square.file : term.area.upper_right.file));
+                                files = std::max(files, 1 + term.area.upper_right.file);
                         }
                 }
                 return files;
@@ -226,7 +199,7 @@ struct region
                 auto ranks = 0;
                 for (auto const& term : used()) {
                         if (term.is_added) {
-                                ranks = std::max(ranks, 1 + (term.is_square ? term.square.rank : term.area.upper_right.rank));
+                                ranks = std::max(ranks, 1 + term.area.upper_right.rank);
                         }
                 }
                 return ranks;
@@ -239,48 +212,49 @@ struct region
                 auto const cuts       = [=](auto pred) -> bool {
                         return std::ranges::all_of(terms_used, [=](region_term const& term) -> bool { return term.is_added or pred(term); });
                 };
-                auto const numbered = [](region_term const& term) -> bool { return term.is_square and term.square.is_numbered(); };
-                auto const named    = [=](region_term const& term) -> bool { return not numbered(term); };
+                auto const numbered = [](region_term const& term) -> bool { return term.is_numbered(); };
+                auto const named    = [](region_term const& term) -> bool { return not term.is_numbered(); };
                 auto low_file       = 0;
                 auto low_rank       = 0;
                 auto any_added      = false;
                 for (auto const& term : terms_used) {
-                        if (not term.is_square and not term.area.is_ordered()) {
+                        if (not term.is_numbered() and not term.area.is_ordered()) {
                                 return false;
                         }
                         if (term.is_added) {
-                                if (numbered(term)) {
-                                        return false;
-                                }
-                                auto const corner = term.is_square ? term.square : term.area.lower_left;
-                                low_file          = any_added ? std::min(low_file, corner.file) : corner.file;
-                                low_rank          = any_added ? std::min(low_rank, corner.rank) : corner.rank;
-                                any_added         = true;
+                                low_file  = any_added ? std::min(low_file, term.area.lower_left.file) : term.area.lower_left.file;
+                                low_rank  = any_added ? std::min(low_rank, term.area.lower_left.rank) : term.area.lower_left.rank;
+                                any_added = true;
                         }
                 }
                 return any_added and low_file == 0 and low_rank == 0 and (cuts(numbered) or cuts(named));
         }
 
-        // Whether each named square is playable on the grid, each number within its size and each rect within its bounds.
+        // Whether each named square is playable, each number within the grid's size and each rect within its bounds.
         [[nodiscard]] constexpr auto is_on(auto grid) const noexcept
         {
-                auto const in_bounds = [=](square_id corner) -> bool {
+                auto const in_bounds = [=](coordinates corner) -> bool {
                         return 0 <= corner.file and corner.file < grid.width and 0 <= corner.rank and corner.rank < grid.height;
                 };
                 return std::ranges::all_of(used(), [=](region_term const& term) -> bool {
-                        if (not term.is_square) {
-                                return in_bounds(term.area.lower_left) and in_bounds(term.area.upper_right);
+                        if (term.is_numbered()) {
+                                return term.number <= grid.size();
                         }
-                        return term.square.is_numbered() ? term.square.number <= grid.size() : grid.is_valid(std::pair{term.square.file, term.square.rank});
+                        auto const corner = term.area.lower_left;
+                        return in_bounds(corner) and in_bounds(term.area.upper_right) and (not term.area.is_square() or grid.is_valid(std::pair{corner.file, corner.rank}));
                 });
         }
 
 private:
+        friend constexpr auto operator+(region lhs, rect rhs) -> region;
+        friend constexpr auto operator-(region lhs, rect rhs) -> region;
+        friend constexpr auto operator-(region lhs, int number) -> region;
+
         constexpr auto push(region_term term)
                 -> void
         {
                 if (size == capacity) {
-                        throw std::length_error("a region holds at most eight terms");
+                        throw std::length_error("a region holds at most four terms");
                 }
                 terms[size++] = term;
         }
@@ -289,30 +263,49 @@ private:
 [[nodiscard]] constexpr auto operator+(region lhs, rect rhs)
         -> region
 {
-        lhs.push(true, rhs);
-        return lhs;
-}
-
-[[nodiscard]] constexpr auto operator+(region lhs, square_id rhs)
-        -> region
-{
-        lhs.push(true, rhs);
+        lhs.push({.is_added = true, .area = rhs, .number = 0});
         return lhs;
 }
 
 [[nodiscard]] constexpr auto operator-(region lhs, rect rhs)
         -> region
 {
-        lhs.push(false, rhs);
+        lhs.push({.is_added = false, .area = rhs, .number = 0});
         return lhs;
 }
 
-[[nodiscard]] constexpr auto operator-(region lhs, square_id rhs)
+// A number counts the squares of the board from its origin, which only the board knows.
+[[nodiscard]] constexpr auto operator-(region lhs, int number)
         -> region
 {
-        lhs.push(false, rhs);
+        if (number < 1) {
+                throw std::invalid_argument("a square's number counts from 1");
+        }
+        lhs.push({.is_added = false, .area = {}, .number = number});
         return lhs;
 }
+
+template<std::size_t N>
+// NOLINTNEXTLINE(modernize-avoid-c-arrays): rect{10, 10} + "k9" adds a square by name
+[[nodiscard]] constexpr auto operator+(region lhs, char const (&name)[N])
+        -> region
+{
+        return lhs + rect(name, name);
+}
+
+template<std::size_t N>
+// NOLINTNEXTLINE(modernize-avoid-c-arrays): rect{10, 10} - "j10" cuts a square by name
+[[nodiscard]] constexpr auto operator-(region lhs, char const (&name)[N])
+        -> region
+{
+        return lhs - rect(name, name);
+}
+
+// A number counts squares on a board that the added terms are still defining.
+auto operator+(region lhs, int number) -> region = delete;
+
+// A character is a file letter, not a number: 'j' would cut square 106.
+auto operator-(region lhs, char file) -> region = delete;
 
 } // namespace tabula
 
