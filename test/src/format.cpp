@@ -11,17 +11,21 @@
 #include <tabula/format.hpp>        // IWYU pragma: keep; formatter
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
 #include <format>                   // format, format_error, make_format_args, vformat
-#include <string>                   // string
 
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Format)
 
-BOOST_AUTO_TEST_CASE(TheDefaultLabelIsTheEmbedding)
+BOOST_AUTO_TEST_CASE(TheDefaultLabelIsTheBoardsOwnNotation)
 {
-        auto const bits = std::string("       0       1\n   2       3    \n       5       6\n   7       8    \n");
-        BOOST_CHECK_EQUAL(std::format("{}", draughts::basic_board<draughts::nano>{}), bits);
-        BOOST_CHECK_EQUAL(std::format("{:e}", draughts::basic_board<draughts::nano>{}), bits);
+        BOOST_CHECK_EQUAL(std::format("{}", draughts::basic_board<draughts::nano>{}), std::format("{:d}", draughts::basic_board<draughts::nano>{}));
+        BOOST_CHECK_EQUAL(std::format("{:n}", tabula::basic_board<shogi::minishogi>{}), std::format("{:s}", tabula::basic_board<shogi::minishogi>{}));
+        BOOST_CHECK_EQUAL(std::format("{}", chess::basic_board<chess::standard>{}), std::format("{:a}", chess::basic_board<chess::standard>{}));
+}
+
+BOOST_AUTO_TEST_CASE(EmbeddedLabelsAreTheBits)
+{
+        BOOST_CHECK_EQUAL(std::format("{:e}", draughts::basic_board<draughts::nano>{}), "       0       1\n   2       3    \n       5       6\n   7       8    \n");
 }
 
 BOOST_AUTO_TEST_CASE(DraughtsLabelsNumberFromTheOrigin)
@@ -52,9 +56,10 @@ BOOST_AUTO_TEST_CASE(EachNotationKeepsToItsBoards)
         BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:b}", std::make_format_args(draughts))), std::format_error);
 }
 
-BOOST_AUTO_TEST_CASE(AlgebraicLabelsNameTheSquares)
+BOOST_AUTO_TEST_CASE(AlgebraicLabelsCountFromTheOrigin)
 {
-        BOOST_CHECK_EQUAL(std::format("{:a}", draughts::basic_board<draughts::nano>{}), "      b4      d4\n  a3      c3    \n      b2      d2\n  a1      c1    \n");
+        BOOST_CHECK_EQUAL(std::format("{:a}", chess::basic_board<chess::standard>{}).substr(0, 33), "  a8  b8  c8  d8  e8  f8  g8  h8\n");
+        BOOST_CHECK_EQUAL(std::format("{:a}", draughts::basic_board<draughts::nano>{}), "      b1      d1\n  a2      c2    \n      b3      d3\n  a4      c4    \n");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

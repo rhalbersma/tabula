@@ -5,12 +5,13 @@
 
 #include <games/chess.hpp>          // basic_board, capablanca, standard
 #include <games/draughts.hpp>       // basic_board, board, international, latin, mertens_add_k9, mertens_cut_5, mertens_cut_j10, portuguese, turkish
+#include <games/shogi.hpp>          // standard
 #include <games/stratego.hpp>       // basic_board, classic, l_attaque
 #include <tabula/board.hpp>         // basic_board, board
-#include <tabula/dihedral.hpp>      // d8, dihedral
+#include <tabula/dihedral.hpp>      // d8
 #include <tabula/embedding.hpp>     // basic_embedding
 #include <tabula/padding.hpp>       // pad_right
-#include <tabula/region.hpp>        // cheq, coloring, rect, region
+#include <tabula/region.hpp>        // cheq, coloring, origin, rect, region
 #include <tabula/tuple.hpp>         // all_of
 #include <boost/mp11/list.hpp>      // mp_list
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
@@ -103,7 +104,7 @@ BOOST_AUTO_TEST_CASE(NumericAndAlgebraicNotation)
 {
         BOOST_CHECK_EQUAL(international::to_numeric(international::square(1, 9)), 1);
         BOOST_CHECK_EQUAL(international::to_numeric(international::square(0, 0)), 46);
-        BOOST_CHECK_EQUAL(international::to_algebraic(international::square(1, 9)), "b10");
+        BOOST_CHECK_EQUAL(international::to_algebraic(international::square(1, 9)), "b1");
         BOOST_CHECK_EQUAL(chess_board::to_algebraic(chess_board::square(7, 7)), "h8");
 }
 
@@ -149,7 +150,7 @@ BOOST_AUTO_TEST_CASE(SquaresFromEmbeddedNumericAndAlgebraic)
         BOOST_CHECK(international::from_embedded(53) == international::square(8, 0));
         BOOST_CHECK(international::from_numeric(1) == international::square(1, 9));
         BOOST_CHECK(international::from_numeric(46) == international::square(0, 0));
-        BOOST_CHECK(international::from_algebraic("b10") == international::square(1, 9));
+        BOOST_CHECK(international::from_algebraic("b1") == international::square(1, 9));
         BOOST_CHECK(chess_board::from_algebraic("h8") == chess_board::square(7, 7));
 }
 
@@ -162,7 +163,7 @@ BOOST_AUTO_TEST_CASE(LakesByNumberOrNameAgree)
                 return numbered::is_valid(numbered::square(file, rank)) == named::is_valid(named::square(file, rank));
         }));
         static_assert(numbered::valid_size == named::valid_size);
-        BOOST_CHECK_EQUAL(named::to_numeric(named::from_algebraic("h10")), 4);
+        BOOST_CHECK_EQUAL(numbered::to_numeric(named::from_algebraic("h10")), 4);
         BOOST_CHECK(not named::is_valid(named::square(9, 9)));
 }
 
@@ -194,6 +195,14 @@ BOOST_AUTO_TEST_CASE(ANumberCutsTheSquareItCountsToFromTheOrigin)
         static_assert((draughts::portuguese.region - 1).terms[1].area == rect("h1", "h1"));
         constexpr auto last_of_white_fourth_rank = 16;
         static_assert((draughts::portuguese.region - last_of_white_fourth_rank).terms[1].area == rect("a4", "a4"));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ANameInARegionCountsFromItsOrigin)
+{
+        static_assert((draughts::portuguese.region - "a1").terms[1].area == rect("h1", "h1"));
+        constexpr auto shogi = games::shogi::standard.region;
+        static_assert((shogi - rect("a1", "b2")).terms[1].area == rect("h8", "i9"));
         BOOST_CHECK(true);
 }
 
@@ -233,9 +242,10 @@ BOOST_AUTO_TEST_CASE(ASizeIsTheBlockBetweenItsCorners)
 
 BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 {
-        static_assert((ten_by_ten - "j10").is_on(international::grid));
+        constexpr auto from_a1 = region(cheq(10, 10));
+        static_assert((from_a1 - "j10").is_on(international::grid));
         // j9 is inside the 10x10 bounds but a light square, so a lake there would remove nothing.
-        static_assert(not(ten_by_ten - "j9").is_on(international::grid));
+        static_assert(not(from_a1 - "j9").is_on(international::grid));
         constexpr auto last = international::grid.size();
         static_assert((ten_by_ten - last).is_on(international::grid));
         BOOST_CHECK_THROW(static_cast<void>(ten_by_ten - (last + 1)), std::out_of_range);
@@ -243,7 +253,7 @@ BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
 
 BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
 {
-        using spelled = basic_board<board{.region = cheq(10, 10, coloring::odd, dihedral::mirror_vertical), .padding = pad_right(1)}>;
+        using spelled = basic_board<board{.region = cheq(10, 10, coloring::odd, origin::upper_L), .notation = 'd', .padding = pad_right(1)}>;
         static_assert(std::same_as<spelled, international>);
         BOOST_CHECK(true);
 }
@@ -252,14 +262,14 @@ BOOST_AUTO_TEST_CASE(ItalianAndPortugueseNumberTheLatinBoardAsTheirRuleBooks)
 {
         using italian    = draughts::basic_board<draughts::latin>;
         using portuguese = draughts::basic_board<draughts::portuguese>;
-        BOOST_CHECK(italian::from_numeric(1) == italian::from_algebraic("a8"));
-        BOOST_CHECK(italian::from_numeric(4) == italian::from_algebraic("g8"));
-        BOOST_CHECK(italian::from_numeric(5) == italian::from_algebraic("b7"));
-        BOOST_CHECK(italian::from_numeric(32) == italian::from_algebraic("h1"));
-        BOOST_CHECK(portuguese::from_numeric(1) == portuguese::from_algebraic("h1"));
-        BOOST_CHECK(portuguese::from_numeric(4) == portuguese::from_algebraic("b1"));
-        BOOST_CHECK(portuguese::from_numeric(5) == portuguese::from_algebraic("g2"));
-        BOOST_CHECK(portuguese::from_numeric(32) == portuguese::from_algebraic("a8"));
+        BOOST_CHECK(italian::from_numeric(1) == italian::square(0, 7));
+        BOOST_CHECK(italian::from_numeric(4) == italian::square(6, 7));
+        BOOST_CHECK(italian::from_numeric(5) == italian::square(1, 6));
+        BOOST_CHECK(italian::from_numeric(32) == italian::square(7, 0));
+        BOOST_CHECK(portuguese::from_numeric(1) == portuguese::square(7, 0));
+        BOOST_CHECK(portuguese::from_numeric(4) == portuguese::square(1, 0));
+        BOOST_CHECK(portuguese::from_numeric(5) == portuguese::square(6, 1));
+        BOOST_CHECK(portuguese::from_numeric(32) == portuguese::square(0, 7));
         static_assert(portuguese::valid_size == italian::valid_size);
 }
 

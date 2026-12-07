@@ -19,8 +19,8 @@ template<tabula::board B>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, see above
 struct std::formatter<tabula::basic_board<B>>
 {
-        // e: embedded bit, a: algebraic, d: draughts numbering on a chequer, b: Battleship and s: shogi on a rectangle.
-        char label = 'e';
+        // n: the board's own notation, e: embedded bit, a: algebraic, d: draughts numbering, b: Battleship, s: shogi.
+        char label = B.notation;
 
         constexpr auto parse(auto& ctx)
         {
@@ -28,8 +28,11 @@ struct std::formatter<tabula::basic_board<B>>
                 if (it != ctx.end() and *it != '}') {
                         label = *it++;
                 }
+                if (label == 'n') {
+                        label = B.notation;
+                }
                 if (label != 'e' and label != 'a' and label != 'd' and label != 'b' and label != 's') {
-                        throw std::format_error("a basic_board's format spec is e, a, d, b or s");
+                        throw std::format_error("a basic_board's format spec is n, e, a, d, b or s");
                 }
                 if (label == 'd' and not tabula::basic_board<B>::is_chequered) {
                         throw std::format_error("draughts numbering counts the squares of a chequered board");

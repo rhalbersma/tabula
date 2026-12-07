@@ -7,11 +7,11 @@
 #define GAMES_BATTLESHIP_HPP
 
 #include <tabula/board.hpp>  // board
-#include <tabula/region.hpp> // rect
+#include <tabula/region.hpp> // origin, rect, region
 
 namespace games::battleship {
 
-inline constexpr auto standard = tabula::board{.region = tabula::rect(10, 10)};
+inline constexpr auto standard = tabula::board{.region = tabula::region(tabula::rect(10, 10), tabula::origin::upper_L), .notation = 'b'};
 
 } // namespace games::battleship
 
