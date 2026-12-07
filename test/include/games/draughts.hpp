@@ -41,9 +41,9 @@ inline constexpr auto nano  = checker_board(4, 4);
 inline constexpr auto micro = checker_board(6, 6);
 
 inline constexpr auto checkers = checker_board(8, 8);
-inline constexpr auto latin    = checker_board(8, 8, tabula::coloring::even);
+inline constexpr auto italian  = checker_board(8, 8, tabula::coloring::even);
 
-// Portuguese and Spanish draughts play on the latin board, numbered from White's lower right corner, right to left.
+// Portuguese and Spanish draughts colour the board as Italian does, numbered from White's lower right, right to left.
 inline constexpr auto portuguese = checker_board(8, 8, tabula::coloring::even, tabula::origin::lower_R);
 
 inline constexpr auto international = checker_board(10, 10);

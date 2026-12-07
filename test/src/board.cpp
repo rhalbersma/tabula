@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/chess.hpp>          // basic_board, capablanca, standard
-#include <games/draughts.hpp>       // basic_board, board, international, latin, mertens_add_k9, mertens_cut_5, mertens_cut_j10, portuguese, turkish
+#include <games/draughts.hpp>       // basic_board, board, international, italian, mertens_add_k9, mertens_cut_5, mertens_cut_j10, portuguese, turkish
 #include <games/stratego.hpp>       // basic_board, classic, l_attaque
 #include <tabula/board.hpp>         // basic_board, board
 #include <tabula/dihedral.hpp>      // d8
@@ -190,7 +190,7 @@ BOOST_AUTO_TEST_CASE(ARegionCutsNumbersFromItsBlockOrWorksInAreas)
 BOOST_AUTO_TEST_CASE(ANumberCutsTheSquareItCountsToFromTheOrigin)
 {
         static_assert(draughts::mertens_cut_5.region.terms[1] == draughts::mertens_cut_j10.region.terms[1]);
-        static_assert((draughts::latin.region - 1).terms[1].area == rect("a8", "a8"));
+        static_assert((draughts::italian.region - 1).terms[1].area == rect("a8", "a8"));
         static_assert((draughts::portuguese.region - 1).terms[1].area == rect("h1", "h1"));
         constexpr auto last_of_white_fourth_rank = 16;
         static_assert((draughts::portuguese.region - last_of_white_fourth_rank).terms[1].area == rect("a4", "a4"));
@@ -200,7 +200,7 @@ BOOST_AUTO_TEST_CASE(ANumberCutsTheSquareItCountsToFromTheOrigin)
 BOOST_AUTO_TEST_CASE(ANameInARegionIsAlgebraicWhereverTheNumberingStarts)
 {
         static_assert((draughts::portuguese.region - "h1").terms[1] == (draughts::portuguese.region - 1).terms[1]);
-        static_assert((draughts::latin.region - "a8").terms[1] == (draughts::latin.region - 1).terms[1]);
+        static_assert((draughts::italian.region - "a8").terms[1] == (draughts::italian.region - 1).terms[1]);
         BOOST_CHECK(true);
 }
 
@@ -255,9 +255,9 @@ BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
         BOOST_CHECK(true);
 }
 
-BOOST_AUTO_TEST_CASE(ItalianAndPortugueseNumberTheLatinBoardAsTheirRuleBooks)
+BOOST_AUTO_TEST_CASE(ItalianAndPortugueseNumberTheirBoardsAsTheirRuleBooks)
 {
-        using italian    = draughts::basic_board<draughts::latin>;
+        using italian    = draughts::basic_board<draughts::italian>;
         using portuguese = draughts::basic_board<draughts::portuguese>;
         BOOST_CHECK(italian::from_numeric(1) == italian::from_algebraic("a8"));
         BOOST_CHECK(italian::from_numeric(4) == italian::from_algebraic("g8"));
@@ -275,7 +275,7 @@ BOOST_AUTO_TEST_CASE(EveryBoardHasAColoring)
 {
         static_assert(chess_board::coloring == coloring::none and turkish::coloring == coloring::none);
         static_assert(chess_board::padded_coloring == coloring::none);
-        static_assert(international::coloring == coloring::odd and draughts::basic_board<draughts::latin>::coloring == coloring::even);
+        static_assert(international::coloring == coloring::odd and draughts::basic_board<draughts::italian>::coloring == coloring::even);
         BOOST_CHECK(true);
 }
 
