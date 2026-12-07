@@ -19,7 +19,7 @@
 #include <cstdint>                  // uint64_t
 #include <limits>                   // numeric_limits
 #include <ranges>                   // iota
-#include <stdexcept>                // invalid_argument, length_error
+#include <stdexcept>                // invalid_argument, length_error, out_of_range
 
 using namespace tabula;
 using namespace games;
@@ -161,11 +161,22 @@ BOOST_AUTO_TEST_CASE(ALakeKeepsItsNumber)
         BOOST_CHECK(holed::from_numeric(hole + 1) == international::from_numeric(hole + 1));
 }
 
-BOOST_AUTO_TEST_CASE(ARegionCutsItsSquaresInOneNotation)
+BOOST_AUTO_TEST_CASE(ARegionCutsNumbersFromItsBlockOrWorksInAreas)
 {
         static_assert((ten_by_ten - j10 - hole).is_well_formed());
         static_assert((ten_by_ten - "c5" - rect("f5", "g6")).is_well_formed());
-        static_assert(not(ten_by_ten - j10 - "j10").is_well_formed());
+        BOOST_CHECK_THROW(static_cast<void>(ten_by_ten - j10 - "j10"), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(ten_by_ten - "j10" - j10), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(ten_by_ten + "k9" - j10), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(ANumberCutsTheSquareItCountsToFromTheOrigin)
+{
+        static_assert(draughts::mertens_cut_5.region.terms[1] == draughts::mertens_cut_j10.region.terms[1]);
+        static_assert((draughts::latin.region - 1).terms[1].area == rect("a8", "a8"));
+        static_assert((draughts::portuguese.region - 1).terms[1].area == rect("h1", "h1"));
+        constexpr auto last_of_white_fourth_rank = 16;
+        static_assert((draughts::portuguese.region - last_of_white_fourth_rank).terms[1].area == rect("a4", "a4"));
         BOOST_CHECK(true);
 }
 
@@ -209,13 +220,13 @@ BOOST_AUTO_TEST_CASE(ALakeLiesOnAPlayableSquare)
         // j9 is inside the 10x10 bounds but a light square, so a lake there would remove nothing.
         static_assert(not(ten_by_ten - "j9").is_on(international::grid));
         constexpr auto last = international::grid.size();
-        static_assert((ten_by_ten - last).is_on(international::grid) and not(ten_by_ten - (last + 1)).is_on(international::grid));
-        BOOST_CHECK(true);
+        static_assert((ten_by_ten - last).is_on(international::grid));
+        BOOST_CHECK_THROW(static_cast<void>(ten_by_ten - (last + 1)), std::out_of_range);
 }
 
 BOOST_AUTO_TEST_CASE(EqualSpecsShareTheirTables)
 {
-        using spelled = basic_board<board{.region = cheq(10, 10), .padding = pad_right(1), .origin = dihedral::mirror_vertical}>;
+        using spelled = basic_board<board{.region = cheq(10, 10, coloring::odd, dihedral::mirror_vertical), .padding = pad_right(1)}>;
         static_assert(std::same_as<spelled, international>);
         BOOST_CHECK(true);
 }

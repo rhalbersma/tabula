@@ -6,15 +6,19 @@
 #ifndef TABULA_REGION_HPP
 #define TABULA_REGION_HPP
 
-#include <algorithm>    // all_of, any_of, max, min
-#include <array>        // array
-#include <charconv>     // from_chars
-#include <cstddef>      // size_t
-#include <cstdint>      // int8_t
-#include <span>         // span
-#include <stdexcept>    // invalid_argument, length_error
-#include <system_error> // errc
-#include <utility>      // pair
+#include <tabula/dihedral.hpp> // d8, dihedral
+#include <tabula/grids.hpp>    // chequer, rectangle
+#include <algorithm>           // all_of, any_of, max, min, none_of
+#include <array>               // array
+#include <charconv>            // from_chars
+#include <cstddef>             // size_t
+#include <cstdint>             // int8_t
+#include <ranges>              // iota
+#include <span>                // span
+#include <stdexcept>           // invalid_argument, length_error, out_of_range
+#include <system_error>        // errc
+#include <tuple>               // get
+#include <utility>             // index_sequence, make_index_sequence, pair, to_underlying
 
 namespace tabula {
 
@@ -38,6 +42,11 @@ struct rect
         // The width comes first: rect{10, 8} is ten files by eight ranks, from a1.
         constexpr rect(int width, int height) noexcept
                 : rect(coordinates{.file = 0, .rank = 0}, coordinates{.file = width - 1, .rank = height - 1})
+        {}
+
+        // One square, by its coordinates.
+        explicit constexpr rect(coordinates square) noexcept
+                : rect(square, square)
         {}
 
         template<std::size_t N, std::size_t M>
@@ -93,16 +102,18 @@ enum class coloring : std::int8_t
         odd  = 1, // a1 is playable, as in international draughts
 };
 
-// A block from a1 whose playable squares are one colour of a chequer.
+// A block from a1 whose playable squares are one colour of a chequer, numbered from its origin.
 struct cheq
 {
         rect area;
         tabula::coloring coloring = tabula::coloring::odd;
+        dihedral origin           = dihedral::mirror_vertical;
 
-        // The width comes first, as for a rect, and a1 is playable unless the coloring is even.
-        constexpr cheq(int width, int height, tabula::coloring c = tabula::coloring::odd)
+        // The width comes first, as for a rect, a1 is playable unless coloured even, and numbers start at the top left.
+        constexpr cheq(int width, int height, tabula::coloring c = tabula::coloring::odd, dihedral o = dihedral::mirror_vertical)
                 : area(width, height)
                 , coloring(c)
+                , origin(o)
         {
                 if (c == tabula::coloring::none) {
                         throw std::invalid_argument("a chequered block is coloured even or odd: an uncoloured one is a rect");
@@ -112,24 +123,13 @@ struct cheq
         [[nodiscard]] friend constexpr auto operator==(cheq const&, cheq const&) noexcept -> bool = default;
 };
 
-// One rect added to a region or cut from it, or one square cut by its number, which the board's origin resolves.
+// One rect added to a region or cut from it.
 struct region_term
 {
         bool is_added = true;
         rect area;
-        int number = 0;
 
         [[nodiscard]] friend constexpr auto operator==(region_term const&, region_term const&) noexcept -> bool = default;
-
-        [[nodiscard]] constexpr auto is_numbered() const noexcept
-        {
-                return number != 0;
-        }
-
-        [[nodiscard]] constexpr auto contains(int file, int rank, int square_number) const noexcept
-        {
-                return is_numbered() ? square_number == number : area.contains(file, rank);
-        }
 };
 
 struct region;
@@ -147,20 +147,24 @@ struct region
         std::size_t size = 0;
 
         tabula::coloring coloring = tabula::coloring::none;
+        dihedral origin           = dihedral::identity;
+        bool is_numbered          = false;
 
         constexpr region() = default;
 
-        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block
-        constexpr region(rect area)
+        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block, numbered from a1
+        constexpr region(rect area, dihedral o = dihedral::identity)
+                : origin(o)
         {
-                push({.is_added = true, .area = area, .number = 0});
+                push({.is_added = true, .area = area});
         }
 
         // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = cheq{10, 10}} spells a board by its one block
         constexpr region(cheq block)
                 : coloring(block.coloring)
+                , origin(block.origin)
         {
-                push({.is_added = true, .area = block.area, .number = 0});
+                push({.is_added = true, .area = block.area});
         }
 
         [[nodiscard]] friend constexpr auto operator==(region const&, region const&) noexcept -> bool = default;
@@ -170,11 +174,11 @@ struct region
                 return std::span(terms.data(), size);
         }
 
-        // Whether a square of the bounding box, given by its coordinates and its number, belongs to the region.
-        [[nodiscard]] constexpr auto contains(int file, int rank, int number) const noexcept
+        // Whether a square of the bounding box belongs to the region.
+        [[nodiscard]] constexpr auto contains(int file, int rank) const noexcept
         {
                 auto const covers = [=](region_term const& term) -> bool {
-                        return term.contains(file, rank, number);
+                        return term.area.contains(file, rank);
                 };
                 auto const terms_used = used();
                 return std::ranges::any_of(terms_used, [=](region_term const& term) -> bool { return term.is_added and covers(term); }) and
@@ -205,20 +209,14 @@ struct region
                 return ranks;
         }
 
-        // Whether the terms make sense on their own, before a grid gives them their place.
+        // Whether the terms are ordered rects and the added ones start at a1.
         [[nodiscard]] constexpr auto is_well_formed() const noexcept
         {
-                auto const terms_used = used();
-                auto const cuts       = [=](auto pred) -> bool {
-                        return std::ranges::all_of(terms_used, [=](region_term const& term) -> bool { return term.is_added or pred(term); });
-                };
-                auto const numbered = [](region_term const& term) -> bool { return term.is_numbered(); };
-                auto const named    = [](region_term const& term) -> bool { return not term.is_numbered(); };
-                auto low_file       = 0;
-                auto low_rank       = 0;
-                auto any_added      = false;
-                for (auto const& term : terms_used) {
-                        if (not term.is_numbered() and not term.area.is_ordered()) {
+                auto low_file  = 0;
+                auto low_rank  = 0;
+                auto any_added = false;
+                for (auto const& term : used()) {
+                        if (not term.area.is_ordered()) {
                                 return false;
                         }
                         if (term.is_added) {
@@ -227,19 +225,16 @@ struct region
                                 any_added = true;
                         }
                 }
-                return any_added and low_file == 0 and low_rank == 0 and (cuts(numbered) or cuts(named));
+                return any_added and low_file == 0 and low_rank == 0;
         }
 
-        // Whether each named square is playable, each number within the grid's size and each rect within its bounds.
+        // Whether each rect lies within the grid's bounds, and each single square on a playable one.
         [[nodiscard]] constexpr auto is_on(auto grid) const noexcept
         {
                 auto const in_bounds = [=](coordinates corner) -> bool {
                         return 0 <= corner.file and corner.file < grid.width and 0 <= corner.rank and corner.rank < grid.height;
                 };
                 return std::ranges::all_of(used(), [=](region_term const& term) -> bool {
-                        if (term.is_numbered()) {
-                                return term.number <= grid.size();
-                        }
                         auto const corner = term.area.lower_left;
                         return in_bounds(corner) and in_bounds(term.area.upper_right) and (not term.area.is_square() or grid.is_valid(std::pair{corner.file, corner.rank}));
                 });
@@ -249,6 +244,69 @@ private:
         friend constexpr auto operator+(region lhs, rect rhs) -> region;
         friend constexpr auto operator-(region lhs, rect rhs) -> region;
         friend constexpr auto operator-(region lhs, int number) -> region;
+
+        // A square that carries its outline along, so that each element of D8 can renumber it.
+        template<class Grid>
+        struct placed_square
+        {
+                Grid grid;
+                coordinates square;
+
+                [[nodiscard]] constexpr auto flip() const noexcept
+                {
+                        return placed_square<Grid>{grid.flip(), {.file = square.file, .rank = grid.height - 1 - square.rank}};
+                }
+
+                [[nodiscard]] constexpr auto flop() const noexcept
+                {
+                        return placed_square<Grid>{grid.flop(), {.file = grid.width - 1 - square.file, .rank = square.rank}};
+                }
+
+                [[nodiscard]] constexpr auto swap() const noexcept
+                {
+                        return placed_square<Grid>{grid.swap(), {.file = square.rank, .rank = square.file}};
+                }
+
+                [[nodiscard]] constexpr auto index() const noexcept
+                {
+                        return grid.index(std::pair{square.file, square.rank});
+                }
+        };
+
+        [[nodiscard]] constexpr auto with_grid(auto f) const
+        {
+                if (coloring == tabula::coloring::none) {
+                        return f(rectangle{.width = width(), .height = height()});
+                }
+                return f(chequer{.width = width(), .height = height(), .parity = std::to_underlying(coloring)});
+        }
+
+        [[nodiscard]] constexpr auto number_on(auto grid, coordinates square) const noexcept
+        {
+                auto const placed = placed_square<decltype(grid)>{grid, square};
+                return [=, this]<std::size_t... I>(std::index_sequence<I...>) -> int {
+                        auto number = 0;
+                        static_cast<void>(((std::to_underlying(origin) == I and (number = std::get<I>(group::d8)(placed).index() + 1) != 0) or ...));
+                        return number;
+                }(std::make_index_sequence<std::tuple_size_v<decltype(group::d8)>>{});
+        }
+
+        // The square that a number counts to from the origin, on the outline the added terms span so far.
+        [[nodiscard]] constexpr auto square_numbered(int number) const
+                -> coordinates
+        {
+                return with_grid([=, this](auto grid) -> coordinates {
+                        for (auto const rank : std::views::iota(0, grid.height)) {
+                                for (auto const file : std::views::iota(0, grid.width)) {
+                                        auto const square = coordinates{.file = file, .rank = rank};
+                                        if (grid.is_valid(std::pair{file, rank}) and number_on(grid, square) == number) {
+                                                return square;
+                                        }
+                                }
+                        }
+                        throw std::out_of_range("a square's number lies beyond the board");
+                });
+        }
 
         constexpr auto push(region_term term)
                 -> void
@@ -263,25 +321,35 @@ private:
 [[nodiscard]] constexpr auto operator+(region lhs, rect rhs)
         -> region
 {
-        lhs.push({.is_added = true, .area = rhs, .number = 0});
+        if (lhs.is_numbered) {
+                throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
+        }
+        lhs.push({.is_added = true, .area = rhs});
         return lhs;
 }
 
 [[nodiscard]] constexpr auto operator-(region lhs, rect rhs)
         -> region
 {
-        lhs.push({.is_added = false, .area = rhs, .number = 0});
+        if (lhs.is_numbered) {
+                throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
+        }
+        lhs.push({.is_added = false, .area = rhs});
         return lhs;
 }
 
-// A number counts the squares of the board from its origin, which only the board knows.
+// A number cuts the square it counts to from the region's origin, which only the block that sets the outline fixes.
 [[nodiscard]] constexpr auto operator-(region lhs, int number)
         -> region
 {
         if (number < 1) {
                 throw std::invalid_argument("a square's number counts from 1");
         }
-        lhs.push({.is_added = false, .area = {}, .number = number});
+        if (lhs.size > 1 and not lhs.is_numbered) {
+                throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
+        }
+        lhs.push({.is_added = false, .area = rect(lhs.square_numbered(number))});
+        lhs.is_numbered = true;
         return lhs;
 }
 

@@ -33,12 +33,11 @@
 
 namespace tabula {
 
-// What a game says about its board: its squares and their colour, the padding around them and where numbering starts.
+// What a game says about its board: its squares, their colour and numbering, and the padding around them.
 struct board
 {
         tabula::region region;
         tabula::padding padding = {};
-        dihedral origin         = dihedral::identity;
 
         [[nodiscard]] friend constexpr auto operator==(board const&, board const&) noexcept -> bool = default;
 };
@@ -49,7 +48,7 @@ struct basic_board
 {
         static constexpr auto spec = B;
 
-        static_assert(B.region.is_well_formed(), "a region's terms are ordered, start at a1 and cut squares in one notation");
+        static_assert(B.region.is_well_formed(), "a region's terms are ordered and start at a1");
 
         static constexpr auto grid = [] -> auto {
                 if constexpr (B.region.coloring == tabula::coloring::none) {
@@ -62,14 +61,14 @@ struct basic_board
         static_assert(B.region.is_on(grid), "a region names a square that is not a playable square of the board");
 
 private:
-        using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(B.origin)>(group::d8))>;
+        using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(B.region.origin)>(group::d8))>;
 
-        // The squares of the bounding box outside the region, with numbers counted from the game's origin.
+        // The squares of the bounding box outside the region.
         struct origin_lake
         {
                 [[nodiscard]] constexpr auto operator()(basic_square<grid> square) const noexcept
                 {
-                        return not B.region.contains(square.file, square.rank, origin_type()(square).index() + 1);
+                        return not B.region.contains(square.file, square.rank);
                 }
         };
 
