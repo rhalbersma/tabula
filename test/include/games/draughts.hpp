@@ -64,8 +64,8 @@ inline constexpr auto spantsiretti = checker_board(10, 8);
 
 // Cutting square 5, which is j10, or adding k9 to the 10x10 board yields a winning endgame of 3 kings vs 1 king.
 inline constexpr auto mertens_cut_5   = board{.region = checker_board(10, 10).region - 5};
-inline constexpr auto mertens_cut_j10 = board{.region = tabula::cheq(10, 10) - "j10", .notation = 'a'};
-inline constexpr auto mertens_add_k9  = board{.region = tabula::cheq(10, 10) + "k9", .notation = 'a'};
+inline constexpr auto mertens_cut_j10 = board{.region = checker_board(10, 10).region - "j10"};
+inline constexpr auto mertens_add_k9  = board{.region = checker_board(10, 10).region + "k9"};
 
 // Turkish draughts moves along files and ranks, so every square is playable and squares count from a1.
 inline constexpr auto turkish = tabula::board{.region = tabula::rect(8, 8), .padding = tabula::pad_right(1)};

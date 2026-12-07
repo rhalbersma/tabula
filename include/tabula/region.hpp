@@ -29,7 +29,7 @@ struct coordinates
         [[nodiscard]] friend constexpr auto operator==(coordinates const&, coordinates const&) noexcept -> bool = default;
 };
 
-// The corner a game counts its squares from, rank by rank, as its rule book draws the board.
+// The corner a notation counts squares from, rank by rank: draughts numbering takes it from its region.
 enum class origin : std::uint8_t
 {
         lower_L, // a1, as chess counts
@@ -86,15 +86,6 @@ struct rect
         [[nodiscard]] constexpr auto contains(int file, int rank) const noexcept
         {
                 return lower_left.file <= file and file <= upper_right.file and lower_left.rank <= rank and rank <= upper_right.rank;
-        }
-
-        // The block whose corners, counted from the origin on an outline of this size, are this block's corners.
-        [[nodiscard]] constexpr auto from_native(origin o, int width, int height) const noexcept
-                -> rect
-        {
-                auto const a = native(o, lower_left, width, height);
-                auto const b = native(o, upper_right, width, height);
-                return rect(coordinates{.file = std::min(a.file, b.file), .rank = std::min(a.rank, b.rank)}, coordinates{.file = std::max(a.file, b.file), .rank = std::max(a.rank, b.rank)});
         }
 
 private:
@@ -303,7 +294,7 @@ private:
         if (lhs.is_numbered) {
                 throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
         }
-        lhs.push({.is_added = true, .area = rhs.from_native(lhs.origin, lhs.width(), lhs.height())});
+        lhs.push({.is_added = true, .area = rhs});
         return lhs;
 }
 
@@ -313,7 +304,7 @@ private:
         if (lhs.is_numbered) {
                 throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
         }
-        lhs.push({.is_added = false, .area = rhs.from_native(lhs.origin, lhs.width(), lhs.height())});
+        lhs.push({.is_added = false, .area = rhs});
         return lhs;
 }
 

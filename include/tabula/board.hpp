@@ -69,11 +69,11 @@ private:
 
         using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(origin_dihedral)>(group::d8))>;
 
-        // The square's coordinates counted from the origin.
-        [[nodiscard]] static constexpr auto native(basic_square<grid> square) noexcept
+        // The square's coordinates counted from the corner a notation starts at.
+        [[nodiscard]] static constexpr auto counted_from(origin corner, basic_square<grid> square) noexcept
                 -> coordinates
         {
-                return tabula::native(B.region.origin, {.file = square.file, .rank = square.rank}, width, height);
+                return native(corner, {.file = square.file, .rank = square.rank}, width, height);
         }
 
         // The squares of the bounding box outside the region.
@@ -215,7 +215,7 @@ public:
                 return *square;
         }
 
-        // The square with this name in algebraic notation counted from the origin, which must not name a lake.
+        // The square with this name in algebraic notation, such as b10, which must name a square that is not a lake.
         [[nodiscard]] static constexpr auto from_algebraic(std::string_view name) noexcept
                 -> basic_square<grid>
         {
@@ -224,17 +224,16 @@ public:
                 auto const tail                    = name.substr(1);
                 [[maybe_unused]] auto const parsed = std::from_chars(tail.data(), tail.data() + tail.size(), rank);
                 assert(parsed.ec == std::errc{} and parsed.ptr == tail.data() + tail.size() and 1 <= rank and rank <= height);
-                auto const [file, row] = tabula::native(B.region.origin, {.file = name.front() - 'a', .rank = rank - 1}, width, height);
-                auto const square      = basic_square<grid>(file, row);
+                auto const square = basic_square<grid>(name.front() - 'a', rank - 1);
                 assert(is_valid(square));
                 return square;
         }
 
-        // The square's name in algebraic notation counted from the origin: b10 from a chess board's lower left.
+        // The square's name in algebraic notation, such as b10: its file lettered and its rank numbered from lower_L.
         [[nodiscard]] static constexpr auto to_algebraic(basic_square<grid> square)
                 -> std::string
         {
-                auto const [file, rank] = native(square);
+                auto const [file, rank] = counted_from(origin::lower_L, square);
                 auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
                 name.front()            = static_cast<char>('a' + file);
                 auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), rank + 1);
@@ -242,12 +241,12 @@ public:
                 return {name.data(), end};
         }
 
-        // The square's name in shogi notation from the origin, such as 7f: its file numbered, its rank lettered.
+        // The square's name in shogi notation, such as 7f: its file numbered and its rank lettered from upper_R.
         [[nodiscard]] static constexpr auto to_shogi(basic_square<grid> square)
                 -> std::string
                 requires (not chequered<grid>)
         {
-                auto const [file, rank] = native(square);
+                auto const [file, rank] = counted_from(origin::upper_R, square);
                 auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
                 auto const [end, error] = std::to_chars(name.data(), name.data() + name.size() - 1, file + 1);
                 assert(error == std::errc{});
@@ -255,12 +254,12 @@ public:
                 return {name.data(), end + 1};
         }
 
-        // The square's name in Battleship notation from the origin, such as B7: its row lettered, its column numbered.
+        // The square's name in Battleship notation, such as B7: its row lettered and its column numbered from upper_L.
         [[nodiscard]] static constexpr auto to_battleship(basic_square<grid> square)
                 -> std::string
                 requires (not chequered<grid>)
         {
-                auto const [file, rank] = native(square);
+                auto const [file, rank] = counted_from(origin::upper_L, square);
                 auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
                 name.front()            = static_cast<char>('A' + rank);
                 auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), file + 1);

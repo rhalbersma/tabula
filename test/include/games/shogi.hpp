@@ -7,14 +7,14 @@
 #define GAMES_SHOGI_HPP
 
 #include <tabula/board.hpp>  // board
-#include <tabula/region.hpp> // origin, rect, region
+#include <tabula/region.hpp> // rect
 
 namespace games::shogi {
 
-inline constexpr auto standard = tabula::board{.region = tabula::region(tabula::rect(9, 9), tabula::origin::upper_R), .notation = 's'};
+inline constexpr auto standard = tabula::board{.region = tabula::rect(9, 9), .notation = 's'};
 
 // https://en.wikipedia.org/wiki/Minishogi
-inline constexpr auto minishogi = tabula::board{.region = tabula::region(tabula::rect(5, 5), tabula::origin::upper_R), .notation = 's'};
+inline constexpr auto minishogi = tabula::board{.region = tabula::rect(5, 5), .notation = 's'};
 
 } // namespace games::shogi
 
