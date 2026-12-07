@@ -47,7 +47,7 @@ inline constexpr auto italian  = checker_board(8, 8, tabula::coloring::even);
 inline constexpr auto portuguese = checker_board(8, 8, tabula::coloring::even, tabula::origin::lower_R);
 
 inline constexpr auto international = checker_board(10, 10);
-inline constexpr auto frisian       = board{.region = checker_board(10, 10).region, .padding = tabula::pad_right(2)};
+inline constexpr auto frisian       = board{.region = checker_board(10, 10).region, .padding = tabula::pad_right(3)};
 inline constexpr auto canadian      = checker_board(12, 12);
 inline constexpr auto sri_lankan    = checker_board(12, 12, tabula::coloring::even);
 inline constexpr auto dumm          = checker_board(14, 14);
