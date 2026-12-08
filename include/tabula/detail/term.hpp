@@ -14,7 +14,7 @@ namespace tabula::detail {
 // One block of a region as written, and whether it is added or cut.
 struct term
 {
-        tabula::rect rect = {};
+        tabula::rect rect;
         detail::oper oper = detail::oper::cut;
 
         [[nodiscard]] friend auto operator==(term const&, term const&) -> bool = default;

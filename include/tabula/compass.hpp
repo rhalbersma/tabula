@@ -23,6 +23,9 @@ enum class compass : std::uint8_t
         NW,
 };
 
+// How many points the compass has, one direction each.
+inline constexpr auto compass_points = 8UZ;
+
 } // namespace tabula
 
 #endif // TABULA_COMPASS_HPP

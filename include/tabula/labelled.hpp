@@ -19,6 +19,10 @@ struct labelled
         tabula::square square;
 };
 
+// MSVC deduces no class template argument from an aggregate's members.
+template<board B>
+labelled(B, square) -> labelled<B>;
+
 } // namespace tabula
 
 #endif // TABULA_LABELLED_HPP

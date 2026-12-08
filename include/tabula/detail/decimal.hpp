@@ -12,6 +12,8 @@
 
 namespace tabula::detail {
 
+inline constexpr auto decimal_base = 10;
+
 // The digits of a number from 1, as a label writes a rank or a column.
 [[nodiscard]] constexpr auto to_decimal(int number)
         -> std::string
@@ -20,8 +22,8 @@ namespace tabula::detail {
                 throw std::invalid_argument("a label counts from 1");
         }
         auto digits = std::string();
-        for (; number > 0; number /= 10) {
-                digits.insert(digits.begin(), static_cast<char>('0' + (number % 10)));
+        for (; number > 0; number /= decimal_base) {
+                digits.insert(digits.begin(), static_cast<char>('0' + (number % decimal_base)));
         }
         return digits;
 }
@@ -38,7 +40,7 @@ namespace tabula::detail {
                 if (digit < '0' or '9' < digit) {
                         throw std::invalid_argument("a label's number is written in decimal digits");
                 }
-                number = (number * 10) + (digit - '0');
+                number = (number * decimal_base) + (digit - '0');
         }
         return number;
 }

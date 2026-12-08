@@ -52,7 +52,7 @@ struct rect
 
         // One square by its algebraic name, so that rect(10, 10) - "j10" cuts it.
         template<std::size_t N>
-        // NOLINTNEXTLINE(modernize-avoid-c-arrays, google-explicit-constructor, hicpp-explicit-conversions): a name is one square
+        // NOLINTNEXTLINE(modernize-avoid-c-arrays, google-explicit-constructor, hicpp-explicit-conversions, misc-explicit-constructor): a name is one square
         constexpr rect(char const (&name)[N])
                 : rect(from_algebraic(std::string_view(name, N - 1)))
         {}
@@ -103,7 +103,7 @@ struct rect
                 -> std::size_t
         {
                 auto const v = s - offset;
-                return static_cast<std::size_t>(v.file + (v.rank * width()));
+                return static_cast<std::size_t>(v.file) + (static_cast<std::size_t>(v.rank) * static_cast<std::size_t>(width()));
         }
 
         [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept

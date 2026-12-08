@@ -7,7 +7,7 @@
 #define TABULA_EMBEDDING_HPP
 
 #include <tabula/board.hpp>       // board
-#include <tabula/compass.hpp>     // compass
+#include <tabula/compass.hpp>     // compass, compass_points
 #include <tabula/detail/grid.hpp> // apply, grid
 #include <tabula/dihedral.hpp>    // apply, dihedral, inverse
 #include <tabula/padded.hpp>      // padded
@@ -119,7 +119,7 @@ struct embedding
 
         // The steps between neighbours, diagonal ones and two-square orthogonal ones on a chequer.
         [[nodiscard]] constexpr auto directions() const noexcept
-                -> std::array<vector, 8>
+                -> std::array<vector, compass_points>
         {
                 auto const step = played == tabula::played::all ? 1 : 2;
                 return {
@@ -138,9 +138,9 @@ struct embedding
 
         // How far each direction's step moves a square's bit.
         [[nodiscard]] constexpr auto strides() const noexcept
-                -> std::array<std::ptrdiff_t, 8>
+                -> std::array<std::ptrdiff_t, compass_points>
         {
-                auto table = std::array<std::ptrdiff_t, 8>{};
+                auto table = std::array<std::ptrdiff_t, compass_points>{};
                 for (auto const d : std::views::iota(0UZ, table.size())) {
                         auto const step = directions()[d];
                         auto const span = step.file + (step.rank * width());
@@ -171,7 +171,7 @@ private:
         [[nodiscard]] constexpr auto place(int file, int rank) const noexcept
                 -> std::size_t
         {
-                auto const linear = static_cast<std::size_t>(file + (rank * width()));
+                auto const linear = static_cast<std::size_t>(file) + (static_cast<std::size_t>(rank) * static_cast<std::size_t>(width()));
                 return played == tabula::played::all ? linear : linear / 2;
         }
 };

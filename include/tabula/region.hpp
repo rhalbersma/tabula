@@ -22,7 +22,6 @@
 #include <ranges>                     // iota
 #include <span>                       // span
 #include <stdexcept>                  // invalid_argument, length_error
-#include <vector>                     // vector
 
 namespace tabula {
 
@@ -36,17 +35,17 @@ struct region
 
         static constexpr auto capacity = detail::align_up(max_area, word_bits);
 
-        tabula::rect bounds                                  = {};
+        tabula::rect bounds;
         std::array<std::uint64_t, capacity / word_bits> bits = {};
 
         region() = default;
 
-        // NOLINTNEXTLINE(google-explicit-constructor, hicpp-explicit-conversions): a block is a region
+        // NOLINTNEXTLINE(google-explicit-constructor, hicpp-explicit-conversions, misc-explicit-constructor): a block is a region
         constexpr region(rect block)
                 : region(evaluate(region(), std::array{detail::term{.rect = block, .oper = detail::oper::add}}))
         {}
 
-        // NOLINTNEXTLINE(google-explicit-constructor, hicpp-explicit-conversions): a game writes its region as an expression
+        // NOLINTNEXTLINE(google-explicit-constructor, hicpp-explicit-conversions, misc-explicit-constructor): a game writes its region as an expression
         constexpr region(detail::expr const& e)
                 : region(evaluate(region(), e.terms))
         {}
@@ -144,9 +143,15 @@ private:
                 bits[position / word_bits] |= std::uint64_t{1} << (position % word_bits);
         }
 
-        // Applies the terms in order to the base, then shrinks the bounds to the squares that remain.
-        [[nodiscard]] static constexpr auto evaluate(region const& base, std::span<detail::term const> terms)
-                -> region
+        constexpr auto flip(std::size_t position) noexcept
+                -> void
+        {
+                bits[position / word_bits] ^= std::uint64_t{1} << (position % word_bits);
+        }
+
+        // The base's bounds united with every added block: the grid the terms are applied on.
+        [[nodiscard]] static constexpr auto frame_of(region const& base, std::span<detail::term const> terms)
+                -> rect
         {
                 auto frame = base.bounds;
                 for (auto const& term : terms) {
@@ -160,29 +165,45 @@ private:
                 if (frame.empty()) {
                         throw std::invalid_argument("a region adds at least one block");
                 }
+                return frame;
+        }
 
-                auto cells = std::vector<bool>(frame.size());
+        // The frame's cells once the terms apply in order: an add must find its squares clear, a cut its squares set.
+        [[nodiscard]] static constexpr auto cells_of(region const& base, std::span<detail::term const> terms, rect frame)
+                -> region
+        {
+                if (frame.size() > capacity) {
+                        throw std::length_error("a region's blocks span at most 1344 squares: 36 by 36, rounded up to whole words");
+                }
+                auto cells   = region();
+                cells.bounds = frame;
                 for (auto const n : std::views::iota(0UZ, base.bounds.size())) {
                         if (base.test(n)) {
-                                cells[frame.index(base.bounds[n])] = true;
+                                cells.set(frame.index(base.bounds[n]));
                         }
                 }
                 for (auto const& term : terms) {
                         auto const is_added = term.oper == detail::oper::add;
                         for (auto const n : std::views::iota(0UZ, term.rect.size())) {
-                                auto const sq = term.rect[n];
-                                if (not frame.contains(sq) or cells[frame.index(sq)] == is_added) {
+                                auto const s = term.rect[n];
+                                if (not frame.contains(s) or cells.test(frame.index(s)) == is_added) {
                                         throw std::invalid_argument(is_added ? "an added block overlaps the region" : "a cut block reaches outside the region");
                                 }
-                                cells[frame.index(sq)] = is_added;
+                                cells.flip(frame.index(s));
                         }
                 }
+                return cells;
+        }
 
+        // The smallest rect holding the cells that are set.
+        [[nodiscard]] static constexpr auto tight_of(region const& cells)
+                -> rect
+        {
                 auto first = square{.file = std::numeric_limits<int>::max(), .rank = std::numeric_limits<int>::max()};
                 auto last  = square{.file = std::numeric_limits<int>::min(), .rank = std::numeric_limits<int>::min()};
-                for (auto const n : std::views::iota(0UZ, frame.size())) {
-                        if (cells[n]) {
-                                auto const s = frame[n];
+                for (auto const n : std::views::iota(0UZ, cells.bounds.size())) {
+                        if (cells.test(n)) {
+                                auto const s = cells.bounds[n];
                                 first        = {.file = std::min(first.file, s.file), .rank = std::min(first.rank, s.rank)};
                                 last         = {.file = std::max(last.file, s.file), .rank = std::max(last.rank, s.rank)};
                         }
@@ -190,19 +211,23 @@ private:
                 if (last.file < first.file) {
                         throw std::invalid_argument("a region keeps at least one square");
                 }
-                auto const tight = rect(first, last);
+                return {first, last};
+        }
+
+        // Applies the terms in order to the base, then shrinks the bounds to the squares that remain.
+        [[nodiscard]] static constexpr auto evaluate(region const& base, std::span<detail::term const> terms)
+                -> region
+        {
+                auto const cells = cells_of(base, terms, frame_of(base, terms));
+                auto const tight = tight_of(cells);
                 if (tight.offset != square{}) {
                         throw std::invalid_argument("a region's squares start at a1");
                 }
-                if (tight.size() > capacity) {
-                        throw std::length_error("a region spans at most 1344 squares: 36 by 36, rounded up to whole words");
-                }
-
                 auto result   = region();
                 result.bounds = tight;
-                for (auto const n : std::views::iota(0UZ, frame.size())) {
-                        if (cells[n]) {
-                                result.set(tight.index(frame[n]));
+                for (auto const n : std::views::iota(0UZ, cells.bounds.size())) {
+                        if (cells.test(n)) {
+                                result.set(tight.index(cells.bounds[n]));
                         }
                 }
                 return result;

@@ -80,10 +80,13 @@ enum class dihedral : std::uint8_t
 }
 
 // The image of a rect, anchored at the same offset.
-[[nodiscard]] constexpr auto apply(dihedral d, rect bounds)
+[[nodiscard]] constexpr auto apply(dihedral d, rect bounds) noexcept
         -> rect
 {
-        return {bounds.offset, transposes(d) ? vector{.file = bounds.height(), .rank = bounds.width()} : bounds.extent};
+        if (transposes(d)) {
+                bounds.extent = {.file = bounds.extent.rank, .rank = bounds.extent.file};
+        }
+        return bounds;
 }
 
 // The image of a square of bounds, within the image of bounds.
