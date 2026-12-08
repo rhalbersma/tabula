@@ -6,17 +6,18 @@
 #ifndef GAMES_DRAUGHTS_HPP
 #define GAMES_DRAUGHTS_HPP
 
-#include <tabula/board.hpp>   // board, size
-#include <tabula/labels.hpp>  // labels
-#include <tabula/numeric.hpp> // from_numeric
-#include <tabula/origin.hpp>  // origin
-#include <tabula/padded.hpp>  // padded
-#include <tabula/played.hpp>  // played
-#include <tabula/rect.hpp>    // rect
-#include <tabula/region.hpp>  // operator+, operator-, region
-#include <array>              // array
-#include <cstddef>            // size_t
-#include <ranges>             // iota
+#include <tabula/board.hpp>     // board, size
+#include <tabula/embedding.hpp> // embedding
+#include <tabula/labels.hpp>    // labels
+#include <tabula/numeric.hpp>   // from_numeric
+#include <tabula/origin.hpp>    // origin
+#include <tabula/padded.hpp>    // padded
+#include <tabula/played.hpp>    // played
+#include <tabula/rect.hpp>      // rect
+#include <tabula/region.hpp>    // operator+, operator-, region
+#include <array>                // array
+#include <cstddef>              // size_t
+#include <ranges>               // iota
 
 namespace games::draughts {
 
@@ -38,9 +39,8 @@ struct board
 
 static_assert(tabula::board<board>);
 
-// A padding column keeps a diagonal step off the far edge; Frisian also captures along files and ranks.
-inline constexpr auto padding         = tabula::padded{.right = 1};
-inline constexpr auto frisian_padding = tabula::padded{.right = 3};
+// A padding column keeps a diagonal step off the far edge.
+inline constexpr auto padding = tabula::padded{.right = 1};
 
 inline constexpr auto nano            = board{rect(4, 4)};
 inline constexpr auto micro           = board{rect(6, 6)};
@@ -56,6 +56,13 @@ inline constexpr auto sri_lankan      = board{rect(12, 12), played::odd};
 inline constexpr auto dumm            = board{rect(14, 14)};
 inline constexpr auto mertens_cut_j10 = board{rect(10, 10) - "j10"};
 inline constexpr auto mertens_add_k9  = board{rect(10, 10) + "k9"};
+
+// The international board embedded, named by width and height; Frisian also captures along files and ranks.
+inline constexpr auto embedded_11x10 = tabula::embedding(international, padding);
+inline constexpr auto embedded_13x10 = tabula::embedding(international, {.right = 3});
+
+static_assert(embedded_11x10.width() == 11 and embedded_11x10.height() == 10);
+static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
 
 [[nodiscard]] constexpr auto ktar(int width, int height)
         -> board

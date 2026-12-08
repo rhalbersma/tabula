@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // padded_0x88, standard
-#include <games/draughts.hpp>       // checkers, frisian_padding, international, italian, mertens_cut_j10, padding, portuguese
+#include <games/chess.hpp>          // embedded_16x8, embedded_8x8, standard
+#include <games/draughts.hpp>       // checkers, embedded_11x10, embedded_13x10, international, italian, mertens_cut_j10, padding, portuguese
 #include <games/stratego.hpp>       // classic, padding
 #include <tabula/algebraic.hpp>     // from_algebraic
 #include <tabula/compass.hpp>       // compass
@@ -60,10 +60,10 @@ constexpr auto steps_by_the_stride() noexcept
 
 BOOST_AUTO_TEST_CASE(EveryStepShiftsByTheStrideUpToTheFirstMissingSquare)
 {
-        static_assert(steps_by_the_stride<embedding(chess::standard)>());
-        static_assert(steps_by_the_stride<embedding(chess::standard, chess::padded_0x88)>());
-        static_assert(steps_by_the_stride<embedding(draughts::international, draughts::padding)>());
-        static_assert(steps_by_the_stride<embedding(draughts::international, draughts::frisian_padding)>());
+        static_assert(steps_by_the_stride<chess::embedded_8x8>());
+        static_assert(steps_by_the_stride<chess::embedded_16x8>());
+        static_assert(steps_by_the_stride<draughts::embedded_11x10>());
+        static_assert(steps_by_the_stride<draughts::embedded_13x10>());
         static_assert(steps_by_the_stride<embedding(draughts::mertens_cut_j10, draughts::padding)>());
         static_assert(steps_by_the_stride<embedding(stratego::classic, stratego::padding)>());
         BOOST_CHECK(true);

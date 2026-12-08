@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // capablanca, padded_0x88, padded_10x12, padded_16x16, standard
-#include <games/draughts.hpp>       // board, checkers, frisian_padding, international, italian, mertens_add_k9, mertens_cut_j10, padding, portuguese, russian, turkish
+#include <games/chess.hpp>          // capablanca, embedded_10x12, embedded_16x16, embedded_16x8, embedded_8x8, standard
+#include <games/draughts.hpp>       // board, checkers, embedded_11x10, embedded_13x10, international, italian, mertens_add_k9, mertens_cut_j10, padding, portuguese, russian, turkish
 #include <games/stratego.hpp>       // classic, l_attaque, padding
 #include <tabula/algebraic.hpp>     // from_algebraic
 #include <tabula/board.hpp>         // at, size
@@ -53,9 +53,9 @@ BOOST_AUTO_TEST_CASE(TheOrientationMinimizesTheValidSize)
 {
         static_assert(is_minimal(draughts_12x10, draughts::padding) and is_minimal(draughts_10x12, draughts::padding));
         static_assert(is_minimal(draughts::international, draughts::padding) and is_minimal(draughts::italian, draughts::padding));
-        static_assert(is_minimal(draughts::mertens_add_k9, draughts::padding) and is_minimal(draughts::international, draughts::frisian_padding));
+        static_assert(is_minimal(draughts::mertens_add_k9, draughts::padding) and is_minimal(draughts::international, draughts::embedded_13x10.padded));
         static_assert(is_minimal(stratego::classic, stratego::padding) and is_minimal(stratego::l_attaque, stratego::padding));
-        static_assert(is_minimal(chess::standard, chess::padded_0x88) and is_minimal(chess::capablanca, chess::padded_10x12));
+        static_assert(is_minimal(chess::standard, chess::embedded_16x8.padded) and is_minimal(chess::capablanca, chess::embedded_10x12.padded));
         BOOST_CHECK(true);
 }
 
@@ -105,9 +105,9 @@ BOOST_AUTO_TEST_CASE(EveryEightByEightChequerSharesOneEmbedding)
 
 BOOST_AUTO_TEST_CASE(OneBoardHasAnEmbeddingPerPadding)
 {
-        static_assert(embedding(draughts::international, draughts::frisian_padding) != embedding(draughts::international, draughts::padding));
-        static_assert(embedding(chess::standard).size() == 64 and embedding(chess::standard, chess::padded_0x88).size() == 128);
-        static_assert(embedding(chess::standard, chess::padded_10x12).size() == 120 and embedding(chess::standard, chess::padded_16x16).size() == 256);
+        static_assert(draughts::embedded_13x10 != draughts::embedded_11x10);
+        static_assert(chess::embedded_8x8.size() == 64 and chess::embedded_16x8.size() == 128);
+        static_assert(chess::embedded_10x12.size() == 120 and chess::embedded_16x16.size() == 256);
         BOOST_CHECK(true);
 }
 
@@ -131,7 +131,7 @@ BOOST_AUTO_TEST_CASE(EmbeddedBitsRoundTrip)
 
 BOOST_AUTO_TEST_CASE(OppositeDirectionsHaveOppositeStrides)
 {
-        for (auto const& e : {embedding(chess::standard), embedding(chess::standard, chess::padded_10x12), embedding(draughts::international, draughts::padding), embedding(draughts_10x12, draughts::padding)}) {
+        for (auto const& e : {chess::embedded_8x8, chess::embedded_10x12, draughts::embedded_11x10, embedding(draughts_10x12, draughts::padding)}) {
                 for (auto const d : std::views::iota(0UZ, 4UZ)) {
                         BOOST_CHECK(e.directions()[d] == -e.directions()[d + 4]);
                         BOOST_CHECK_EQUAL(e.strides()[d], -e.strides()[d + 4]);
