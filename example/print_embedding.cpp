@@ -12,6 +12,7 @@
 #include <tabula/region.hpp>  // cheq, coloring
 #include <tabula/tuple.hpp>   // for_each
 #include <print>              // print, println
+#include <string_view>        // string_view
 #include <tuple>              // tuple
 
 using namespace games;
@@ -27,16 +28,18 @@ auto main() -> int
                 chess::basic_board<chess::board_08x08>{}, chess::basic_board<chess::board_10x12>{}, chess::basic_board<chess::board_15x12_33>{}, chess::basic_board<chess::board_15x12_34>{}, chess::basic_board<chess::board_15x15>{}, chess::basic_board<chess::board_16x08>{}, chess::basic_board<chess::board_16x12>{}, chess::basic_board<chess::board_16x16>{}, chess::basic_board<chess::capablanca>{}, chess::basic_board<chess::grand>{}
         };
 
-        for_each(boards, [](auto b) {
+        auto const parity = [](tabula::coloring c) -> std::string_view { return c == tabula::coloring::odd ? "odd" : "even"; };
+
+        for_each(boards, [&](auto b) {
                 std::println("{}\n", b);
                 std::print("config: W = {}, H = {}", b.width, b.height);
                 if constexpr (b.is_chequered) {
-                        std::print(", P = {}", b.coloring == tabula::coloring::odd ? "odd" : "even");
+                        std::print(", P = {}", parity(b.coloring));
                 }
                 std::println(", size = {}", b.size);
                 std::print("padded: W = {}, H = {}", b.padded_width, b.padded_height);
                 if constexpr (b.is_chequered) {
-                        std::print(", P = {}", b.padded_coloring == tabula::coloring::odd ? "odd" : "even");
+                        std::print(", P = {}", parity(b.padded_coloring));
                 }
                 std::println(", size = {} ({})", b.padded_size, b.valid_size);
                 std::println("directional strides: {}", b.strides);
