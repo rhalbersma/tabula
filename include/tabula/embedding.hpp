@@ -20,7 +20,7 @@
 #include <cstddef>                // ptrdiff_t, size_t
 #include <limits>                 // numeric_limits
 #include <ranges>                 // iota
-#include <stdexcept>              // out_of_range
+#include <stdexcept>              // invalid_argument, out_of_range
 #include <utility>                // to_underlying
 
 namespace tabula {
@@ -33,11 +33,22 @@ struct embedding
         tabula::padded padded = {};
 
         // A region already in the embedding's own orientation.
-        constexpr embedding(tabula::region r, tabula::played p, tabula::padded pad) noexcept
+        constexpr embedding(tabula::region r, tabula::played p, tabula::padded pad)
                 : region(r)
                 , played(p)
                 , padded(pad)
-        {}
+        {
+                if (not has_uniform_strides(region.bounding_rect().width(), played, padded)) {
+                        throw std::invalid_argument("a chequer's padded width is odd, so that every rank has the same strides");
+                }
+        }
+
+        // Whether every rank steps by the same strides: on a chequer, only an odd padded width interleaves the ranks.
+        [[nodiscard]] static constexpr auto has_uniform_strides(int width, tabula::played p, tabula::padded pad) noexcept
+                -> bool
+        {
+                return p == tabula::played::all or (width + pad.left + pad.right) % 2 != 0;
+        }
 
         // A board with padding, oriented to fit the fewest bits.
         template<board B>
@@ -45,12 +56,10 @@ struct embedding
 
         [[nodiscard]] friend auto operator==(embedding const&, embedding const&) -> bool = default;
 
-        // The width with padding, which a chequer rounds up to odd so that consecutive ranks interleave.
         [[nodiscard]] constexpr auto width() const noexcept
                 -> int
         {
-                auto const w = region.bounding_rect().width() + padded.left + padded.right;
-                return played == tabula::played::all ? w : w + ((w + 1) % 2);
+                return region.bounding_rect().width() + padded.left + padded.right;
         }
 
         [[nodiscard]] constexpr auto height() const noexcept
@@ -184,6 +193,9 @@ template<board B>
         for (auto const c : candidates) {
                 auto const d    = c * normal;
                 auto const grid = apply(d, detail::grid{.rect = bounds, .played = b.played});
+                if (not embedding::has_uniform_strides(grid.rect.width(), grid.played, pad)) {
+                        continue;
+                }
                 if (auto const size = embedding(apply(d, b.region), grid.played, pad).valid_size(); size < best_size) {
                         best      = d;
                         best_size = size;

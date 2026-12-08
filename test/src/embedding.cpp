@@ -15,11 +15,12 @@
 #include <tabula/played.hpp>        // played
 #include <tabula/rect.hpp>          // rect
 #include <tabula/region.hpp>        // apply
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
 #include <array>                    // array
 #include <cstdint>                  // uint64_t
 #include <limits>                   // numeric_limits
 #include <ranges>                   // iota
+#include <stdexcept>                // invalid_argument
 
 using namespace tabula;
 using namespace games;
@@ -31,10 +32,13 @@ constexpr auto draughts_10x12 = draughts::board{rect(10, 12)};
 
 constexpr auto d8 = std::array{dihedral::identity, dihedral::rotate90, dihedral::rotate180, dihedral::rotate270, dihedral::mirror_diagonal, dihedral::mirror_vertical, dihedral::mirror_antidiagonal, dihedral::mirror_horizontal};
 
-// The valid size of the board turned by d, which the chosen orientation never exceeds.
+// The valid size of the board turned by d, which the chosen orientation never exceeds; none where the strides differ.
 constexpr auto valid_size(auto const& b, padded pad, dihedral d) noexcept
 {
         auto const grid = apply(d, detail::grid{.rect = b.region.bounding_rect(), .played = b.played});
+        if (not embedding::has_uniform_strides(grid.rect.width(), grid.played, pad)) {
+                return std::numeric_limits<std::size_t>::max();
+        }
         return embedding(apply(d, b.region), grid.played, pad).valid_size();
 }
 
@@ -108,6 +112,21 @@ BOOST_AUTO_TEST_CASE(OneBoardHasAnEmbeddingPerPadding)
         static_assert(draughts::embedded_13x10 != draughts::embedded_11x10);
         static_assert(chess::embedded_8x8.size() == 64 and chess::embedded_16x8.size() == 128);
         static_assert(chess::embedded_10x12.size() == 120 and chess::embedded_16x16.size() == 256);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(AChequerRejectsAnEvenPaddedWidth)
+{
+        BOOST_CHECK_THROW(static_cast<void>(embedding(draughts::international)), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(embedding(draughts::international, padded{.right = 2})), std::invalid_argument);
+        BOOST_CHECK_NO_THROW(static_cast<void>(embedding(draughts::turkish)));
+}
+
+// An even padded width transposes the board where that keeps every rank's strides the same.
+BOOST_AUTO_TEST_CASE(AnEvenPaddedWidthTransposesTheBoard)
+{
+        static_assert(transposes(orientation(draughts::mertens_add_k9, padded{.right = 1})));
+        static_assert(not transposes(orientation(draughts::mertens_add_k9, padded{.right = 2})));
         BOOST_CHECK(true);
 }
 
