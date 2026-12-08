@@ -79,22 +79,20 @@ enum class dihedral : std::uint8_t
                                                                                         : d;
 }
 
-// The image of a rect, anchored at the same bottom left corner.
-[[nodiscard]] constexpr auto apply(dihedral d, rect bounds) noexcept
+// The image of a rect, anchored at the same offset.
+[[nodiscard]] constexpr auto apply(dihedral d, rect bounds)
         -> rect
 {
-        auto const width  = transposes(d) ? bounds.height() : bounds.width();
-        auto const height = transposes(d) ? bounds.width() : bounds.height();
-        return rect(bounds.bottom_left, bounds.bottom_left + vector{.file = width - 1, .rank = height - 1});
+        return {bounds.offset, transposes(d) ? vector{.file = bounds.height(), .rank = bounds.width()} : bounds.extent};
 }
 
 // The image of a square of bounds, within the image of bounds.
-[[nodiscard]] constexpr auto apply(dihedral d, rect bounds, square sq) noexcept
+[[nodiscard]] constexpr auto apply(dihedral d, rect bounds, square s) noexcept
         -> square
 {
-        auto const corner = apply(d, bounds.top_right - bounds.bottom_left);
+        auto const corner = apply(d, bounds.extent - vector{.file = 1, .rank = 1});
         auto const shift  = vector{.file = std::min(corner.file, 0), .rank = std::min(corner.rank, 0)};
-        return bounds.bottom_left + (apply(d, sq - bounds.bottom_left) - shift);
+        return bounds.offset + (apply(d, s - bounds.offset) - shift);
 }
 
 } // namespace tabula

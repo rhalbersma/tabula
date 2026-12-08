@@ -7,36 +7,47 @@
 #define TABULA_RECT_HPP
 
 #include <tabula/algebraic.hpp> // from_algebraic
-#include <tabula/square.hpp>    // square
+#include <tabula/square.hpp>    // operator+, operator-, square
+#include <tabula/vector.hpp>    // vector
 #include <algorithm>            // max, min
 #include <cstddef>              // size_t
+#include <stdexcept>            // invalid_argument
 #include <string_view>          // string_view
 
 namespace tabula {
 
-// The squares between two corners, both included, as Qt's QRect holds them; empty by default.
+// The squares from an offset across an extent, rank by rank: a half-open block, empty by default.
 struct rect
 {
-        square bottom_left = {.file = 0, .rank = 0};
-        square top_right   = {.file = -1, .rank = -1};
+        square offset = {};
+        vector extent = {};
 
         rect() = default;
 
+        // The block from an offset across a nonnegative extent.
+        constexpr rect(square first, vector size)
+                : offset(first)
+                , extent(size)
+        {
+                if (extent.file < 0 or extent.rank < 0) {
+                        throw std::invalid_argument("a block's extent is nonnegative");
+                }
+        }
+
         // The width comes first: rect(10, 8) is ten files by eight ranks, from a1.
-        constexpr rect(int width, int height) noexcept
-                : top_right{.file = width - 1, .rank = height - 1}
+        constexpr rect(int width, int height)
+                : rect(square{}, vector{.file = width, .rank = height})
         {}
 
         // One square.
-        constexpr explicit rect(square sq) noexcept
-                : bottom_left(sq)
-                , top_right(sq)
+        constexpr explicit rect(square s)
+                : rect(s, vector{.file = 1, .rank = 1})
         {}
 
-        // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): bottom left before top right, as the members are
-        constexpr rect(square first, square last) noexcept
-                : bottom_left(first)
-                , top_right(last)
+        // The block between two corners, both included, as notation names them.
+        // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): bottom left before top right, as notation writes them
+        constexpr rect(square first, square last)
+                : rect(first, last - first + vector{.file = 1, .rank = 1})
         {}
 
         // One square by its algebraic name, so that rect(10, 10) - "j10" cuts it.
@@ -58,49 +69,52 @@ struct rect
         [[nodiscard]] constexpr auto width() const noexcept
                 -> int
         {
-                return top_right.file - bottom_left.file + 1;
+                return extent.file;
         }
 
         [[nodiscard]] constexpr auto height() const noexcept
                 -> int
         {
-                return top_right.rank - bottom_left.rank + 1;
+                return extent.rank;
         }
 
         [[nodiscard]] constexpr auto empty() const noexcept
                 -> bool
         {
-                return width() <= 0 or height() <= 0;
+                return width() == 0 or height() == 0;
         }
 
         [[nodiscard]] constexpr auto size() const noexcept
                 -> std::size_t
         {
-                return empty() ? 0UZ : static_cast<std::size_t>(width()) * static_cast<std::size_t>(height());
+                return static_cast<std::size_t>(width()) * static_cast<std::size_t>(height());
         }
 
-        [[nodiscard]] constexpr auto contains(square sq) const noexcept
+        // A step left of or below the offset wraps past the extent as unsigned.
+        [[nodiscard]] constexpr auto contains(square s) const noexcept
                 -> bool
         {
-                return bottom_left.file <= sq.file and sq.file <= top_right.file and bottom_left.rank <= sq.rank and sq.rank <= top_right.rank;
+                auto const v = s - offset;
+                return static_cast<unsigned>(v.file) < static_cast<unsigned>(width()) and static_cast<unsigned>(v.rank) < static_cast<unsigned>(height());
         }
 
-        // The square's place among the rect's squares, rank by rank from the bottom left.
-        [[nodiscard]] constexpr auto index(square sq) const noexcept
+        // The square's place among the rect's squares, rank by rank from the offset.
+        [[nodiscard]] constexpr auto index(square s) const noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(sq.file - bottom_left.file + ((sq.rank - bottom_left.rank) * width()));
+                auto const v = s - offset;
+                return static_cast<std::size_t>(v.file + (v.rank * width()));
         }
 
         [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept
                 -> square
         {
                 auto const w = static_cast<std::size_t>(width());
-                return {.file = bottom_left.file + static_cast<int>(n % w), .rank = bottom_left.rank + static_cast<int>(n / w)};
+                return offset + vector{.file = static_cast<int>(n % w), .rank = static_cast<int>(n / w)};
         }
 
         // The smallest rect holding both, as Qt's QRect::united: an empty one adds nothing.
-        [[nodiscard]] constexpr auto united(rect other) const noexcept
+        [[nodiscard]] constexpr auto united(rect other) const
                 -> rect
         {
                 if (this->empty()) {
@@ -109,10 +123,11 @@ struct rect
                 if (other.empty()) {
                         return *this;
                 }
-                return rect(
-                        square{.file = std::min(this->bottom_left.file, other.bottom_left.file), .rank = std::min(this->bottom_left.rank, other.bottom_left.rank)},
-                        square{.file = std::max(this->top_right.file, other.top_right.file), .rank = std::max(this->top_right.rank, other.top_right.rank)}
-                );
+                auto const this_end  = this->offset + this->extent;
+                auto const other_end = other.offset + other.extent;
+                auto const first     = square{.file = std::min(this->offset.file, other.offset.file), .rank = std::min(this->offset.rank, other.offset.rank)};
+                auto const end       = square{.file = std::max(this_end.file, other_end.file), .rank = std::max(this_end.rank, other_end.rank)};
+                return {first, end - first};
         }
 };
 

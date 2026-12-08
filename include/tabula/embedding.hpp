@@ -78,7 +78,7 @@ struct embedding
         [[nodiscard]] constexpr auto index(square sq) const noexcept
                 -> std::size_t
         {
-                return place(sq.file - region.bounding_rect().bottom_left.file + padded.left, sq.rank - region.bounding_rect().bottom_left.rank + padded.bottom);
+                return place(sq.file - region.bounding_rect().offset.file + padded.left, sq.rank - region.bounding_rect().offset.rank + padded.bottom);
         }
 
         // The square whose bit this is.

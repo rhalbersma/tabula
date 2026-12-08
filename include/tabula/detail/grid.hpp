@@ -38,7 +38,7 @@ struct grid
         [[nodiscard]] constexpr auto size() const noexcept
                 -> std::size_t
         {
-                return played == tabula::played::all ? rect.size() : (rect.size() + (plays(rect.bottom_left) ? 1UZ : 0UZ)) / 2;
+                return played == tabula::played::all ? rect.size() : (rect.size() + (plays(rect.offset) ? 1UZ : 0UZ)) / 2;
         }
 
         // The played squares before this one, rank by rank from the bottom left.
@@ -57,7 +57,7 @@ struct grid
                 }
                 // On an odd width every played square's place has the bottom left's parity; on an even width, each rank's.
                 auto const width = static_cast<std::size_t>(rect.width());
-                auto const first = plays(rect.bottom_left) ? 0UZ : 1UZ;
+                auto const first = plays(rect.offset) ? 0UZ : 1UZ;
                 auto const place = 2 * n;
                 return rect[place + (width % 2 != 0 ? first : (first + (place / width)) % 2)];
         }
@@ -71,9 +71,9 @@ struct grid
         if (g.played == played::all) {
                 return {.rect = image, .played = played::all};
         }
-        auto const corner = apply(d, g.rect, g.rect.bottom_left);
+        auto const corner = apply(d, g.rect, g.rect.offset);
         auto const parity = (corner.file + corner.rank) % 2;
-        return {.rect = image, .played = static_cast<played>(g.plays(g.rect.bottom_left) ? parity : 1 - parity)};
+        return {.rect = image, .played = static_cast<played>(g.plays(g.rect.offset) ? parity : 1 - parity)};
 }
 
 } // namespace tabula::detail

@@ -21,7 +21,8 @@ template<board B>
         -> std::string
 {
         auto const bounds = b.region.bounding_rect();
-        return detail::to_decimal(bounds.top_right.file - sq.file + 1) + static_cast<char>('a' + (bounds.top_right.rank - sq.rank));
+        auto const end    = bounds.offset + bounds.extent;
+        return detail::to_decimal(end.file - sq.file) + static_cast<char>('a' + (end.rank - 1 - sq.rank));
 }
 
 // The square a shogi name such as 7f gives on the board.
@@ -33,7 +34,8 @@ template<board B>
                 throw std::invalid_argument("a shogi name ends with a rank letter from a to z");
         }
         auto const bounds = b.region.bounding_rect();
-        return {.file = bounds.top_right.file + 1 - detail::from_decimal(name.substr(0, name.size() - 1)), .rank = bounds.top_right.rank - (name.back() - 'a')};
+        auto const end    = bounds.offset + bounds.extent;
+        return {.file = end.file - detail::from_decimal(name.substr(0, name.size() - 1)), .rank = end.rank - 1 - (name.back() - 'a')};
 }
 
 } // namespace tabula

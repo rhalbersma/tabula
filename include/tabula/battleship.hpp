@@ -21,7 +21,8 @@ template<board B>
         -> std::string
 {
         auto const bounds = b.region.bounding_rect();
-        return static_cast<char>('A' + (bounds.top_right.rank - sq.rank)) + detail::to_decimal(sq.file - bounds.bottom_left.file + 1);
+        auto const top    = bounds.offset.rank + bounds.height() - 1;
+        return static_cast<char>('A' + (top - sq.rank)) + detail::to_decimal(sq.file - bounds.offset.file + 1);
 }
 
 // The square a Battleship name such as B7 gives on the board.
@@ -33,7 +34,8 @@ template<board B>
                 throw std::invalid_argument("a Battleship name starts with a row letter from A to Z");
         }
         auto const bounds = b.region.bounding_rect();
-        return {.file = bounds.bottom_left.file + detail::from_decimal(name.substr(1)) - 1, .rank = bounds.top_right.rank - (name.front() - 'A')};
+        auto const top    = bounds.offset.rank + bounds.height() - 1;
+        return {.file = bounds.offset.file + detail::from_decimal(name.substr(1)) - 1, .rank = top - (name.front() - 'A')};
 }
 
 } // namespace tabula

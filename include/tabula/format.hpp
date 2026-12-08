@@ -45,8 +45,8 @@ struct std::formatter<B>
         {
                 auto const letter = spec == '\0' ? std::to_underlying(board.labels) : spec;
                 auto const bounds = board.region.bounding_rect();
-                for (auto const rank : std::views::iota(bounds.bottom_left.rank, bounds.top_right.rank + 1) | std::views::reverse) {
-                        for (auto const file : std::views::iota(bounds.bottom_left.file, bounds.top_right.file + 1)) {
+                for (auto const rank : std::views::iota(bounds.offset.rank, bounds.offset.rank + bounds.height()) | std::views::reverse) {
+                        for (auto const file : std::views::iota(bounds.offset.file, bounds.offset.file + bounds.width())) {
                                 auto const sq = tabula::square{.file = file, .rank = rank};
                                 std::format_to(ctx.out(), "{:>4}", contains(board, sq) ? tabula::detail::label(board, sq, letter) : "");
                         }
@@ -101,8 +101,8 @@ struct std::formatter<tabula::embedding>
         auto format(tabula::embedding const& e, auto& ctx) const
         {
                 auto const bounds = e.region.bounding_rect();
-                for (auto const rank : std::views::iota(bounds.bottom_left.rank, bounds.top_right.rank + 1) | std::views::reverse) {
-                        for (auto const file : std::views::iota(bounds.bottom_left.file, bounds.top_right.file + 1)) {
+                for (auto const rank : std::views::iota(bounds.offset.rank, bounds.offset.rank + bounds.height()) | std::views::reverse) {
+                        for (auto const file : std::views::iota(bounds.offset.file, bounds.offset.file + bounds.width())) {
                                 auto const sq = tabula::square{.file = file, .rank = rank};
                                 std::format_to(ctx.out(), "{:>4}", e.contains(sq) ? std::to_string(e.index(sq)) : "");
                         }

@@ -13,6 +13,7 @@
 #include <tabula/dihedral.hpp>        // apply, dihedral
 #include <tabula/rect.hpp>            // rect
 #include <tabula/square.hpp>          // square
+#include <algorithm>                  // max, min
 #include <array>                      // array
 #include <bit>                        // countr_zero, popcount
 #include <cstddef>                    // size_t
@@ -99,7 +100,7 @@ struct region
                                 }
                         }
                 }
-                return bounds.top_right;
+                return bounds.offset + bounds.extent;
         }
 
         // Cuts a block whose squares all belong to the region.
@@ -150,7 +151,7 @@ private:
                 auto frame = base.bounds;
                 for (auto const& term : terms) {
                         if (term.rect.empty()) {
-                                throw std::invalid_argument("a block's bottom-left corner lies left of and below its top-right one");
+                                throw std::invalid_argument("a block holds at least one square");
                         }
                         if (term.oper == detail::oper::add) {
                                 frame = frame.united(term.rect);
@@ -177,16 +178,20 @@ private:
                         }
                 }
 
-                auto tight = rect();
+                auto first = square{.file = std::numeric_limits<int>::max(), .rank = std::numeric_limits<int>::max()};
+                auto last  = square{.file = std::numeric_limits<int>::min(), .rank = std::numeric_limits<int>::min()};
                 for (auto const n : std::views::iota(0UZ, frame.size())) {
                         if (cells[n]) {
-                                tight = tight.united(rect(frame[n]));
+                                auto const s = frame[n];
+                                first        = {.file = std::min(first.file, s.file), .rank = std::min(first.rank, s.rank)};
+                                last         = {.file = std::max(last.file, s.file), .rank = std::max(last.rank, s.rank)};
                         }
                 }
-                if (tight.empty()) {
+                if (last.file < first.file) {
                         throw std::invalid_argument("a region keeps at least one square");
                 }
-                if (tight.bottom_left != square{.file = 0, .rank = 0}) {
+                auto const tight = rect(first, last);
+                if (tight.offset != square{}) {
                         throw std::invalid_argument("a region's squares start at a1");
                 }
                 if (tight.size() > capacity) {

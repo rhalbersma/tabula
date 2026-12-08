@@ -5,7 +5,8 @@
 
 #include <tabula/algebraic.hpp>     // from_algebraic
 #include <tabula/rect.hpp>          // rect
-#include <tabula/square.hpp>        // square
+#include <tabula/square.hpp>        // operator+, square
+#include <tabula/vector.hpp>        // vector
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <concepts>                 // regular
 #include <ranges>                   // iota
@@ -30,6 +31,23 @@ BOOST_AUTO_TEST_CASE(TheDefaultRectIsEmpty)
         static_assert(rect("d6", "c5").empty());
         static_assert(rect().united(rect(3, 3)) == rect(3, 3));
         static_assert(rect("c5", "d6").united(rect("g5", "h6")) == rect("c5", "h6"));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(CornersOutOfOrderAreRejected)
+{
+        BOOST_CHECK_THROW(static_cast<void>(rect("e6", "c5")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(rect(-1, 8)), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(TheOffsetIsInsideAndTheEndIsNot)
+{
+        constexpr auto block = rect("c5", "d6");
+        static_assert(block.offset == from_algebraic("c5") and block.extent == vector{.file = 2, .rank = 2});
+        static_assert(block.contains(from_algebraic("c5")) and block.contains(from_algebraic("d6")));
+        static_assert(not block.contains(from_algebraic("b5")) and not block.contains(from_algebraic("c4")));
+        static_assert(not block.contains(from_algebraic("e6")) and not block.contains(from_algebraic("d7")));
+        static_assert(not block.contains(block.offset + block.extent));
         BOOST_CHECK(true);
 }
 
