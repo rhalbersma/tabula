@@ -4,8 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/chess.hpp>          // embedded_16x8, embedded_8x8, standard
-#include <games/draughts.hpp>       // checkers, embedded_11x10, embedded_13x10, international, italian, mertens_cut_j10, padding, portuguese
-#include <games/stratego.hpp>       // classic, padding
+#include <games/draughts.hpp>       // checkers, embedded_11x10, embedded_13x10, international, italian, mertens_cut_j10, portuguese
+#include <games/stratego.hpp>       // classic
 #include <tabula/algebraic.hpp>     // from_algebraic
 #include <tabula/compass.hpp>       // compass
 #include <tabula/dihedral.hpp>      // apply
@@ -64,8 +64,8 @@ BOOST_AUTO_TEST_CASE(EveryStepShiftsByTheStrideUpToTheFirstMissingSquare)
         static_assert(steps_by_the_stride<chess::embedded_16x8>());
         static_assert(steps_by_the_stride<draughts::embedded_11x10>());
         static_assert(steps_by_the_stride<draughts::embedded_13x10>());
-        static_assert(steps_by_the_stride<embedding(draughts::mertens_cut_j10, draughts::padding)>());
-        static_assert(steps_by_the_stride<embedding(stratego::classic, stratego::padding)>());
+        static_assert(steps_by_the_stride<embedding(draughts::mertens_cut_j10, padded{.right = 1})>());
+        static_assert(steps_by_the_stride<embedding(stratego::classic, padded{.right = 1})>());
         BOOST_CHECK(true);
 }
 
@@ -88,7 +88,7 @@ BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
 
 BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 {
-        constexpr auto e     = embedding(stratego::classic, stratego::padding);
+        constexpr auto e     = embedding(stratego::classic, padded{.right = 1});
         constexpr auto north = ray_of<e>(from_algebraic("c1"), compass::N);
         BOOST_CHECK_EQUAL(north.size(), 3);
         BOOST_CHECK_EQUAL(north.back(), e.index(from_algebraic("c4")));
@@ -97,7 +97,7 @@ BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)
 {
         constexpr auto& b    = draughts::international;
-        constexpr auto& pad  = draughts::padding;
+        constexpr auto pad   = padded{.right = 1};
         constexpr auto e     = embedding(b, pad);
         constexpr auto a1    = apply(orientation(b, pad), b.region.bounding_rect(), from_algebraic("a1"));
         constexpr auto ne    = apply(orientation(b, pad), vector{.file = 1, .rank = 1});
@@ -108,8 +108,8 @@ BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)
 
 BOOST_AUTO_TEST_CASE(EightByEightChequersShareTheirRays)
 {
-        BOOST_CHECK(&rays<embedding(draughts::checkers, draughts::padding)> == &rays<embedding(draughts::italian, draughts::padding)>);
-        BOOST_CHECK(&rays<embedding(draughts::checkers, draughts::padding)> == &rays<embedding(draughts::portuguese, draughts::padding)>);
+        BOOST_CHECK(&rays<embedding(draughts::checkers, padded{.right = 1})> == &rays<embedding(draughts::italian, padded{.right = 1})>);
+        BOOST_CHECK(&rays<embedding(draughts::checkers, padded{.right = 1})> == &rays<embedding(draughts::portuguese, padded{.right = 1})>);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

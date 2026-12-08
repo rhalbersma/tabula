@@ -37,13 +37,13 @@ inline constexpr auto grand      = board{rect(10, 10)};
 
 // The embeddings engines put the board in, named by their width and height; 16x8 is 0x88.
 inline constexpr auto embedded_8x8      = tabula::embedding(standard);
-inline constexpr auto embedded_10x12    = tabula::embedding(standard, {.top = 2, .right = 1, .bottom = 2, .left = 1});
-inline constexpr auto embedded_16x8     = tabula::embedding(standard, {.right = 8});
-inline constexpr auto embedded_15x12_33 = tabula::embedding(standard, {.top = 2, .right = 4, .bottom = 2, .left = 3});
-inline constexpr auto embedded_15x12_34 = tabula::embedding(standard, {.top = 2, .right = 3, .bottom = 2, .left = 4});
-inline constexpr auto embedded_15x15    = tabula::embedding(standard, {.top = 4, .right = 4, .bottom = 3, .left = 3});
-inline constexpr auto embedded_16x12    = tabula::embedding(standard, {.top = 2, .right = 4, .bottom = 2, .left = 4});
-inline constexpr auto embedded_16x16    = tabula::embedding(standard, {.top = 4, .right = 4, .bottom = 4, .left = 4});
+inline constexpr auto embedded_10x12    = tabula::embedding(standard, tabula::padded{.top = 2, .right = 1, .bottom = 2, .left = 1});
+inline constexpr auto embedded_16x8     = tabula::embedding(standard, tabula::padded{.right = 8});
+inline constexpr auto embedded_15x12_33 = tabula::embedding(standard, tabula::padded{.top = 2, .right = 4, .bottom = 2, .left = 3});
+inline constexpr auto embedded_15x12_34 = tabula::embedding(standard, tabula::padded{.top = 2, .right = 3, .bottom = 2, .left = 4});
+inline constexpr auto embedded_15x15    = tabula::embedding(standard, tabula::padded{.top = 4, .right = 4, .bottom = 3, .left = 3});
+inline constexpr auto embedded_16x12    = tabula::embedding(standard, tabula::padded{.top = 2, .right = 4, .bottom = 2, .left = 4});
+inline constexpr auto embedded_16x16    = tabula::embedding(standard, tabula::padded{.top = 4, .right = 4, .bottom = 4, .left = 4});
 
 static_assert(embedded_8x8.width() == 8 and embedded_8x8.height() == 8);
 static_assert(embedded_10x12.width() == 10 and embedded_10x12.height() == 12);

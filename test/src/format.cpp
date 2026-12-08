@@ -5,12 +5,13 @@
 
 #include <games/battleship.hpp>     // standard
 #include <games/chess.hpp>          // standard
-#include <games/draughts.hpp>       // nano, padding, portuguese
+#include <games/draughts.hpp>       // nano, portuguese
 #include <games/shogi.hpp>          // minishogi
 #include <tabula/algebraic.hpp>     // from_algebraic
 #include <tabula/embedding.hpp>     // embedding
 #include <tabula/format.hpp>        // IWYU pragma: keep; formatter
 #include <tabula/labelled.hpp>      // labelled
+#include <tabula/padded.hpp>        // padded
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
 #include <format>                   // format, format_error, make_format_args, vformat
 
@@ -27,7 +28,7 @@ BOOST_AUTO_TEST_CASE(TheDefaultLabelsAreTheBoardsOwn)
 
 BOOST_AUTO_TEST_CASE(AnEmbeddingPrintsItsBitsInItsOwnOrientation)
 {
-        BOOST_CHECK_EQUAL(std::format("{}", tabula::embedding(draughts::nano, draughts::padding)), "   7       8    \n       5       6\n   2       3    \n       0       1\n");
+        BOOST_CHECK_EQUAL(std::format("{}", tabula::embedding(draughts::nano, tabula::padded{.right = 1})), "   7       8    \n       5       6\n   2       3    \n       0       1\n");
 }
 
 BOOST_AUTO_TEST_CASE(DraughtsLabelsNumberFromTheOrigin)

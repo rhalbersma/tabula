@@ -9,7 +9,6 @@
 #include <tabula/board.hpp>  // board
 #include <tabula/labels.hpp> // labels
 #include <tabula/origin.hpp> // origin
-#include <tabula/padded.hpp> // padded
 #include <tabula/played.hpp> // played
 #include <tabula/rect.hpp>   // rect
 #include <tabula/region.hpp> // operator-, region
@@ -30,9 +29,6 @@ struct board
 };
 
 static_assert(tabula::board<board>);
-
-// One padding column keeps a step along a rank off the next rank.
-inline constexpr auto padding = tabula::padded{.right = 1};
 
 inline constexpr auto l_attaque   = board{rect(9, 10) - rect("c5", "c6") - rect("e5", "e6") - rect("g5", "g6")};
 inline constexpr auto classic     = board{rect(10, 10) - rect("c5", "d6") - rect("g5", "h6")};
