@@ -19,16 +19,16 @@ struct square
         [[nodiscard]] friend auto operator==(square const&, square const&) -> bool = default;
 };
 
-[[nodiscard]] constexpr auto operator+(square sq, vector v) noexcept
+[[nodiscard]] constexpr auto operator+(square s, vector v) noexcept
         -> square
 {
-        return {.file = sq.file + v.file, .rank = sq.rank + v.rank};
+        return {.file = s.file + v.file, .rank = s.rank + v.rank};
 }
 
-[[nodiscard]] constexpr auto operator-(square sq, vector v) noexcept
+[[nodiscard]] constexpr auto operator-(square s, vector v) noexcept
         -> square
 {
-        return {.file = sq.file - v.file, .rank = sq.rank - v.rank};
+        return {.file = s.file - v.file, .rank = s.rank - v.rank};
 }
 
 [[nodiscard]] constexpr auto operator-(square lhs, square rhs) noexcept
