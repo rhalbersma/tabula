@@ -4,7 +4,6 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/battleship.hpp>         // standard
-#include <games/chess.hpp>              // standard
 #include <games/shogi.hpp>              // minishogi, standard
 #include <tabula/board.hpp>             // at, size
 #include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic

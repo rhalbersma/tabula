@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(TheBoundsShrinkToTheSquaresThatRemain)
 
 BOOST_AUTO_TEST_CASE(IndexAndSubscriptInvertEachOther)
 {
-        constexpr auto& lakes = stratego::classic.region;
+        constexpr auto const& lakes = stratego::classic.region;
         for (auto const n : std::views::iota(0UZ, lakes.size())) {
                 BOOST_CHECK(lakes.contains(lakes[n]));
                 BOOST_CHECK_EQUAL(lakes.index(lakes[n]), n);

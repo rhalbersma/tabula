@@ -178,7 +178,7 @@ private:
 
 // The symmetry from the board's squares to those of its embedding with this padding.
 template<board B>
-[[nodiscard]] constexpr auto orientation(B const& b, padded pad = {}) noexcept
+[[nodiscard]] constexpr auto orientation(B const& b, padded pad = {})
         -> dihedral
 {
         auto const bounds = b.region.bounding_rect();

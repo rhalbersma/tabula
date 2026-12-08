@@ -12,11 +12,11 @@
 #include <tabula/embedding.hpp>        // embedding, from_embedded, orientation, to_embedded
 #include <tabula/labels/algebraic.hpp> // from_algebraic
 #include <tabula/padded.hpp>           // padded
-#include <tabula/played.hpp>           // played
 #include <tabula/rect.hpp>             // rect
-#include <tabula/region.hpp>           // apply
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
+#include <algorithm>                   // none_of
 #include <array>                       // array
+#include <cstddef>                     // size_t
 #include <cstdint>                     // uint64_t
 #include <limits>                      // numeric_limits
 #include <ranges>                      // iota
@@ -33,7 +33,7 @@ constexpr auto draughts_10x12 = draughts::board{rect(10, 12)};
 constexpr auto d8 = std::array{dihedral::identity, dihedral::rotate90, dihedral::rotate180, dihedral::rotate270, dihedral::mirror_diagonal, dihedral::mirror_vertical, dihedral::mirror_antidiagonal, dihedral::mirror_horizontal};
 
 // The valid size of the board turned by d, which the chosen orientation never exceeds; none where the strides differ.
-constexpr auto valid_size(auto const& b, padded pad, dihedral d) noexcept
+constexpr auto valid_size(auto const& b, padded pad, dihedral d)
 {
         auto const grid = apply(d, detail::grid{.rect = b.region.bounding_rect(), .played = b.played});
         if (not embedding::has_uniform_strides(grid.rect.width(), grid.played, pad)) {
@@ -42,15 +42,10 @@ constexpr auto valid_size(auto const& b, padded pad, dihedral d) noexcept
         return embedding(apply(d, b.region), grid.played, pad).valid_size();
 }
 
-constexpr auto is_minimal(auto const& b, padded pad) noexcept
+constexpr auto is_minimal(auto const& b, padded pad)
 {
         auto const chosen = embedding(b, pad).valid_size();
-        for (auto const d : d8) {
-                if (valid_size(b, pad, d) < chosen) {
-                        return false;
-                }
-        }
-        return true;
+        return std::ranges::none_of(d8, [&](dihedral d) -> bool { return valid_size(b, pad, d) < chosen; });
 }
 
 BOOST_AUTO_TEST_CASE(TheOrientationMinimizesTheValidSize)
@@ -79,8 +74,8 @@ BOOST_AUTO_TEST_CASE(TenByTwelveDraughtsTransposesOnlyToFit)
 
 BOOST_AUTO_TEST_CASE(InternationalDraughtsEmbedsFromTheTopLeft)
 {
-        constexpr auto& b  = draughts::international;
-        constexpr auto pad = padded{.right = 1};
+        constexpr auto const& b = draughts::international;
+        constexpr auto pad      = padded{.right = 1};
         static_assert(embedding(b, pad).valid_size() == 54);
         static_assert(to_embedded(b, from_algebraic("b10"), pad) == 0);
         static_assert(to_embedded(b, from_algebraic("a1"), pad) == 49);

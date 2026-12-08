@@ -8,6 +8,8 @@
 #include <tabula/played.hpp>        // played
 #include <tabula/rect.hpp>          // rect
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <algorithm>                // all_of
+#include <cstddef>                  // size_t
 #include <ranges>                   // iota
 
 using namespace tabula;
@@ -15,7 +17,7 @@ using namespace tabula;
 BOOST_AUTO_TEST_SUITE(Grid)
 
 // Every grid from 1 by 1 to 7 by 7, of each colour.
-constexpr auto every_grid(auto pred) noexcept
+constexpr auto every_grid(auto pred)
 {
         for (auto const width : std::views::iota(1, 8)) {
                 for (auto const height : std::views::iota(1, 8)) {
@@ -47,16 +49,14 @@ BOOST_AUTO_TEST_CASE(IndexAndSubscriptInvertEachOther)
 }
 
 // Whether each grid's image under d plays the images of the squares the grid plays.
-constexpr auto plays_the_images(dihedral d) noexcept
+constexpr auto plays_the_images(dihedral d)
 {
         return every_grid([d](detail::grid g) -> bool {
                 auto const image = apply(d, g);
-                for (auto const n : std::views::iota(0UZ, g.rect.size())) {
-                        if (auto const sq = g.rect[n]; g.contains(sq) != image.contains(apply(d, g.rect, sq))) {
-                                return false;
-                        }
-                }
-                return true;
+                return std::ranges::all_of(std::views::iota(0UZ, g.rect.size()), [&](std::size_t n) -> bool {
+                        auto const sq = g.rect[n];
+                        return g.contains(sq) == image.contains(apply(d, g.rect, sq));
+                });
         });
 }
 

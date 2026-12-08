@@ -6,9 +6,8 @@
 #ifndef TABULA_RAY_HPP
 #define TABULA_RAY_HPP
 
-#include <tabula/detail/ray_bits.hpp> // ray_table
+#include <tabula/detail/ray_bits.hpp> // ray_spans, ray_table
 #include <tabula/embedding.hpp>       // embedding
-#include <array>                      // array
 #include <cstddef>                    // size_t
 #include <ranges>                     // iota
 #include <span>                       // span
@@ -17,9 +16,9 @@ namespace tabula {
 
 // Indexed by compass direction, then by the bit of the square a slider starts from; built on first use.
 template<embedding E>
-inline constexpr auto rays = [] {
+inline constexpr auto rays = [] -> detail::ray_spans<E> {
         constexpr auto const& storage = detail::ray_table<E>;
-        auto table                    = std::array<std::array<std::span<std::size_t const>, storage[0].size()>, storage.size()>{};
+        auto table                    = detail::ray_spans<E>{};
         for (auto const d : std::views::iota(0UZ, table.size())) {
                 for (auto const bit : std::views::iota(0UZ, table[d].size())) {
                         auto const& ray = storage[d][bit];

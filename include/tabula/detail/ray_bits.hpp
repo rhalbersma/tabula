@@ -11,6 +11,7 @@
 #include <array>                // array
 #include <cstddef>              // size_t
 #include <ranges>               // iota
+#include <span>                 // span
 
 namespace tabula::detail {
 
@@ -48,6 +49,10 @@ template<embedding E>
 // The storage the rays view, indexed as they are; built on first use.
 template<embedding E>
 inline constexpr auto ray_table = make_ray_bits<E>();
+
+// Each ray of the table as a span over its bits, indexed as the table is.
+template<embedding E>
+using ray_spans = std::array<std::array<std::span<std::size_t const>, ray_table<E>[0].size()>, ray_table<E>.size()>;
 
 } // namespace tabula::detail
 

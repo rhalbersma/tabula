@@ -69,7 +69,7 @@ static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
 
 // International draughts with one played square cut, indexed by that square's number less one.
 inline constexpr auto international_sans = [] {
-        auto result = std::array<board, tabula::size(international)>{};
+        std::array<board, tabula::size(international)> result;
         for (auto const n : std::views::iota(1UZ, result.size() + 1UZ)) {
                 result[n - 1UZ] = board{international.region - rect(tabula::from_numeric(international, n))};
         }

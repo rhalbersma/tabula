@@ -10,6 +10,7 @@
 #include <tabula/dihedral.hpp>         // apply
 #include <tabula/embedding.hpp>        // embedding, orientation
 #include <tabula/labels/algebraic.hpp> // from_algebraic
+#include <tabula/padded.hpp>           // padded
 #include <tabula/ray.hpp>              // rays
 #include <tabula/square.hpp>           // square
 #include <tabula/vector.hpp>           // vector
@@ -96,13 +97,13 @@ BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 
 BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)
 {
-        constexpr auto& b    = draughts::international;
-        constexpr auto pad   = padded{.right = 1};
-        constexpr auto e     = embedding(b, pad);
-        constexpr auto a1    = apply(orientation(b, pad), b.region.bounding_rect(), from_algebraic("a1"));
-        constexpr auto ne    = apply(orientation(b, pad), vector{.file = 1, .rank = 1});
-        constexpr auto steps = e.directions();
-        constexpr auto image = std::ranges::find(steps, ne) - steps.begin();
+        constexpr auto const& b = draughts::international;
+        constexpr auto pad      = padded{.right = 1};
+        constexpr auto e        = embedding(b, pad);
+        constexpr auto a1       = apply(orientation(b, pad), b.region.bounding_rect(), from_algebraic("a1"));
+        constexpr auto ne       = apply(orientation(b, pad), vector{.file = 1, .rank = 1});
+        constexpr auto steps    = e.directions();
+        constexpr auto image    = std::ranges::find(steps, ne) - steps.begin();
         BOOST_CHECK_EQUAL((rays<e>[static_cast<std::size_t>(image)][e.index(a1)].size()), 9);
 }
 

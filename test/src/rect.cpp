@@ -27,7 +27,7 @@ BOOST_AUTO_TEST_CASE(ASizeIsTheBlockBetweenItsCorners)
 
 BOOST_AUTO_TEST_CASE(TheDefaultRectIsEmpty)
 {
-        static_assert(rect().empty() and rect().size() == 0);
+        static_assert(rect().empty() and rect().width() == 0 and rect().height() == 0);
         static_assert(rect("d6", "c5").empty());
         static_assert(rect().united(rect(3, 3)) == rect(3, 3));
         static_assert(rect("c5", "d6").united(rect("g5", "h6")) == rect("c5", "h6"));

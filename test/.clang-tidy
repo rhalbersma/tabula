@@ -6,15 +6,17 @@
 ---
 # Static analysis for the Boost.Test sources, extending the root config rather than replacing it.
 # The generated header self-sufficiency units live under the build directory and resolve to the root.
-# Two checks are dropped, neither saying anything true about a fixture:
+# Three checks are dropped, none saying anything true about a fixture:
 # - misc-use-internal-linkage: BOOST_AUTO_TEST_CASE_TEMPLATE expands to a struct at namespace
 #   scope, which the framework registers by external linkage; an anonymous namespace would
 #   unregister the case. All 14 reports are those structs.
 # - modernize-use-designated-initializers: the grid tables are rows of rectangle{1, 1} and
 #   chequer{4, 4, 0}, read down the column. Designating each field turns a legible table of
 #   inputs into three times the text saying the same thing. All 130 reports are those rows.
-# The root config's own -readability-magic-numbers already covers the literals in those tables.
+# - readability-magic-numbers: a test states its expected values, such as the 50 squares of
+#   international draughts, and a name for each would only restate the literal beside it.
 InheritParentConfig: true
 Checks: >
   -misc-use-internal-linkage,
-  -modernize-use-designated-initializers
+  -modernize-use-designated-initializers,
+  -readability-magic-numbers

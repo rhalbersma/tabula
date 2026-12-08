@@ -8,7 +8,8 @@
 #include <games/stratego.hpp>          // board, classic
 #include <tabula/board.hpp>            // at, board, contains, index, size
 #include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <tabula/labels/numeric.hpp>   // from_numeric
+#include <tabula/rect.hpp>             // rect
+#include <tabula/region.hpp>           // region
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <ranges>                      // iota
 
@@ -35,7 +36,7 @@ BOOST_AUTO_TEST_CASE(ABoardPlaysOnTheColourItPlays)
 
 BOOST_AUTO_TEST_CASE(IndexAndAtInvertEachOther)
 {
-        constexpr auto& b = draughts::mertens_cut_j10;
+        constexpr auto const& b = draughts::mertens_cut_j10;
         for (auto const n : std::views::iota(0UZ, size(b))) {
                 BOOST_CHECK(contains(b, at(b, n)));
                 BOOST_CHECK_EQUAL(index(b, at(b, n)), n);
