@@ -13,7 +13,7 @@
 #include <tabula/functional.hpp> // operator*, swap
 #include <tabula/grids.hpp>      // chequer, rectangle
 #include <tabula/padding.hpp>    // padding
-#include <tabula/region.hpp>     // region
+#include <tabula/region.hpp>     // coloring, native, origin, region
 #include <tabula/square.hpp>     // basic_square
 #include <tabula/tuple.hpp>      // min_element, transform
 #include <tabula/vector.hpp>     // basic_vector
@@ -33,16 +33,12 @@
 
 namespace tabula {
 
-// The parity of a board whose every square is playable, such as chess's, rather than one colour of a chequer.
-inline constexpr int no_parity = -1;
-
-// What a game says about its board: its squares, their colour, the padding around them and where numbering starts.
+// What a game says about its board: its squares, their colour and origin, how it names them, and its padding.
 struct board
 {
         tabula::region region;
-        int parity              = no_parity;
+        char notation           = 'a'; // a: algebraic, b: Battleship, d: draughts numbering, s: shogi
         tabula::padding padding = {};
-        dihedral origin         = dihedral::identity;
 
         [[nodiscard]] friend constexpr auto operator==(board const&, board const&) noexcept -> bool = default;
 };
@@ -53,28 +49,39 @@ struct basic_board
 {
         static constexpr auto spec = B;
 
-        static_assert(B.parity == no_parity or B.parity == 0 or B.parity == 1, "a board's parity is no_parity, 0 or 1");
-        static_assert(B.region.is_well_formed(), "a region's terms are ordered, start at a1 and cut squares in one notation");
+        static_assert(B.region.is_well_formed(), "a region's terms are ordered and start at a1");
 
         static constexpr auto grid = [] -> auto {
-                if constexpr (B.parity == no_parity) {
+                if constexpr (B.region.coloring == tabula::coloring::none) {
                         return rectangle{.width = B.region.width(), .height = B.region.height()};
                 } else {
-                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = B.parity};
+                        return chequer{.width = B.region.width(), .height = B.region.height(), .parity = std::to_underlying(B.region.coloring)};
                 }
         }();
 
         static_assert(B.region.is_on(grid), "a region names a square that is not a playable square of the board");
+        static_assert(B.notation == 'a' or B.notation == 'b' or B.notation == 'd' or B.notation == 's', "a board's notation is a, b, d or s");
+        static_assert((B.notation == 'd') == chequered<grid> or B.notation == 'a', "draughts numbering is for a chequer, b and s for a rectangle");
 
 private:
-        using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(B.origin)>(group::d8))>;
+        // The element of D8 that counts squares from lower_L, lower_R, upper_L or upper_R: each is its own inverse.
+        static constexpr auto origin_dihedral = std::array{dihedral::identity, dihedral::mirror_horizontal, dihedral::mirror_vertical, dihedral::rotate180}[std::to_underlying(B.region.origin)];
 
-        // The squares of the bounding box outside the region, with numbers counted from the game's origin.
+        using origin_type = std::remove_cvref_t<decltype(std::get<std::to_underlying(origin_dihedral)>(group::d8))>;
+
+        // The square's coordinates counted from the corner a notation starts at.
+        [[nodiscard]] static constexpr auto counted_from(origin corner, basic_square<grid> square) noexcept
+                -> coordinates
+        {
+                return native(corner, {.file = square.file, .rank = square.rank}, width, height);
+        }
+
+        // The squares of the bounding box outside the region.
         struct origin_lake
         {
                 [[nodiscard]] constexpr auto operator()(basic_square<grid> square) const noexcept
                 {
-                        return not B.region.contains(square.file, square.rank, origin_type()(square).index() + 1);
+                        return not B.region.contains(square.file, square.rank);
                 }
         };
 
@@ -88,6 +95,15 @@ public:
         using embedding                   = basic_embedding<grid, origin_lake, B.padding, decltype(orientation * origin_type())>;
 
         static constexpr auto padded_grid = embedding::grid.pad(B.padding);
+
+        static constexpr auto coloring        = B.region.coloring;
+        static constexpr auto padded_coloring = [] -> tabula::coloring {
+                if constexpr (coloring == tabula::coloring::none) {
+                        return tabula::coloring::none;
+                } else {
+                        return static_cast<tabula::coloring>(padded_grid.parity);
+                }
+        }();
 
         [[nodiscard]] static constexpr auto pad(basic_square<grid> s) noexcept
         {
@@ -119,7 +135,7 @@ public:
 
         using square_table_type = std::array<std::optional<basic_square<grid>>, grid.size()>;
 
-        // Indexed by numeric notation less 1, which counts every square of the grid, lakes included.
+        // Indexed by draughts numbering less 1, which counts every square of the grid, lakes included.
         static constexpr auto numeric_table = [] -> square_table_type {
                 auto table = square_table_type{};
                 for (auto const index : std::views::iota(0, grid.size())) {
@@ -156,18 +172,6 @@ public:
 
         static constexpr auto is_chequered = chequered<grid>;
 
-        static constexpr auto parity() noexcept
-                requires chequered<grid>
-        {
-                return grid.parity;
-        }
-
-        static constexpr auto padded_parity() noexcept
-                requires chequered<padded_grid>
-        {
-                return padded_grid.parity;
-        }
-
         static constexpr auto square(int file, int rank) noexcept
                 -> basic_square<grid>
         {
@@ -183,8 +187,9 @@ public:
                 return *bit;
         }
 
-        // The square's number in numeric notation, counted from 1 at the game's origin.
+        // The square's number in draughts numbering, counted from 1 at the region's origin.
         [[nodiscard]] static constexpr auto to_numeric(basic_square<grid> square) noexcept
+                requires chequered<grid>
         {
                 return origin_type()(square).index() + 1;
         }
@@ -199,9 +204,10 @@ public:
                 return *square;
         }
 
-        // The square with this number in numeric notation, which must not be a lake.
+        // The square with this number in draughts numbering, which must not be a lake.
         [[nodiscard]] static constexpr auto from_numeric(int number) noexcept
                 -> basic_square<grid>
+                requires chequered<grid>
         {
                 assert(1 <= number and number <= size);
                 auto const& square = numeric_table[static_cast<std::size_t>(number - 1)];
@@ -223,13 +229,40 @@ public:
                 return square;
         }
 
-        // The square's name in algebraic notation, such as b10.
+        // The square's name in algebraic notation, such as b10: its file lettered and its rank numbered from lower_L.
         [[nodiscard]] static constexpr auto to_algebraic(basic_square<grid> square)
                 -> std::string
         {
+                auto const [file, rank] = counted_from(origin::lower_L, square);
                 auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
-                name.front()            = static_cast<char>('a' + square.file);
-                auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), square.rank + 1);
+                name.front()            = static_cast<char>('a' + file);
+                auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), rank + 1);
+                assert(error == std::errc{});
+                return {name.data(), end};
+        }
+
+        // The square's name in shogi notation, such as 7f: its file numbered and its rank lettered from upper_R.
+        [[nodiscard]] static constexpr auto to_shogi(basic_square<grid> square)
+                -> std::string
+                requires (not chequered<grid>)
+        {
+                auto const [file, rank] = counted_from(origin::upper_R, square);
+                auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
+                auto const [end, error] = std::to_chars(name.data(), name.data() + name.size() - 1, file + 1);
+                assert(error == std::errc{});
+                *end = static_cast<char>('a' + rank);
+                return {name.data(), end + 1};
+        }
+
+        // The square's name in Battleship notation, such as B7: its row lettered and its column numbered from upper_L.
+        [[nodiscard]] static constexpr auto to_battleship(basic_square<grid> square)
+                -> std::string
+                requires (not chequered<grid>)
+        {
+                auto const [file, rank] = counted_from(origin::upper_L, square);
+                auto name               = std::array<char, 2 + std::numeric_limits<int>::digits10>{};
+                name.front()            = static_cast<char>('A' + rank);
+                auto const [end, error] = std::to_chars(name.data() + 1, name.data() + name.size(), file + 1);
                 assert(error == std::errc{});
                 return {name.data(), end};
         }

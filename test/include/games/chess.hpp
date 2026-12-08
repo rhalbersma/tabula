@@ -6,7 +6,7 @@
 #ifndef GAMES_CHESS_HPP
 #define GAMES_CHESS_HPP
 
-#include <tabula/board.hpp>   // basic_board, board, no_parity
+#include <tabula/board.hpp>   // basic_board, board
 #include <tabula/padding.hpp> // padding, pad_boxed, pad_right
 #include <tabula/region.hpp>  // rect, region
 
@@ -23,7 +23,7 @@ struct board
         // Chess plays on both colours, and names its squares from a1.
         [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
         {
-                return {.region = region, .parity = tabula::no_parity, .padding = padding};
+                return {.region = region, .padding = padding};
         }
 };
 
