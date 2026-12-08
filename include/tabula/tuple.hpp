@@ -96,7 +96,15 @@ template<class Tuple, class Fun>
 [[nodiscard]] constexpr auto any_of_all(auto tup, auto pred) noexcept
 {
         return std::apply([=](auto... args) {
-                return static_cast<std::common_type_t<decltype(pred(args))...>>((... | pred(args)));
+                using answer = std::common_type_t<decltype(pred(args))...>;
+                if constexpr (std::same_as<answer, bool>) {
+                        // Each predicate runs before the or that would skip it.
+                        auto result = false;
+                        ((result = pred(args) or result), ...);
+                        return result;
+                } else {
+                        return static_cast<answer>((... | pred(args)));
+                }
         },
                           tup);
 }

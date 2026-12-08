@@ -71,9 +71,9 @@ struct grid
         if (g.played == played::all) {
                 return {.rect = image, .played = played::all};
         }
-        auto const corner = apply(d, g.rect, g.rect.offset);
-        auto const parity = (corner.file + corner.rank) % 2;
-        return {.rect = image, .played = static_cast<played>(g.plays(g.rect.offset) ? parity : 1 - parity)};
+        auto const corner      = apply(d, g.rect, g.rect.offset);
+        auto const even_corner = (corner.file + corner.rank) % 2 == 0;
+        return {.rect = image, .played = g.plays(g.rect.offset) == even_corner ? played::even : played::odd};
 }
 
 } // namespace tabula::detail
