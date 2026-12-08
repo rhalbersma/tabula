@@ -3,24 +3,24 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // capablanca, embedded_10x12, embedded_16x16, embedded_16x8, embedded_8x8, standard
-#include <games/draughts.hpp>       // board, checkers, embedded_11x10, embedded_13x10, international, italian, mertens_add_k9, mertens_cut_j10, portuguese, russian, turkish
-#include <games/stratego.hpp>       // classic, l_attaque
-#include <tabula/algebraic.hpp>     // from_algebraic
-#include <tabula/board.hpp>         // at, size
-#include <tabula/detail/grid.hpp>   // apply, grid
-#include <tabula/dihedral.hpp>      // apply, dihedral, transposes
-#include <tabula/embedding.hpp>     // embedding, from_embedded, orientation, to_embedded
-#include <tabula/padded.hpp>        // padded
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // apply
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
-#include <array>                    // array
-#include <cstdint>                  // uint64_t
-#include <limits>                   // numeric_limits
-#include <ranges>                   // iota
-#include <stdexcept>                // invalid_argument
+#include <games/chess.hpp>             // capablanca, embedded_10x12, embedded_16x16, embedded_16x8, embedded_8x8, standard
+#include <games/draughts.hpp>          // board, checkers, embedded_11x10, embedded_13x10, international, italian, mertens_add_k9, mertens_cut_j10, portuguese, russian, turkish
+#include <games/stratego.hpp>          // classic, l_attaque
+#include <tabula/board.hpp>            // at, size
+#include <tabula/detail/grid.hpp>      // apply, grid
+#include <tabula/dihedral.hpp>         // apply, dihedral, transposes
+#include <tabula/embedding.hpp>        // embedding, from_embedded, orientation, to_embedded
+#include <tabula/labels/algebraic.hpp> // from_algebraic
+#include <tabula/padded.hpp>           // padded
+#include <tabula/played.hpp>           // played
+#include <tabula/rect.hpp>             // rect
+#include <tabula/region.hpp>           // apply
+#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
+#include <array>                       // array
+#include <cstdint>                     // uint64_t
+#include <limits>                      // numeric_limits
+#include <ranges>                      // iota
+#include <stdexcept>                   // invalid_argument
 
 using namespace tabula;
 using namespace games;

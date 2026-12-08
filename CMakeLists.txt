@@ -38,8 +38,6 @@ target_sources(
     FILE_SET HEADERS
     BASE_DIRS include
     FILES
-        include/tabula/algebraic.hpp
-        include/tabula/battleship.hpp
         include/tabula/board.hpp
         include/tabula/compass.hpp
         include/tabula/detail/align_up.hpp
@@ -55,14 +53,17 @@ target_sources(
         include/tabula/format.hpp
         include/tabula/labelled.hpp
         include/tabula/labels.hpp
-        include/tabula/numeric.hpp
+        include/tabula/labels/algebraic.hpp
+        include/tabula/labels/battleship.hpp
+        include/tabula/labels/labels.hpp
+        include/tabula/labels/numeric.hpp
+        include/tabula/labels/shogi.hpp
         include/tabula/origin.hpp
         include/tabula/padded.hpp
         include/tabula/played.hpp
         include/tabula/ray.hpp
         include/tabula/rect.hpp
         include/tabula/region.hpp
-        include/tabula/shogi.hpp
         include/tabula/square.hpp
         include/tabula/tuple.hpp
         include/tabula/vector.hpp

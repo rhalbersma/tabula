@@ -3,14 +3,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // board, standard
-#include <games/draughts.hpp>       // board, international, international_sans, mertens_cut_j10, turkish
-#include <games/stratego.hpp>       // board, classic
-#include <tabula/algebraic.hpp>     // from_algebraic
-#include <tabula/board.hpp>         // at, board, contains, index, size
-#include <tabula/numeric.hpp>       // from_numeric
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <ranges>                   // iota
+#include <games/chess.hpp>             // board, standard
+#include <games/draughts.hpp>          // board, international, international_sans, mertens_cut_j10, turkish
+#include <games/stratego.hpp>          // board, classic
+#include <tabula/board.hpp>            // at, board, contains, index, size
+#include <tabula/labels/algebraic.hpp> // from_algebraic
+#include <tabula/labels/numeric.hpp>   // from_numeric
+#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <ranges>                      // iota
 
 using namespace tabula;
 using namespace games;

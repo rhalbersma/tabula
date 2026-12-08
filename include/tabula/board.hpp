@@ -6,16 +6,16 @@
 #ifndef TABULA_BOARD_HPP
 #define TABULA_BOARD_HPP
 
-#include <tabula/detail/grid.hpp> // grid
-#include <tabula/labels.hpp>      // labels
-#include <tabula/origin.hpp>      // origin
-#include <tabula/played.hpp>      // played
-#include <tabula/region.hpp>      // region
-#include <tabula/square.hpp>      // square
-#include <concepts>               // same_as
-#include <cstddef>                // size_t
-#include <ranges>                 // iota
-#include <stdexcept>              // out_of_range
+#include <tabula/detail/grid.hpp>   // grid
+#include <tabula/labels/labels.hpp> // labels
+#include <tabula/origin.hpp>        // origin
+#include <tabula/played.hpp>        // played
+#include <tabula/region.hpp>        // region
+#include <tabula/square.hpp>        // square
+#include <concepts>                 // same_as
+#include <cstddef>                  // size_t
+#include <ranges>                   // iota
+#include <stdexcept>                // out_of_range
 
 namespace tabula {
 

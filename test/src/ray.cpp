@@ -3,22 +3,22 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // embedded_16x8, embedded_8x8, standard
-#include <games/draughts.hpp>       // checkers, embedded_11x10, embedded_13x10, international, italian, mertens_cut_j10, portuguese
-#include <games/stratego.hpp>       // classic
-#include <tabula/algebraic.hpp>     // from_algebraic
-#include <tabula/compass.hpp>       // compass
-#include <tabula/dihedral.hpp>      // apply
-#include <tabula/embedding.hpp>     // embedding, orientation
-#include <tabula/ray.hpp>           // rays
-#include <tabula/square.hpp>        // square
-#include <tabula/vector.hpp>        // vector
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                // equal, find
-#include <array>                    // array
-#include <cstddef>                  // ptrdiff_t, size_t
-#include <ranges>                   // iota
-#include <utility>                  // to_underlying
+#include <games/chess.hpp>             // embedded_16x8, embedded_8x8, standard
+#include <games/draughts.hpp>          // checkers, embedded_11x10, embedded_13x10, international, italian, mertens_cut_j10, portuguese
+#include <games/stratego.hpp>          // classic
+#include <tabula/compass.hpp>          // compass
+#include <tabula/dihedral.hpp>         // apply
+#include <tabula/embedding.hpp>        // embedding, orientation
+#include <tabula/labels/algebraic.hpp> // from_algebraic
+#include <tabula/ray.hpp>              // rays
+#include <tabula/square.hpp>           // square
+#include <tabula/vector.hpp>           // vector
+#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                   // equal, find
+#include <array>                       // array
+#include <cstddef>                     // ptrdiff_t, size_t
+#include <ranges>                      // iota
+#include <utility>                     // to_underlying
 
 using namespace tabula;
 using namespace games;

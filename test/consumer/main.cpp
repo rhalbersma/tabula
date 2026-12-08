@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/board.hpp>     // board, size
-#include <tabula/embedding.hpp> // embedding
-#include <tabula/labels.hpp>    // labels
-#include <tabula/origin.hpp>    // origin
-#include <tabula/played.hpp>    // played
-#include <tabula/rect.hpp>      // rect
-#include <tabula/region.hpp>    // region
+#include <tabula/board.hpp>         // board, size
+#include <tabula/embedding.hpp>     // embedding
+#include <tabula/labels/labels.hpp> // labels
+#include <tabula/origin.hpp>        // origin
+#include <tabula/played.hpp>        // played
+#include <tabula/rect.hpp>          // rect
+#include <tabula/region.hpp>        // region
 
 struct chess
 {

@@ -55,7 +55,7 @@ struct grid
                 if (played == tabula::played::all) {
                         return rect[n];
                 }
-                // On an odd width every played square's place has the bottom left's parity; on an even width, each rank's.
+                // On an odd width every played place has the offset's parity; on an even width, each rank's.
                 auto const width = static_cast<std::size_t>(rect.width());
                 auto const first = plays(rect.offset) ? 0UZ : 1UZ;
                 auto const place = 2 * n;

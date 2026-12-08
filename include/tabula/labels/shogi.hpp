@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef TABULA_SHOGI_HPP
-#define TABULA_SHOGI_HPP
+#ifndef TABULA_LABELS_SHOGI_HPP
+#define TABULA_LABELS_SHOGI_HPP
 
 #include <tabula/board.hpp>          // board
 #include <tabula/detail/decimal.hpp> // from_decimal, to_decimal
@@ -40,4 +40,4 @@ template<board B>
 
 } // namespace tabula
 
-#endif // TABULA_SHOGI_HPP
+#endif // TABULA_LABELS_SHOGI_HPP

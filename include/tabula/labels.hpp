@@ -6,17 +6,13 @@
 #ifndef TABULA_LABELS_HPP
 #define TABULA_LABELS_HPP
 
-namespace tabula {
+// the ways a board can name its squares
+#include <tabula/labels/labels.hpp> // IWYU pragma: export; labels
 
-// How a board names its squares; each value is the letter that asks for it in a format spec.
-enum class labels : char
-{
-        algebraic  = 'a', // a1 from the bottom left
-        battleship = 'b', // A1 from the top left
-        numeric    = 'd', // 1 upward over the played squares, from the board's origin
-        shogi      = 's', // 1a from the top right
-};
-
-} // namespace tabula
+// one header per way, in the order the enumeration lists them
+#include <tabula/labels/algebraic.hpp>  // IWYU pragma: export; from_algebraic, to_algebraic
+#include <tabula/labels/battleship.hpp> // IWYU pragma: export; from_battleship, to_battleship
+#include <tabula/labels/numeric.hpp>    // IWYU pragma: export; from_numeric, to_numeric
+#include <tabula/labels/shogi.hpp>      // IWYU pragma: export; from_shogi, to_shogi
 
 #endif // TABULA_LABELS_HPP

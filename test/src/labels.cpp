@@ -3,16 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/battleship.hpp>     // standard
-#include <games/chess.hpp>          // standard
-#include <games/shogi.hpp>          // minishogi, standard
-#include <tabula/algebraic.hpp>     // from_algebraic, to_algebraic
-#include <tabula/battleship.hpp>    // from_battleship, to_battleship
-#include <tabula/board.hpp>         // at, size
-#include <tabula/shogi.hpp>         // from_shogi, to_shogi
-#include <tabula/square.hpp>        // square
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <ranges>                   // iota
+#include <games/battleship.hpp>         // standard
+#include <games/chess.hpp>              // standard
+#include <games/shogi.hpp>              // minishogi, standard
+#include <tabula/board.hpp>             // at, size
+#include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic
+#include <tabula/labels/battleship.hpp> // from_battleship, to_battleship
+#include <tabula/labels/shogi.hpp>      // from_shogi, to_shogi
+#include <tabula/square.hpp>            // square
+#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <ranges>                       // iota
 
 using namespace tabula;
 using namespace games;

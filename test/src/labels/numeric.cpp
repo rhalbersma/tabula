@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/draughts.hpp>       // international, italian, mertens_cut_j10, portuguese, russian
-#include <tabula/algebraic.hpp>     // from_algebraic, to_algebraic
-#include <tabula/board.hpp>         // at, size
-#include <tabula/numeric.hpp>       // from_numeric, to_numeric
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // operator-
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
-#include <ranges>                   // iota
-#include <stdexcept>                // invalid_argument, out_of_range
+#include <games/draughts.hpp>          // international, italian, mertens_cut_j10, portuguese, russian
+#include <tabula/board.hpp>            // at, size
+#include <tabula/labels/algebraic.hpp> // from_algebraic, to_algebraic
+#include <tabula/labels/numeric.hpp>   // from_numeric, to_numeric
+#include <tabula/rect.hpp>             // rect
+#include <tabula/region.hpp>           // operator-
+#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
+#include <ranges>                      // iota
+#include <stdexcept>                   // invalid_argument, out_of_range
 
 using namespace tabula;
 using namespace games;

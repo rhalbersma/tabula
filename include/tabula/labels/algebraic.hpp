@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef TABULA_ALGEBRAIC_HPP
-#define TABULA_ALGEBRAIC_HPP
+#ifndef TABULA_LABELS_ALGEBRAIC_HPP
+#define TABULA_LABELS_ALGEBRAIC_HPP
 
 #include <tabula/detail/decimal.hpp> // from_decimal, to_decimal
 #include <tabula/square.hpp>         // square
@@ -36,4 +36,4 @@ namespace tabula {
 
 } // namespace tabula
 
-#endif // TABULA_ALGEBRAIC_HPP
+#endif // TABULA_LABELS_ALGEBRAIC_HPP

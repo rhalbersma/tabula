@@ -6,13 +6,13 @@
 #ifndef TABULA_RECT_HPP
 #define TABULA_RECT_HPP
 
-#include <tabula/algebraic.hpp> // from_algebraic
-#include <tabula/square.hpp>    // operator+, operator-, square
-#include <tabula/vector.hpp>    // vector
-#include <algorithm>            // max, min
-#include <cstddef>              // size_t
-#include <stdexcept>            // invalid_argument
-#include <string_view>          // string_view
+#include <tabula/labels/algebraic.hpp> // from_algebraic
+#include <tabula/square.hpp>           // operator+, operator-, square
+#include <tabula/vector.hpp>           // vector
+#include <algorithm>                   // max, min
+#include <cstddef>                     // size_t
+#include <stdexcept>                   // invalid_argument
+#include <string_view>                 // string_view
 
 namespace tabula {
 

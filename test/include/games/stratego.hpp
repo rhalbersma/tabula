@@ -6,12 +6,12 @@
 #ifndef GAMES_STRATEGO_HPP
 #define GAMES_STRATEGO_HPP
 
-#include <tabula/board.hpp>  // board
-#include <tabula/labels.hpp> // labels
-#include <tabula/origin.hpp> // origin
-#include <tabula/played.hpp> // played
-#include <tabula/rect.hpp>   // rect
-#include <tabula/region.hpp> // operator-, region
+#include <tabula/board.hpp>         // board
+#include <tabula/labels/labels.hpp> // labels
+#include <tabula/origin.hpp>        // origin
+#include <tabula/played.hpp>        // played
+#include <tabula/rect.hpp>          // rect
+#include <tabula/region.hpp>        // operator-, region
 
 namespace games::stratego {
 

@@ -6,13 +6,13 @@
 #ifndef GAMES_CHESS_HPP
 #define GAMES_CHESS_HPP
 
-#include <tabula/board.hpp>     // board
-#include <tabula/embedding.hpp> // embedding
-#include <tabula/labels.hpp>    // labels
-#include <tabula/origin.hpp>    // origin
-#include <tabula/played.hpp>    // played
-#include <tabula/rect.hpp>      // rect
-#include <tabula/region.hpp>    // region
+#include <tabula/board.hpp>         // board
+#include <tabula/embedding.hpp>     // embedding
+#include <tabula/labels/labels.hpp> // labels
+#include <tabula/origin.hpp>        // origin
+#include <tabula/played.hpp>        // played
+#include <tabula/rect.hpp>          // rect
+#include <tabula/region.hpp>        // region
 
 namespace games::chess {
 

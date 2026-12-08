@@ -6,18 +6,18 @@
 #ifndef GAMES_DRAUGHTS_HPP
 #define GAMES_DRAUGHTS_HPP
 
-#include <tabula/board.hpp>     // board, size
-#include <tabula/embedding.hpp> // embedding
-#include <tabula/labels.hpp>    // labels
-#include <tabula/numeric.hpp>   // from_numeric
-#include <tabula/origin.hpp>    // origin
-#include <tabula/padded.hpp>    // padded
-#include <tabula/played.hpp>    // played
-#include <tabula/rect.hpp>      // rect
-#include <tabula/region.hpp>    // operator+, operator-, region
-#include <array>                // array
-#include <cstddef>              // size_t
-#include <ranges>               // iota
+#include <tabula/board.hpp>          // board, size
+#include <tabula/embedding.hpp>      // embedding
+#include <tabula/labels/labels.hpp>  // labels
+#include <tabula/labels/numeric.hpp> // from_numeric
+#include <tabula/origin.hpp>         // origin
+#include <tabula/padded.hpp>         // padded
+#include <tabula/played.hpp>         // played
+#include <tabula/rect.hpp>           // rect
+#include <tabula/region.hpp>         // operator+, operator-, region
+#include <array>                     // array
+#include <cstddef>                   // size_t
+#include <ranges>                    // iota
 
 namespace games::draughts {
 

@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef TABULA_NUMERIC_HPP
-#define TABULA_NUMERIC_HPP
+#ifndef TABULA_LABELS_NUMERIC_HPP
+#define TABULA_LABELS_NUMERIC_HPP
 
 #include <tabula/board.hpp>       // board, contains
 #include <tabula/detail/grid.hpp> // apply, grid
@@ -48,4 +48,4 @@ template<board B>
 
 } // namespace tabula
 
-#endif // TABULA_NUMERIC_HPP
+#endif // TABULA_LABELS_NUMERIC_HPP
