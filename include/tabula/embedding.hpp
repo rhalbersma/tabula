@@ -25,7 +25,7 @@
 
 namespace tabula {
 
-// A board with padding, oriented to fit the fewest bits; shared by every board whose squares and colour coincide once oriented.
+// A board with padding, oriented to fit the fewest bits; boards whose squares and colour coincide once oriented share it.
 struct embedding
 {
         tabula::region region;
