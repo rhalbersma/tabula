@@ -7,14 +7,31 @@
 #define GAMES_SHOGI_HPP
 
 #include <tabula/board.hpp>  // board
-#include <tabula/region.hpp> // rect
+#include <tabula/labels.hpp> // labels
+#include <tabula/origin.hpp> // origin
+#include <tabula/played.hpp> // played
+#include <tabula/rect.hpp>   // rect
+#include <tabula/region.hpp> // region
 
 namespace games::shogi {
 
-inline constexpr auto standard = tabula::board{.region = tabula::rect(9, 9), .notation = 's'};
+using tabula::rect;
 
-// https://en.wikipedia.org/wiki/Minishogi
-inline constexpr auto minishogi = tabula::board{.region = tabula::rect(5, 5), .notation = 's'};
+// Shogi plays every square and names its squares from the top right; engines differ in the padding.
+struct board
+{
+        tabula::region region;
+        tabula::played played = tabula::played::all;
+        tabula::origin origin = tabula::origin::bottom_left;
+        tabula::labels labels = tabula::labels::shogi;
+
+        [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
+};
+
+static_assert(tabula::board<board>);
+
+inline constexpr auto standard  = board{rect(9, 9)};
+inline constexpr auto minishogi = board{rect(5, 5)};
 
 } // namespace games::shogi
 

@@ -3,111 +3,113 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>          // basic_board, board_0x88, standard
-#include <games/draughts.hpp>       // basic_board, frisian, international, mertens_cut_5
-#include <games/stratego.hpp>       // basic_board, classic
-#include <tabula/compass.hpp>       // basic_compass
-#include <tabula/grids.hpp>         // basic_compass for chequer and rectangle
+#include <games/chess.hpp>          // padded_0x88, standard
+#include <games/draughts.hpp>       // checkers, frisian_padding, international, italian, mertens_cut_j10, padding, portuguese
+#include <games/stratego.hpp>       // classic, padding
+#include <tabula/algebraic.hpp>     // from_algebraic
+#include <tabula/compass.hpp>       // compass
+#include <tabula/dihedral.hpp>      // apply
+#include <tabula/embedding.hpp>     // embedding, orientation
 #include <tabula/ray.hpp>           // rays
-#include <boost/mp11/list.hpp>      // mp_list
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                // equal
+#include <tabula/square.hpp>        // square
+#include <tabula/vector.hpp>        // vector
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                // equal, find
 #include <array>                    // array
-#include <cstddef>                  // size_t
-#include <iterator>                 // size
+#include <cstddef>                  // ptrdiff_t, size_t
 #include <ranges>                   // iota
+#include <utility>                  // to_underlying
 
 using namespace tabula;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Ray)
 
-template<class Board>
-constexpr auto ray_of(auto from, std::size_t direction) noexcept -> auto const&
+template<embedding E>
+constexpr auto ray_of(square from, compass c) noexcept -> auto const&
 {
-        return rays<Board::spec>[direction][static_cast<std::size_t>(Board::to_embedded(from))];
+        return rays<E>[std::to_underlying(c)][E.index(from)];
 }
 
-using chess_board   = chess::basic_board<chess::standard>;
-using international = draughts::basic_board<draughts::international>;
-using classic       = stratego::basic_board<stratego::classic>;
-
-using boards = boost::mp11::mp_list<chess_board, chess::basic_board<chess::board_0x88>, international, draughts::basic_board<draughts::frisian>, draughts::basic_board<draughts::mertens_cut_5>, classic>;
-
-// Each step adds the direction's stride, so a slider's targets are its origin shifted the same way on every board.
-BOOST_AUTO_TEST_CASE_TEMPLATE(EveryStepShiftsByTheStride, Board, boards)
+// Each step adds the direction's stride, and the ray ends where the next step leaves the embedding.
+template<embedding E>
+constexpr auto steps_by_the_stride() noexcept
 {
-        using compass = basic_compass<Board::grid>;
-        for (auto const index : std::views::iota(0, Board::size)) {
-                auto const [file, rank] = Board::grid.coordinates(index);
-                auto const from         = Board::square(file, rank);
-                if (not Board::is_valid(from)) {
+        constexpr auto bounds = E.region.bounding_rect();
+        for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                auto const from = bounds[n];
+                if (not E.contains(from)) {
                         continue;
                 }
-                for (auto const direction : std::views::iota(0UZ, std::size(compass::directions))) {
-                        auto previous = Board::to_embedded(from);
-                        for (auto const bit : ray_of<Board>(from, direction)) {
-                                BOOST_CHECK_EQUAL(bit - previous, Board::strides[direction]);
-                                previous = bit;
+                for (auto const d : std::views::iota(0UZ, 8UZ)) {
+                        auto previous = static_cast<std::ptrdiff_t>(E.index(from));
+                        for (auto const bit : rays<E>[d][E.index(from)]) {
+                                if (static_cast<std::ptrdiff_t>(bit) - previous != E.strides()[d]) {
+                                        return false;
+                                }
+                                previous = static_cast<std::ptrdiff_t>(bit);
+                        }
+                        auto const length = static_cast<int>(rays<E>[d][E.index(from)].size());
+                        if (E.contains(from + ((length + 1) * E.directions()[d]))) {
+                                return false;
                         }
                 }
         }
+        return true;
 }
 
-// The ray ends where the next step leaves the board or enters a lake, never earlier.
-BOOST_AUTO_TEST_CASE_TEMPLATE(TheRayStopsAtTheFirstInvalidSquare, Board, boards)
+BOOST_AUTO_TEST_CASE(EveryStepShiftsByTheStrideUpToTheFirstMissingSquare)
 {
-        using compass = basic_compass<Board::grid>;
-        for (auto const index : std::views::iota(0, Board::size)) {
-                auto const [file, rank] = Board::grid.coordinates(index);
-                auto const from         = Board::square(file, rank);
-                if (not Board::is_valid(from)) {
-                        continue;
-                }
-                for (auto const direction : std::views::iota(0UZ, std::size(compass::directions))) {
-                        auto const step   = compass::directions[direction];
-                        auto const length = static_cast<int>(ray_of<Board>(from, direction).size());
-                        BOOST_CHECK(not Board::is_valid(from + (length + 1) * step));
-                }
-        }
+        static_assert(steps_by_the_stride<embedding(chess::standard)>());
+        static_assert(steps_by_the_stride<embedding(chess::standard, chess::padded_0x88)>());
+        static_assert(steps_by_the_stride<embedding(draughts::international, draughts::padding)>());
+        static_assert(steps_by_the_stride<embedding(draughts::international, draughts::frisian_padding)>());
+        static_assert(steps_by_the_stride<embedding(draughts::mertens_cut_j10, draughts::padding)>());
+        static_assert(steps_by_the_stride<embedding(stratego::classic, stratego::padding)>());
+        BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(ARookOnACornerSeesSevenSquaresAlongEachEdge)
 {
-        using board   = chess_board;
-        using compass = basic_compass<board::grid>;
-        auto const a1 = board::square(0, 0);
-        BOOST_CHECK_EQUAL(ray_of<board>(a1, compass::N).size(), 7);
-        BOOST_CHECK_EQUAL(ray_of<board>(a1, compass::E).size(), 7);
-        BOOST_CHECK(ray_of<board>(a1, compass::S).empty());
-        BOOST_CHECK(ray_of<board>(a1, compass::W).empty());
+        constexpr auto e  = embedding(chess::standard);
+        constexpr auto a1 = from_algebraic("a1");
+        BOOST_CHECK_EQUAL((ray_of<e>(a1, compass::N).size()), 7);
+        BOOST_CHECK_EQUAL((ray_of<e>(a1, compass::E).size()), 7);
+        BOOST_CHECK((ray_of<e>(a1, compass::S).empty()));
+        BOOST_CHECK((ray_of<e>(a1, compass::W).empty()));
 }
 
 BOOST_AUTO_TEST_CASE(ABishopRunsNearestFirst)
 {
-        using board         = chess_board;
-        using compass       = basic_compass<board::grid>;
-        auto const d4       = board::square(3, 3);
-        auto const ne       = ray_of<board>(d4, compass::NE);
-        auto const expected = std::array{board::to_embedded(board::square(4, 4)), board::to_embedded(board::square(5, 5)), board::to_embedded(board::square(6, 6)), board::to_embedded(board::square(7, 7))};
-        BOOST_CHECK(std::ranges::equal(ne, expected));
+        constexpr auto e        = embedding(chess::standard);
+        constexpr auto expected = std::array{e.index(from_algebraic("e5")), e.index(from_algebraic("f6")), e.index(from_algebraic("g7")), e.index(from_algebraic("h8"))};
+        BOOST_CHECK((std::ranges::equal(ray_of<e>(from_algebraic("d4"), compass::NE), expected)));
 }
 
 BOOST_AUTO_TEST_CASE(AScoutStopsAtTheLake)
 {
-        using compass    = basic_compass<classic::grid>;
-        auto const c1    = classic::square(2, 0);
-        auto const c4    = classic::square(2, 3);
-        auto const north = ray_of<classic>(c1, compass::N);
+        constexpr auto e     = embedding(stratego::classic, stratego::padding);
+        constexpr auto north = ray_of<e>(from_algebraic("c1"), compass::N);
         BOOST_CHECK_EQUAL(north.size(), 3);
-        BOOST_CHECK_EQUAL(north.back(), classic::to_embedded(c4));
+        BOOST_CHECK_EQUAL(north.back(), e.index(from_algebraic("c4")));
 }
 
 BOOST_AUTO_TEST_CASE(ADraughtsKingSeesTheLongDiagonal)
 {
-        using compass = basic_compass<international::grid>;
-        auto const a1 = international::square(0, 0);
-        BOOST_CHECK_EQUAL(ray_of<international>(a1, compass::NE).size(), 9);
+        constexpr auto& b    = draughts::international;
+        constexpr auto& pad  = draughts::padding;
+        constexpr auto e     = embedding(b, pad);
+        constexpr auto a1    = apply(orientation(b, pad), b.region.bounding_rect(), from_algebraic("a1"));
+        constexpr auto ne    = apply(orientation(b, pad), vector{.file = 1, .rank = 1});
+        constexpr auto steps = e.directions();
+        constexpr auto image = std::ranges::find(steps, ne) - steps.begin();
+        BOOST_CHECK_EQUAL((rays<e>[static_cast<std::size_t>(image)][e.index(a1)].size()), 9);
+}
+
+BOOST_AUTO_TEST_CASE(EightByEightChequersShareTheirRays)
+{
+        BOOST_CHECK(&rays<embedding(draughts::checkers, draughts::padding)> == &rays<embedding(draughts::italian, draughts::padding)>);
+        BOOST_CHECK(&rays<embedding(draughts::checkers, draughts::padding)> == &rays<embedding(draughts::portuguese, draughts::padding)>);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -6,37 +6,37 @@
 #ifndef GAMES_STRATEGO_HPP
 #define GAMES_STRATEGO_HPP
 
-#include <tabula/board.hpp>   // basic_board, board
-#include <tabula/padding.hpp> // pad_right
-#include <tabula/region.hpp>  // rect, region
+#include <tabula/board.hpp>  // board
+#include <tabula/labels.hpp> // labels
+#include <tabula/origin.hpp> // origin
+#include <tabula/padded.hpp> // padded
+#include <tabula/played.hpp> // played
+#include <tabula/rect.hpp>   // rect
+#include <tabula/region.hpp> // operator-, region
 
 namespace games::stratego {
 
-// A Stratego board: a rectangle with lakes cut out of its middle ranks.
+using tabula::rect;
+
+// Stratego plays every square and names its squares from a1.
 struct board
 {
         tabula::region region;
+        tabula::played played = tabula::played::all;
+        tabula::origin origin = tabula::origin::bottom_left;
+        tabula::labels labels = tabula::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
-
-        // Stratego plays on both colours, and moves along files and ranks, which one column of padding separates.
-        [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
-        {
-                return {.region = region, .padding = tabula::pad_right(1)};
-        }
 };
 
-template<board B>
-using basic_board = tabula::basic_board<tabula::board(B)>;
+static_assert(tabula::board<board>);
 
-// L'Attaque, a precursor of Stratego, is played on a 9x10 board with three 1x2 lakes on the c, e and g files.
-inline constexpr auto l_attaque = board{.region = tabula::rect(9, 10) - tabula::rect("c5", "c6") - tabula::rect("e5", "e6") - tabula::rect("g5", "g6")};
+// One padding column keeps a step along a rank off the next rank.
+inline constexpr auto padding = tabula::padded{.right = 1};
 
-// Classic Stratego is played on a 10x10 board with two 2x2 lakes on the c and d, and on the g and h files.
-inline constexpr auto classic = board{.region = tabula::rect(10, 10) - tabula::rect("c5", "d6") - tabula::rect("g5", "h6")};
-
-// Quick Arena, from stratego.com, is played on an 8x8 board with two 1x2 lakes on the c and f files.
-inline constexpr auto quick_arena = board{.region = tabula::rect(8, 8) - tabula::rect("c4", "c5") - tabula::rect("f4", "f5")};
+inline constexpr auto l_attaque   = board{rect(9, 10) - rect("c5", "c6") - rect("e5", "e6") - rect("g5", "g6")};
+inline constexpr auto classic     = board{rect(10, 10) - rect("c5", "d6") - rect("g5", "h6")};
+inline constexpr auto quick_arena = board{rect(8, 8) - rect("c4", "c5") - rect("f4", "f5")};
 
 } // namespace games::stratego
 

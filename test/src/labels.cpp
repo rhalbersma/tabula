@@ -1,0 +1,57 @@
+//          Copyright Rein Halbersma 2019-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <games/battleship.hpp>     // standard
+#include <games/chess.hpp>          // standard
+#include <games/shogi.hpp>          // minishogi, standard
+#include <tabula/algebraic.hpp>     // from_algebraic, to_algebraic
+#include <tabula/battleship.hpp>    // from_battleship, to_battleship
+#include <tabula/board.hpp>         // at, size
+#include <tabula/shogi.hpp>         // from_shogi, to_shogi
+#include <tabula/square.hpp>        // square
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <ranges>                   // iota
+
+using namespace tabula;
+using namespace games;
+
+BOOST_AUTO_TEST_SUITE(Labels)
+
+BOOST_AUTO_TEST_CASE(AlgebraicNamesCountFromTheBottomLeft)
+{
+        static_assert(to_algebraic(square{.file = 7, .rank = 7}) == "h8");
+        static_assert(from_algebraic("b10") == square{.file = 1, .rank = 9});
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ShogiNamesCountFilesFromTheRightAndRanksFromTheTop)
+{
+        static_assert(to_shogi(shogi::standard, from_algebraic("a9")) == "9a");
+        static_assert(to_shogi(shogi::standard, from_algebraic("c3")) == "7g");
+        static_assert(from_shogi(shogi::minishogi, "1e") == from_algebraic("e1"));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(BattleshipNamesLetterRowsFromTheTopAndNumberColumnsFromTheLeft)
+{
+        static_assert(to_battleship(battleship::standard, from_algebraic("a10")) == "A1");
+        static_assert(to_battleship(battleship::standard, from_algebraic("j1")) == "J10");
+        static_assert(from_battleship(battleship::standard, "B7") == from_algebraic("g9"));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(EveryLabelRoundTrips)
+{
+        for (auto const n : std::views::iota(0UZ, size(shogi::standard))) {
+                auto const sq = at(shogi::standard, n);
+                BOOST_CHECK(from_shogi(shogi::standard, to_shogi(shogi::standard, sq)) == sq);
+        }
+        for (auto const n : std::views::iota(0UZ, size(battleship::standard))) {
+                auto const sq = at(battleship::standard, n);
+                BOOST_CHECK(from_battleship(battleship::standard, to_battleship(battleship::standard, sq)) == sq);
+        }
+}
+
+BOOST_AUTO_TEST_SUITE_END()

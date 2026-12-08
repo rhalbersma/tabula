@@ -6,10 +6,22 @@
 #ifndef TABULA_COMPASS_HPP
 #define TABULA_COMPASS_HPP
 
+#include <cstdint> // uint8_t
+
 namespace tabula {
 
-template<auto Grid>
-struct basic_compass;
+// The eight directions of an embedding, clockwise from north, as they index its directions, strides and rays.
+enum class compass : std::uint8_t
+{
+        N,
+        NE,
+        E,
+        SE,
+        S,
+        SW,
+        W,
+        NW,
+};
 
 } // namespace tabula
 

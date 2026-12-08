@@ -6,141 +6,45 @@
 #ifndef TABULA_VECTOR_HPP
 #define TABULA_VECTOR_HPP
 
-#include <tabula/padding.hpp> // padding
-
 namespace tabula {
 
-template<auto Grid>
-struct basic_vector
+// A step between squares: files to the right and ranks upward.
+struct vector
 {
-        int file;
-        int rank;
+        int file = 0;
+        int rank = 0;
 
-        static constexpr auto grid = Grid;
-
-        [[nodiscard]] friend constexpr auto operator==(basic_vector const&, basic_vector const&) noexcept -> bool = default;
-
-        constexpr auto operator+=(basic_vector other) noexcept
-                -> basic_vector&
-        {
-                this->file += other.file;
-                this->rank += other.rank;
-                return *this;
-        }
-
-        constexpr auto operator-=(basic_vector other) noexcept
-                -> basic_vector&
-        {
-                this->file -= other.file;
-                this->rank -= other.rank;
-                return *this;
-        }
-
-        constexpr auto operator*=(int n) noexcept
-                -> basic_vector&
-        {
-                file *= n;
-                rank *= n;
-                return *this;
-        }
-
-        [[nodiscard]] constexpr auto reverse() const noexcept
-                -> basic_vector
-        {
-                return {-file, -rank};
-        }
-
-        [[nodiscard]] constexpr auto flip() const noexcept
-                -> basic_vector<Grid.flip()>
-        {
-                return {file, -rank};
-        }
-
-        [[nodiscard]] constexpr auto flop() const noexcept
-                -> basic_vector<Grid.flop()>
-        {
-                return {-file, rank};
-        }
-
-        [[nodiscard]] constexpr auto swap() const noexcept
-                -> basic_vector<Grid.swap()>
-        {
-                return {rank, file};
-        }
-
-        template<padding Padding>
-        [[nodiscard]] constexpr auto pad() const noexcept
-                -> basic_vector<Grid.pad(Padding)>
-        {
-                return {file, rank};
-        }
-
-        [[nodiscard]] constexpr auto is_cardinal() const noexcept
-        {
-                return (file == 0) != (rank == 0);
-        }
-
-        [[nodiscard]] constexpr auto is_ordinal() const noexcept
-        {
-                return (file == rank) != (file == -rank);
-        }
-
-        [[nodiscard]] constexpr auto is_left() const noexcept
-        {
-                return file < 0;
-        }
-
-        [[nodiscard]] constexpr auto is_right() const noexcept
-        {
-                return 0 < file;
-        }
-
-        [[nodiscard]] constexpr auto is_up() const noexcept
-        {
-                return 0 < rank;
-        }
-
-        [[nodiscard]] constexpr auto is_down() const noexcept
-        {
-                return rank < 0;
-        }
-
-        [[nodiscard]] constexpr auto stride() const noexcept
-        {
-                return Grid.index(*this);
-        }
+        [[nodiscard]] friend auto operator==(vector const&, vector const&) -> bool = default;
 };
 
-template<auto Grid>
-[[nodiscard]] constexpr auto operator+(basic_vector<Grid> lhs, basic_vector<Grid> rhs) noexcept
+[[nodiscard]] constexpr auto operator-(vector v) noexcept
+        -> vector
 {
-        auto nrv = lhs;
-        nrv += rhs;
-        return nrv;
+        return {.file = -v.file, .rank = -v.rank};
 }
 
-template<auto Grid>
-[[nodiscard]] constexpr auto operator-(basic_vector<Grid> lhs, basic_vector<Grid> rhs) noexcept
+[[nodiscard]] constexpr auto operator+(vector lhs, vector rhs) noexcept
+        -> vector
 {
-        auto nrv = lhs;
-        nrv -= rhs;
-        return nrv;
+        return {.file = lhs.file + rhs.file, .rank = lhs.rank + rhs.rank};
 }
 
-template<auto Grid>
-[[nodiscard]] constexpr auto operator*(basic_vector<Grid> v, int n) noexcept
+[[nodiscard]] constexpr auto operator-(vector lhs, vector rhs) noexcept
+        -> vector
 {
-        auto nrv = v;
-        nrv *= n;
-        return nrv;
+        return {.file = lhs.file - rhs.file, .rank = lhs.rank - rhs.rank};
 }
 
-template<auto Grid>
-[[nodiscard]] constexpr auto operator*(int n, basic_vector<Grid> v) noexcept
+[[nodiscard]] constexpr auto operator*(int n, vector v) noexcept
+        -> vector
 {
-        auto nrv = v;
-        nrv *= n;
-        return nrv;
+        return {.file = n * v.file, .rank = n * v.rank};
+}
+
+[[nodiscard]] constexpr auto operator*(vector v, int n) noexcept
+        -> vector
+{
+        return n * v;
 }
 
 } // namespace tabula

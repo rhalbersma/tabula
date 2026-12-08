@@ -6,53 +6,43 @@
 #ifndef GAMES_CHESS_HPP
 #define GAMES_CHESS_HPP
 
-#include <tabula/board.hpp>   // basic_board, board
-#include <tabula/padding.hpp> // padding, pad_boxed, pad_right
-#include <tabula/region.hpp>  // rect, region
+#include <tabula/board.hpp>  // board
+#include <tabula/labels.hpp> // labels
+#include <tabula/origin.hpp> // origin
+#include <tabula/padded.hpp> // padded
+#include <tabula/played.hpp> // played
+#include <tabula/rect.hpp>   // rect
+#include <tabula/region.hpp> // region
 
 namespace games::chess {
 
-// A chess board: every square of its region is playable, and its padding suits a move generator's representation.
+using tabula::rect;
+
+// Chess plays every square and names its squares from a1.
 struct board
 {
-        tabula::region region   = tabula::rect(8, 8);
-        tabula::padding padding = {};
+        tabula::region region;
+        tabula::played played = tabula::played::all;
+        tabula::origin origin = tabula::origin::bottom_left;
+        tabula::labels labels = tabula::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
-
-        // Chess plays on both colours, and names its squares from a1.
-        [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
-        {
-                return {.region = region, .padding = padding};
-        }
 };
 
-template<board B>
-using basic_board = tabula::basic_board<tabula::board(B)>;
+static_assert(tabula::board<board>);
 
-// https://www.chessprogramming.org/8x8_Board
-inline constexpr auto board_08x08 = board{};
-inline constexpr auto standard    = board_08x08;
+inline constexpr auto standard   = board{rect(8, 8)};
+inline constexpr auto capablanca = board{rect(10, 8)};
+inline constexpr auto grand      = board{rect(10, 10)};
 
-// https://www.chessprogramming.org/10x12_Board
-inline constexpr auto board_10x12 = board{.padding = tabula::pad_boxed(2, 1)};
-
-// https://www.chessprogramming.org/0x88
-inline constexpr auto board_16x08 = board{.padding = tabula::pad_right(8)};
-inline constexpr auto board_0x88  = board_16x08;
-
-// https://www.chessprogramming.org/Vector_Attacks
-inline constexpr auto board_15x12_33 = board{.padding = {.top = 2, .right = 4, .bottom = 2, .left = 3}};
-inline constexpr auto board_15x12_34 = board{.padding = {.top = 2, .right = 3, .bottom = 2, .left = 4}};
-inline constexpr auto board_15x15    = board{.padding = {.top = 4, .right = 4, .bottom = 3, .left = 3}};
-inline constexpr auto board_16x12    = board{.padding = tabula::pad_boxed(2, 4)};
-inline constexpr auto board_16x16    = board{.padding = tabula::pad_boxed(4, 4)};
-
-// https://en.wikipedia.org/wiki/Capablanca_chess
-inline constexpr auto capablanca = board{.region = tabula::rect(10, 8), .padding = tabula::pad_boxed(2, 1)};
-
-// https://en.wikipedia.org/wiki/Grand_chess
-inline constexpr auto grand = board{.region = tabula::rect(10, 10), .padding = tabula::pad_boxed(2, 1)};
+// The paddings engines embed the board in, named by the padded width and height.
+inline constexpr auto padded_10x12    = tabula::padded{.top = 2, .right = 1, .bottom = 2, .left = 1};
+inline constexpr auto padded_0x88     = tabula::padded{.right = 8};
+inline constexpr auto padded_15x12_33 = tabula::padded{.top = 2, .right = 4, .bottom = 2, .left = 3};
+inline constexpr auto padded_15x12_34 = tabula::padded{.top = 2, .right = 3, .bottom = 2, .left = 4};
+inline constexpr auto padded_15x15    = tabula::padded{.top = 4, .right = 4, .bottom = 3, .left = 3};
+inline constexpr auto padded_16x12    = tabula::padded{.top = 2, .right = 4, .bottom = 2, .left = 4};
+inline constexpr auto padded_16x16    = tabula::padded{.top = 4, .right = 4, .bottom = 4, .left = 4};
 
 } // namespace games::chess
 
