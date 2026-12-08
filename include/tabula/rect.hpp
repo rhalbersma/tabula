@@ -103,15 +103,15 @@ struct rect
         [[nodiscard]] constexpr auto united(rect other) const noexcept
                 -> rect
         {
-                if (empty()) {
+                if (this->empty()) {
                         return other;
                 }
                 if (other.empty()) {
                         return *this;
                 }
                 return rect(
-                        square{.file = std::min(bottom_left.file, other.bottom_left.file), .rank = std::min(bottom_left.rank, other.bottom_left.rank)},
-                        square{.file = std::max(top_right.file, other.top_right.file), .rank = std::max(top_right.rank, other.top_right.rank)}
+                        square{.file = std::min(this->bottom_left.file, other.bottom_left.file), .rank = std::min(this->bottom_left.rank, other.bottom_left.rank)},
+                        square{.file = std::max(this->top_right.file, other.top_right.file), .rank = std::max(this->top_right.rank, other.top_right.rank)}
                 );
         }
 };
