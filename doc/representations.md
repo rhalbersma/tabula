@@ -43,6 +43,32 @@ The clients in view:
 
 Square grids only: hexagonal boards are out of scope.
 
+**Board sizes.** The tables are built only for the embeddings an engine instantiates, so their cost follows the boards
+played, not the 36 by 36 a `region` can describe:
+
+| Board | Bits | Use |
+| :-- | :-- | :-- |
+| 8x8 and 10x10 chequers | 35 to 63 | routine play and perft: one 64-bit word |
+| 14x14 chequer | 104 | a perft run once for external validation: two words |
+| 23x12 chequer | 149 padded, 138 unpadded | databases of three kings against one: three words |
+
+Three words hold every (2h−1)×h chequer up to 25x13 padded (175 bits) and 27x14 unpadded (189 bits).
+
+**What v0.2.0 builds.** The whole design is set out here so that later work extends it rather than reworks it, but
+v0.2.0 implements only what the draughts clients need. What only chess needs waits for a chess client:
+
+| v0.2.0, for draughts | Later, for chess |
+| :-- | :-- |
+| the embedding in the board's orientation, `least`, uniform strides | `orient`, `unique`, `align` |
+| `index<E>`, `operator[]`, `at`, `contains` | `E.vector(from, to)` |
+| compass steps on a square, an index and a set; edge masks | `vector` steps for leapers and riders |
+| `fill`, `ray`, `rank`, `file` | `diagonal`, `antidiagonal`, `line`, `between` |
+| zones lifted by `squares<E>(region)`; `symmetries(board)` | the colour sets `squares<E>(played)` |
+| `bitboard` over one or more words, `mailbox` | `convert` and its fast paths |
+| tests on the draughts boards, including 14x14 and 23x12 | chess and xiangqi fixtures and their perft |
+
+A chequer of even padded width, with strides by row parity, waits as well: no client plays one yet.
+
 ## 2. Layers and dependencies
 
 | Layer | Headers | Depends on |
@@ -122,6 +148,17 @@ played place, so `E[E[i]] == i` for every index and `E[E[sq]] == sq` for every p
 As with the standard library, a precondition that fails in a constant expression does not compile, and a hardened
 build may check it at run time.
 
+**Symmetries.** `symmetries(board)` is the subgroup of the eight `dihedral` elements that map the board onto itself,
+its region and the colour it plays. An endgame database stores one position for each class under it:
+
+| Board | Symmetries | Factor |
+| :-- | :-- | :-- |
+| 10x10 chequer | identity, `rotate180`, `mirror_diagonal`, `mirror_antidiagonal` | 4 |
+| 23x12 chequer | identity, `mirror_horizontal` | 2 |
+
+On 23x12, a half turn and the top-to-bottom mirror take a1 to w12 and a12, both light, and no diagonal mirror maps the
+rectangle onto itself.
+
 An embedding also induces the key mapping xstd-bits sets are built on, squares to indices and back. It models
 `xstd::bit_index_mapping` only where the order of squares and of indices agree, which a transposing orientation breaks,
 so a square-keyed `bit_set` over it is an option rather than the default; `bitboard` keys by `index<E>`.
@@ -176,12 +213,15 @@ chose `least` still writes `step<compass::N>` for the direction towards the top 
 ## 6. Containers: `bitboard` and `mailbox`
 
 ```cpp
-template<embedding E, class Block = /* the narrowest block that holds E's span, aligned to whole blocks */>
+template<embedding E, class Block = /* the narrowest unsigned type up to 128 bits that holds E's span, else 64 bits */>
 class bitboard;        // a set of E's squares: xstd::bit_fixed_set over E's indices, trimmed to valid_size()
 
 template<embedding E, class T>
 class mailbox;         // one T per index of E; every place that is not a square holds a sentinel from construction
 ```
+
+Up to 128 bits a set is one integer, from xstd-ints' 128-bit aliases where 64 do not suffice; beyond that it is an
+array of 64-bit blocks, as on 23x12. A step on several blocks shifts across them.
 
 `bitboard` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>`, the set of all
 the board's squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are
@@ -218,6 +258,9 @@ square or by number fails to compile until it is converted on purpose. `E[sq]` r
 a `bitboard<E>` yields `index<E>`, so the wrap from `countr_zero` happens once, inside the container, and an engine's
 own loops never spell `index<E>(n)`; the explicit constructor is for tests, serialization and the containers
 themselves.
+
+The one exception is the difference `unique` exists for: `E.vector(from, to)` returns the board-frame vector between two
+indices, total under `unique`, without opening the index to arithmetic in general.
 
 ## 7. `step`
 
@@ -390,12 +433,16 @@ under the same symmetry, and need no helper of their own.
 - `step` on a set, on an index and on a square agree;
 - the set rule and the index rule hold;
 - `ray` equals `fill` through an empty board;
-- each adaptor keeps what section 4 says it keeps.
-- `rank`, `file`, `diagonal` and `antidiagonal` through a square equal its two opposite rays and the square;
-- `between(a, b)` and `between(b, a)` agree, and are empty for neighbours and for squares on no common line;
-- each zone of the chess, draughts and shogi fixtures, and of a xiangqi fixture to add, lifts to the set its rule
-  expects, the draughts setup zones to 20 squares a side, and the second side's zone is the first's image under the
-  game's symmetry.
+- `rank` and `file` through a square equal its two opposite rays and the square;
+- `E[E[i]] == i` for every index and `E[E[sq]] == sq` for every played place, and `contains` agrees with the region;
+- `symmetries` of each draughts board is the subgroup above, and each element maps its region and colour onto themselves;
+- each draughts zone lifts to the set its rule expects, the setup zones to 20 squares a side, and the second side's
+  zone is the first's image under the game's symmetry;
+- the boards include 14x14 and 23x12, so that sets of two and of three words are exercised.
+
+With the chess work: each adaptor keeps what section 4 says it keeps; `diagonal` and `antidiagonal` are two opposite
+rays and the square; `between(a, b)` and `between(b, a)` agree, and are empty for neighbours and for squares on no
+common line; the zones of chess, shogi and a xiangqi fixture to add lift as their rules expect.
 
 **dctl's perft matrix.** Perft counts do not depend on representation, so every representation must reproduce the
 published counts. The baseline is dctl's default: bitboards, `least`, the `bwk` encoding, copy-make. Each axis then
@@ -403,7 +450,7 @@ varies one value at a time from the baseline, on a few positions at modest depth
 
 | Axis | Values |
 | :-- | :-- |
-| Embedding | `least`, the board's orientation, unpadded with split strides, `unique`, `align` |
+| Embedding | `least`, the board's orientation, unpadded; later `unique`, `align` and split strides |
 | Container | `bitboard`, `mailbox`, and bitboard state with array-style stepping |
 | Piece encoding | dctl's five positions, and an array of codes |
 | Advance | copy-make, make/undo, direct successors |
@@ -412,31 +459,36 @@ varies one value at a time from the baseline, on a few positions at modest depth
 
 ## 12. Changes from v0.1.0
 
+In v0.2.0:
+
 - `embedding(board, padded)` keeps the board's orientation; the fewest-bits search becomes `least`.
-- A chequer with an even padded width is accepted, with strides by row parity.
-- Strides, rays and steps are in the board's frame; `to_embedded` and `from_embedded` reduce to `index` and
-  `operator[]`.
+- Strides, rays and steps are in the board's frame; `to_embedded` and `from_embedded` reduce to `operator[]`.
 - `operator[]` reads both ways, index to place over the whole grid and played place to index, unchecked; `at` checks
-  and throws; `contains` is total. `index(sq)` becomes `E[sq]`.
-- New: `orient`, `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, the lines `rank`, `file`, `diagonal`,
-  `antidiagonal`, `line` and `between`, `squares` of a region and of a colour, `convert`, `bitboard`, `mailbox`.
+  and throws; `contains` is total.
 - `index<E>`, a strong index type explicit from `std::size_t`, keys the embedding's tables and containers.
+- New: `symmetries`, `step` along a compass point, `edge`, `fill`, `rank`, `file`, `squares` of a region, `bitboard`,
+  `mailbox`.
 - `tabula::bitboard` is a new CMake target on xstd-bits.
+
+The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `fill` and rays, then `bitboard` and
+`mailbox`, then dctl's perft over them, which must match the published counts and run no slower than dctl does today
+before v0.2.0 is tagged.
+
+Later, with a chess client: `orient`, `align`, `unique` and `E.vector`, `vector` steps, `diagonal`, `antidiagonal`,
+`line` and `between`, the colour sets, `convert`, and chequers of even padded width.
 
 dctl's `core/board` shrinks to its catalogue of boards and the padding its rules need; its `basic_mask` becomes
 `tabula::bitboard`, less the sets that depend on the rules, such as initial rows and promotion ranks.
 
 ## 13. Open questions
 
-1. **Names.** `unique` says what it guarantees but not much else; `vector_unique` or `difference_unique` are longer and
-   clearer.
-2. **The block default.** dctl aligns its sets to whole blocks of the narrowest type that holds the board. Whether that
-   is tabula's default or the engine always names a block.
-3. **Top and bottom padding for bitboards.** A step off the top or bottom of an unpadded bitboard falls out of the
+1. **Names,** to settle before the chess work: `unique` says what it guarantees but not much else; `vector_unique` or
+   `difference_unique` are longer and clearer.
+2. **Top and bottom padding for bitboards.** A step off the top or bottom of an unpadded bitboard falls out of the
    word, or into the bits above the span where the set is rounded up to whole blocks. The set rule covers both; whether
    `bitboard` should also clear those bits on every step, at the cost of an and, is a measurement.
-4. **The reserved index** an unpadded embedding returns for a step off the board: `size()`, or a value outside the
+3. **The reserved index** an unpadded embedding returns for a step off the board: `size()`, or a value outside the
    index range entirely.
-5. **Fast conversions.** Between orientations of a board whose rows are bytes, `convert` has bit-level shortcuts: a
+4. **Fast conversions.** Between orientations of a board whose rows are bytes, `convert` has bit-level shortcuts: a
    byte swap flips the ranks, a bit reversal turns the board half a circle. Whether they are worth their code, and
    whether they belong in xstd-bits, is a benchmark.
