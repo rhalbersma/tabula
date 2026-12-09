@@ -3,15 +3,27 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/board.hpp>  // basic_board, board
-#include <tabula/region.hpp> // rect
+#include <tabula/board.hpp>         // board, size
+#include <tabula/embedding.hpp>     // embedding
+#include <tabula/labels/labels.hpp> // labels
+#include <tabula/origin.hpp>        // origin
+#include <tabula/played.hpp>        // played
+#include <tabula/rect.hpp>          // rect
+#include <tabula/region.hpp>        // region
+
+struct chess
+{
+        tabula::region region;
+        tabula::played played = tabula::played::all;
+        tabula::origin origin = tabula::origin::bottom_left;
+        tabula::labels labels = tabula::labels::algebraic;
+};
 
 auto main() -> int
 {
-        using namespace tabula;
-        using chess = basic_board<board{.region = rect(8, 8)}>;
-        static_assert(chess::width == 8);
-        static_assert(chess::height == 8);
-        static_assert(chess::size == 64);
-        return chess::width == 8 && chess::height == 8 ? 0 : 1;
+        constexpr auto standard = chess{tabula::rect(8, 8)};
+        static_assert(tabula::board<chess>);
+        static_assert(tabula::size(standard) == 64);
+        static_assert(tabula::embedding(standard).size() == 64);
+        return tabula::size(standard) == 64 ? 0 : 1;
 }

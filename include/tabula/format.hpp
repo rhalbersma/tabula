@@ -6,83 +6,109 @@
 #ifndef TABULA_FORMAT_HPP
 #define TABULA_FORMAT_HPP
 
-#include <tabula/board.hpp>  // basic_board, board
-#include <tabula/square.hpp> // basic_square
-#include <format>            // format, format_error, format_to, formatter
-#include <ranges>            // iota, reverse
-#include <string>            // string, to_string
+#include <tabula/board.hpp>        // board, contains
+#include <tabula/detail/label.hpp> // is_label_spec, label
+#include <tabula/embedding.hpp>    // embedding
+#include <tabula/labelled.hpp>     // labelled
+#include <tabula/square.hpp>       // square
+#include <format>                  // format_error, format_to, formatter
+#include <ranges>                  // iota
+#include <string>                  // to_string
+#include <utility>                 // to_underlying
 
-// A basic_board renders rank by rank from the top, each valid square as its bit or its name in a game's notation.
+// A board renders rank by rank from the top, each square it plays on as its label.
 // Specializing std::formatter on a program-defined type is the only mechanism
 // the standard offers for that, and [namespace.std]/2 expressly permits it.
 template<tabula::board B>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, see above
-struct std::formatter<tabula::basic_board<B>>
+struct std::formatter<B>
 {
-        // n: the board's own notation, e: embedded bit, a: algebraic, d: draughts numbering, b: Battleship, s: shogi.
-        char label = B.notation;
+        // A letter of tabula::labels; none means the board's own labels.
+        char spec = '\0';
 
         constexpr auto parse(auto& ctx)
         {
                 auto it = ctx.begin();
                 if (it != ctx.end() and *it != '}') {
-                        label = *it++;
-                }
-                if (label == 'n') {
-                        label = B.notation;
-                }
-                if (label != 'e' and label != 'a' and label != 'd' and label != 'b' and label != 's') {
-                        throw std::format_error("a basic_board's format spec is n, e, a, d, b or s");
-                }
-                if (label == 'd' and not tabula::basic_board<B>::is_chequered) {
-                        throw std::format_error("draughts numbering counts the squares of a chequered board");
-                }
-                if ((label == 'b' or label == 's') and tabula::basic_board<B>::is_chequered) {
-                        throw std::format_error("Battleship and shogi notation name the squares of a rectangular board");
+                        spec = *it++;
+                        if (not tabula::detail::is_label_spec(spec)) {
+                                throw std::format_error("a board's format spec is a, b, d or s");
+                        }
                 }
                 if (it != ctx.end() and *it != '}') {
-                        throw std::format_error("a basic_board's format spec is a single letter");
+                        throw std::format_error("a board's format spec is a single letter");
                 }
                 return it;
         }
 
-        auto format(tabula::basic_board<B> const& board, auto& ctx) const
+        auto format(B const& board, auto& ctx) const
         {
-                for (auto rank : std::views::iota(0, board.height) | std::views::reverse) {
-                        for (auto file : std::views::iota(0, board.width)) {
-                                if (auto const square = board.square(file, rank); board.is_valid(square)) {
-                                        std::format_to(ctx.out(), "{:>4}", name(square));
-                                } else {
-                                        std::format_to(ctx.out(), "{:>4}", "");
-                                }
-                                if (file == board.width - 1) {
-                                        std::format_to(ctx.out(), "\n");
-                                }
+                auto const letter = spec == '\0' ? std::to_underlying(board.labels) : spec;
+                auto const bounds = board.region.bounding_rect();
+                for (auto const rank : std::views::iota(bounds.offset.rank, bounds.offset.rank + bounds.height()) | std::views::reverse) {
+                        for (auto const file : std::views::iota(bounds.offset.file, bounds.offset.file + bounds.width())) {
+                                auto const sq = tabula::square{.file = file, .rank = rank};
+                                std::format_to(ctx.out(), "{:>4}", contains(board, sq) ? tabula::detail::label(board, sq, letter) : "");
                         }
+                        std::format_to(ctx.out(), "\n");
                 }
                 return ctx.out();
         }
+};
 
-private:
-        using board_type = tabula::basic_board<B>;
+// A square renders as its label on its board.
+template<tabula::board B>
+// NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, as for a board
+struct std::formatter<tabula::labelled<B>>
+{
+        char spec = '\0';
 
-        // The square's label in the notation that parse accepted for this board.
-        [[nodiscard]] auto name(tabula::basic_square<board_type::grid> square) const
-                -> std::string
+        constexpr auto parse(auto& ctx)
         {
-                if constexpr (board_type::is_chequered) {
-                        if (label == 'd') {
-                                return std::to_string(board_type::to_numeric(square));
-                        }
-                } else {
-                        if (label == 'b') {
-                                return board_type::to_battleship(square);
-                        }
-                        if (label == 's') {
-                                return board_type::to_shogi(square);
+                auto it = ctx.begin();
+                if (it != ctx.end() and *it != '}') {
+                        spec = *it++;
+                        if (not tabula::detail::is_label_spec(spec)) {
+                                throw std::format_error("a labelled square's format spec is a, b, d or s");
                         }
                 }
-                return label == 'a' ? board_type::to_algebraic(square) : std::to_string(board_type::to_embedded(square));
+                if (it != ctx.end() and *it != '}') {
+                        throw std::format_error("a labelled square's format spec is a single letter");
+                }
+                return it;
+        }
+
+        auto format(tabula::labelled<B> const& l, auto& ctx) const
+        {
+                return std::format_to(ctx.out(), "{}", tabula::detail::label(l.board, l.square, spec == '\0' ? std::to_underlying(l.board.labels) : spec));
+        }
+};
+
+// An embedding renders rank by rank from the top in its own orientation, each square as its bit.
+template<>
+// NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, as for a board
+struct std::formatter<tabula::embedding>
+{
+        constexpr auto parse(auto& ctx)
+        {
+                auto it = ctx.begin();
+                if (it != ctx.end() and *it != '}') {
+                        throw std::format_error("an embedding takes no format spec");
+                }
+                return it;
+        }
+
+        auto format(tabula::embedding const& e, auto& ctx) const
+        {
+                auto const bounds = e.region.bounding_rect();
+                for (auto const rank : std::views::iota(bounds.offset.rank, bounds.offset.rank + bounds.height()) | std::views::reverse) {
+                        for (auto const file : std::views::iota(bounds.offset.file, bounds.offset.file + bounds.width())) {
+                                auto const sq = tabula::square{.file = file, .rank = rank};
+                                std::format_to(ctx.out(), "{:>4}", e.contains(sq) ? std::to_string(e.index(sq)) : "");
+                        }
+                        std::format_to(ctx.out(), "\n");
+                }
+                return ctx.out();
         }
 };
 

@@ -6,347 +6,246 @@
 #ifndef TABULA_REGION_HPP
 #define TABULA_REGION_HPP
 
-#include <tabula/grids/chequer.hpp> // chequer
-#include <algorithm>                // all_of, any_of, max, min, none_of
-#include <array>                    // array
-#include <charconv>                 // from_chars
-#include <cstddef>                  // size_t
-#include <cstdint>                  // int8_t, uint8_t
-#include <ranges>                   // iota
-#include <span>                     // span
-#include <stdexcept>                // invalid_argument, length_error, out_of_range
-#include <system_error>             // errc
-#include <utility>                  // pair
+#include <tabula/detail/align_up.hpp> // align_up
+#include <tabula/detail/expr.hpp>     // expr
+#include <tabula/detail/oper.hpp>     // oper
+#include <tabula/detail/term.hpp>     // term
+#include <tabula/dihedral.hpp>        // apply, dihedral
+#include <tabula/rect.hpp>            // rect
+#include <tabula/square.hpp>          // square
+#include <algorithm>                  // max, min
+#include <array>                      // array
+#include <bit>                        // countr_zero, popcount
+#include <cstddef>                    // size_t
+#include <cstdint>                    // uint64_t
+#include <limits>                     // numeric_limits
+#include <ranges>                     // iota
+#include <span>                       // span
+#include <stdexcept>                  // invalid_argument, length_error
 
 namespace tabula {
 
-// A square's place on a board, counted from a1.
-struct coordinates
-{
-        int file = 0;
-        int rank = 0;
-
-        [[nodiscard]] friend constexpr auto operator==(coordinates const&, coordinates const&) noexcept -> bool = default;
-};
-
-// The corner a notation counts squares from, rank by rank: draughts numbering takes it from its region.
-enum class origin : std::uint8_t
-{
-        lower_L, // a1, as chess counts
-        lower_R,
-        upper_L,
-        upper_R,
-};
-
-// The square's coordinates counted from the origin rather than from a1, which applying again undoes.
-[[nodiscard]] constexpr auto native(origin o, coordinates square, int width, int height) noexcept
-        -> coordinates
-{
-        auto const from_right = o == origin::lower_R or o == origin::upper_R;
-        auto const from_top   = o == origin::upper_L or o == origin::upper_R;
-        return {.file = from_right ? width - 1 - square.file : square.file, .rank = from_top ? height - 1 - square.rank : square.rank};
-}
-
-// A block of squares from its lower-left to its upper-right corner, both included.
-struct rect
-{
-        coordinates lower_left;
-        coordinates upper_right;
-
-        constexpr rect() = default;
-
-        // The width comes first: rect{10, 8} is ten files by eight ranks, from a1.
-        constexpr rect(int width, int height) noexcept
-                : rect(coordinates{.file = 0, .rank = 0}, coordinates{.file = width - 1, .rank = height - 1})
-        {}
-
-        // One square, by its coordinates.
-        explicit constexpr rect(coordinates square) noexcept
-                : rect(square, square)
-        {}
-
-        template<std::size_t N, std::size_t M>
-        // NOLINTNEXTLINE(modernize-avoid-c-arrays): rect{"c5", "d6"} spells a block by its corners
-        constexpr rect(char const (&lower_left_name)[N], char const (&upper_right_name)[M])
-                : rect(parse(lower_left_name), parse(upper_right_name))
-        {}
-
-        [[nodiscard]] friend constexpr auto operator==(rect const&, rect const&) noexcept -> bool = default;
-
-        [[nodiscard]] constexpr auto is_ordered() const noexcept
-        {
-                return lower_left.file <= upper_right.file and lower_left.rank <= upper_right.rank;
-        }
-
-        [[nodiscard]] constexpr auto is_square() const noexcept
-        {
-                return lower_left == upper_right;
-        }
-
-        [[nodiscard]] constexpr auto contains(int file, int rank) const noexcept
-        {
-                return lower_left.file <= file and file <= upper_right.file and lower_left.rank <= rank and rank <= upper_right.rank;
-        }
-
-private:
-        // NOLINTNEXTLINE(bugprone-easily-swappable-parameters): lower left before upper right, as both public constructors write them
-        constexpr rect(coordinates lower_left_corner, coordinates upper_right_corner) noexcept
-                : lower_left(lower_left_corner)
-                , upper_right(upper_right_corner)
-        {}
-
-        template<std::size_t N>
-        // NOLINTNEXTLINE(modernize-avoid-c-arrays): a name in algebraic notation, such as "c5"
-        [[nodiscard]] static constexpr auto parse(char const (&name)[N])
-                -> coordinates
-        {
-                auto rank         = 0;
-                auto const last   = name + N - 1;
-                auto const parsed = std::from_chars(name + 1, last, rank);
-                if (name[0] < 'a' or 'z' < name[0] or parsed.ec != std::errc{} or parsed.ptr != last or rank < 1) {
-                        throw std::invalid_argument("a square's name is a file letter and a rank from 1");
-                }
-                return {.file = name[0] - 'a', .rank = rank - 1};
-        }
-};
-
-// The playable squares: every square, or one colour of a chequer, whose underlying 0 or 1 is the chequer's parity.
-enum class coloring : std::int8_t
-{
-        none = -1,
-        even = 0,
-        odd  = 1, // a1 is playable, as in international draughts
-};
-
-// A block from a1 whose playable squares are one colour of a chequer, counted from its origin.
-struct cheq
-{
-        rect area;
-        tabula::coloring coloring = tabula::coloring::odd;
-        tabula::origin origin     = tabula::origin::lower_L;
-
-        // Width first, as for a rect; a1 is playable unless coloured even, and squares count from a1 unless given.
-        constexpr cheq(int width, int height, tabula::coloring c = tabula::coloring::odd, tabula::origin o = tabula::origin::lower_L)
-                : area(width, height)
-                , coloring(c)
-                , origin(o)
-        {
-                if (c == tabula::coloring::none) {
-                        throw std::invalid_argument("a chequered block is coloured even or odd: an uncoloured one is a rect");
-                }
-        }
-
-        [[nodiscard]] friend constexpr auto operator==(cheq const&, cheq const&) noexcept -> bool = default;
-};
-
-// One rect added to a region or cut from it.
-struct region_term
-{
-        bool is_added = true;
-        rect area;
-
-        [[nodiscard]] friend constexpr auto operator==(region_term const&, region_term const&) noexcept -> bool = default;
-};
-
-struct region;
-
-[[nodiscard]] constexpr auto operator+(region lhs, rect rhs) -> region;
-[[nodiscard]] constexpr auto operator-(region lhs, rect rhs) -> region;
-[[nodiscard]] constexpr auto operator-(region lhs, int number) -> region;
-
-// The squares of a board: the union of the added terms less the union of the cut ones, whatever their order.
+// The squares of a board: its tight bounding rect from a1, and one bit per square of it, rank by rank.
 struct region
 {
-        static constexpr auto capacity = 4UZ;
+        static constexpr auto word_bits = static_cast<std::size_t>(std::numeric_limits<std::uint64_t>::digits);
 
-        std::array<region_term, capacity> terms{};
-        std::size_t size = 0;
+        // The largest board a region holds: 36 by 36, the board of taikyoku shogi.
+        static constexpr auto max_area = 36UZ * 36UZ;
 
-        tabula::coloring coloring = tabula::coloring::none;
-        tabula::origin origin     = tabula::origin::lower_L;
-        bool is_numbered          = false;
+        static constexpr auto capacity = detail::align_up(max_area, word_bits);
 
-        constexpr region() = default;
+        tabula::rect bounds;
+        std::array<std::uint64_t, capacity / word_bits> bits = {};
 
-        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = rect{8, 8}} spells a board by its one block
-        constexpr region(rect area, tabula::origin o = tabula::origin::lower_L)
-                : origin(o)
+        region() = default;
+
+        // NOLINTNEXTLINE(google-explicit-constructor, hicpp-explicit-conversions, misc-explicit-constructor): a block is a region
+        constexpr region(rect block)
+                : region(evaluate(region(), std::array{detail::term{.rect = block, .oper = detail::oper::add}}))
+        {}
+
+        // NOLINTNEXTLINE(google-explicit-constructor, hicpp-explicit-conversions, misc-explicit-constructor): a game writes its region as an expression
+        constexpr region(detail::expr const& e)
+                : region(evaluate(region(), e.terms))
+        {}
+
+        [[nodiscard]] friend auto operator==(region const&, region const&) -> bool = default;
+
+        [[nodiscard]] constexpr auto bounding_rect() const noexcept
+                -> rect
         {
-                push({.is_added = true, .area = area});
+                return bounds;
         }
 
-        // NOLINTNEXTLINE(misc-explicit-constructor): board{.region = cheq{10, 10}} spells a board by its one block
-        constexpr region(cheq block)
-                : coloring(block.coloring)
-                , origin(block.origin)
+        [[nodiscard]] constexpr auto contains(square sq) const noexcept
+                -> bool
         {
-                push({.is_added = true, .area = block.area});
+                return bounds.contains(sq) and test(bounds.index(sq));
         }
 
-        [[nodiscard]] friend constexpr auto operator==(region const&, region const&) noexcept -> bool = default;
-
-        [[nodiscard]] constexpr auto used() const noexcept
+        [[nodiscard]] constexpr auto size() const noexcept
+                -> std::size_t
         {
-                return std::span(terms.data(), size);
-        }
-
-        // Whether a square of the bounding box belongs to the region.
-        [[nodiscard]] constexpr auto contains(int file, int rank) const noexcept
-        {
-                auto const covers = [=](region_term const& term) -> bool {
-                        return term.area.contains(file, rank);
-                };
-                auto const terms_used = used();
-                return std::ranges::any_of(terms_used, [=](region_term const& term) -> bool { return term.is_added and covers(term); }) and
-                       std::ranges::none_of(terms_used, [=](region_term const& term) -> bool { return not term.is_added and covers(term); });
-        }
-
-        // The width of the bounding box of the added terms, which starts at a1.
-        [[nodiscard]] constexpr auto width() const noexcept
-        {
-                auto files = 0;
-                for (auto const& term : used()) {
-                        if (term.is_added) {
-                                files = std::max(files, 1 + term.area.upper_right.file);
-                        }
+                auto count = 0UZ;
+                for (auto const word : bits) {
+                        count += static_cast<std::size_t>(std::popcount(word));
                 }
-                return files;
+                return count;
         }
 
-        // The height of the bounding box of the added terms, which starts at a1.
-        [[nodiscard]] constexpr auto height() const noexcept
+        // The squares of the region before this one, rank by rank from the bottom left.
+        [[nodiscard]] constexpr auto index(square sq) const noexcept
+                -> std::size_t
         {
-                auto ranks = 0;
-                for (auto const& term : used()) {
-                        if (term.is_added) {
-                                ranks = std::max(ranks, 1 + term.area.upper_right.rank);
-                        }
+                auto const position = bounds.index(sq);
+                auto count          = 0UZ;
+                for (auto const w : std::views::iota(0UZ, position / word_bits)) {
+                        count += static_cast<std::size_t>(std::popcount(bits[w]));
                 }
-                return ranks;
+                auto const below = (std::uint64_t{1} << (position % word_bits)) - 1;
+                return count + static_cast<std::size_t>(std::popcount(bits[position / word_bits] & below));
         }
 
-        // Whether the terms are ordered rects and the added ones start at a1.
-        [[nodiscard]] constexpr auto is_well_formed() const noexcept
+        // The region's square with n squares before it.
+        [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept
+                -> square
         {
-                auto low_file  = 0;
-                auto low_rank  = 0;
-                auto any_added = false;
-                for (auto const& term : used()) {
-                        if (not term.area.is_ordered()) {
-                                return false;
-                        }
-                        if (term.is_added) {
-                                low_file  = any_added ? std::min(low_file, term.area.lower_left.file) : term.area.lower_left.file;
-                                low_rank  = any_added ? std::min(low_rank, term.area.lower_left.rank) : term.area.lower_left.rank;
-                                any_added = true;
-                        }
-                }
-                return any_added and low_file == 0 and low_rank == 0;
-        }
-
-        // Whether each rect lies within the grid's bounds, and each single square on a playable one.
-        [[nodiscard]] constexpr auto is_on(auto grid) const noexcept
-        {
-                auto const in_bounds = [=](coordinates corner) -> bool {
-                        return 0 <= corner.file and corner.file < grid.width and 0 <= corner.rank and corner.rank < grid.height;
-                };
-                return std::ranges::all_of(used(), [=](region_term const& term) -> bool {
-                        auto const corner = term.area.lower_left;
-                        return in_bounds(corner) and in_bounds(term.area.upper_right) and (not term.area.is_square() or grid.is_valid(std::pair{corner.file, corner.rank}));
-                });
-        }
-
-private:
-        friend constexpr auto operator+(region lhs, rect rhs) -> region;
-        friend constexpr auto operator-(region lhs, rect rhs) -> region;
-        friend constexpr auto operator-(region lhs, int number) -> region;
-
-        // The square that a number counts to from the origin, on the outline the added terms span so far.
-        [[nodiscard]] constexpr auto square_numbered(int number) const
-                -> coordinates
-        {
-                auto const grid = chequer{.width = width(), .height = height(), .parity = std::to_underlying(coloring)};
-                for (auto const rank : std::views::iota(0, grid.height)) {
-                        for (auto const file : std::views::iota(0, grid.width)) {
-                                auto const square  = coordinates{.file = file, .rank = rank};
-                                auto const counted = native(origin, square, grid.width, grid.height);
-                                if (grid.is_valid(std::pair{file, rank}) and ((counted.file + (counted.rank * grid.width)) / 2) + 1 == number) {
-                                        return square;
+                for (auto const w : std::views::iota(0UZ, bits.size())) {
+                        auto word = bits[w];
+                        for (; word != 0; word &= word - 1) {
+                                if (n-- == 0) {
+                                        return bounds[(w * word_bits) + static_cast<std::size_t>(std::countr_zero(word))];
                                 }
                         }
                 }
-                throw std::out_of_range("a square's number lies beyond the board");
+                return bounds.offset + bounds.extent;
         }
 
-        constexpr auto push(region_term term)
+        // Cuts a block whose squares all belong to the region.
+        [[nodiscard]] friend constexpr auto operator-(region lhs, rect rhs)
+                -> region
+        {
+                return evaluate(lhs, std::array{detail::term{.rect = rhs, .oper = detail::oper::cut}});
+        }
+
+        // Adds a block none of whose squares belongs to the region.
+        [[nodiscard]] friend constexpr auto operator+(region lhs, rect rhs)
+                -> region
+        {
+                return evaluate(lhs, std::array{detail::term{.rect = rhs, .oper = detail::oper::add}});
+        }
+
+        // The image of the region, anchored at a1.
+        [[nodiscard]] friend constexpr auto apply(dihedral d, region const& r) noexcept
+                -> region
+        {
+                auto image   = region();
+                image.bounds = apply(d, r.bounds);
+                for (auto const n : std::views::iota(0UZ, r.bounds.size())) {
+                        if (auto const sq = r.bounds[n]; r.test(n)) {
+                                image.set(image.bounds.index(apply(d, r.bounds, sq)));
+                        }
+                }
+                return image;
+        }
+
+private:
+        [[nodiscard]] constexpr auto test(std::size_t position) const noexcept
+                -> bool
+        {
+                return ((bits[position / word_bits] >> (position % word_bits)) & 1U) != 0;
+        }
+
+        constexpr auto set(std::size_t position) noexcept
                 -> void
         {
-                if (size == capacity) {
-                        throw std::length_error("a region holds at most four terms");
+                bits[position / word_bits] |= std::uint64_t{1} << (position % word_bits);
+        }
+
+        constexpr auto flip(std::size_t position) noexcept
+                -> void
+        {
+                bits[position / word_bits] ^= std::uint64_t{1} << (position % word_bits);
+        }
+
+        // The base's bounds united with every added block: the grid the terms are applied on.
+        [[nodiscard]] static constexpr auto frame_of(region const& base, std::span<detail::term const> terms)
+                -> rect
+        {
+                auto frame = base.bounds;
+                for (auto const& term : terms) {
+                        if (term.rect.empty()) {
+                                throw std::invalid_argument("a block holds at least one square");
+                        }
+                        if (term.oper == detail::oper::add) {
+                                frame = frame.united(term.rect);
+                        }
                 }
-                terms[size++] = term;
+                if (frame.empty()) {
+                        throw std::invalid_argument("a region adds at least one block");
+                }
+                return frame;
+        }
+
+        // The frame's cells once the terms apply in order: an add must find its squares clear, a cut its squares set.
+        [[nodiscard]] static constexpr auto cells_of(region const& base, std::span<detail::term const> terms, rect frame)
+                -> region
+        {
+                if (frame.size() > capacity) {
+                        throw std::length_error("a region's blocks span at most 1344 squares: 36 by 36, rounded up to whole words");
+                }
+                auto cells   = region();
+                cells.bounds = frame;
+                for (auto const n : std::views::iota(0UZ, base.bounds.size())) {
+                        if (base.test(n)) {
+                                cells.set(frame.index(base.bounds[n]));
+                        }
+                }
+                for (auto const& term : terms) {
+                        auto const is_added = term.oper == detail::oper::add;
+                        for (auto const n : std::views::iota(0UZ, term.rect.size())) {
+                                auto const s = term.rect[n];
+                                if (not frame.contains(s) or cells.test(frame.index(s)) == is_added) {
+                                        throw std::invalid_argument(is_added ? "an added block overlaps the region" : "a cut block reaches outside the region");
+                                }
+                                cells.flip(frame.index(s));
+                        }
+                }
+                return cells;
+        }
+
+        // The smallest rect holding the cells that are set.
+        [[nodiscard]] static constexpr auto tight_of(region const& cells)
+                -> rect
+        {
+                auto first = square{.file = std::numeric_limits<int>::max(), .rank = std::numeric_limits<int>::max()};
+                auto last  = square{.file = std::numeric_limits<int>::min(), .rank = std::numeric_limits<int>::min()};
+                for (auto const n : std::views::iota(0UZ, cells.bounds.size())) {
+                        if (cells.test(n)) {
+                                auto const s = cells.bounds[n];
+                                first        = {.file = std::min(first.file, s.file), .rank = std::min(first.rank, s.rank)};
+                                last         = {.file = std::max(last.file, s.file), .rank = std::max(last.rank, s.rank)};
+                        }
+                }
+                if (last.file < first.file) {
+                        throw std::invalid_argument("a region keeps at least one square");
+                }
+                return {first, last};
+        }
+
+        // Applies the terms in order to the base, then shrinks the bounds to the squares that remain.
+        [[nodiscard]] static constexpr auto evaluate(region const& base, std::span<detail::term const> terms)
+                -> region
+        {
+                auto const cells = cells_of(base, terms, frame_of(base, terms));
+                auto const tight = tight_of(cells);
+                if (tight.offset != square{}) {
+                        throw std::invalid_argument("a region's squares start at a1");
+                }
+                auto result   = region();
+                result.bounds = tight;
+                for (auto const n : std::views::iota(0UZ, cells.bounds.size())) {
+                        if (cells.test(n)) {
+                                result.set(tight.index(cells.bounds[n]));
+                        }
+                }
+                return result;
         }
 };
 
-[[nodiscard]] constexpr auto operator+(region lhs, rect rhs)
-        -> region
+// The first two blocks of an expression, which converts to a region where a board holds one.
+[[nodiscard]] constexpr auto operator-(rect lhs, rect rhs)
+        -> detail::expr
 {
-        if (lhs.is_numbered) {
-                throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
-        }
-        lhs.push({.is_added = true, .area = rhs});
-        return lhs;
+        return detail::expr(lhs) - rhs;
 }
 
-[[nodiscard]] constexpr auto operator-(region lhs, rect rhs)
-        -> region
+[[nodiscard]] constexpr auto operator+(rect lhs, rect rhs)
+        -> detail::expr
 {
-        if (lhs.is_numbered) {
-                throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
-        }
-        lhs.push({.is_added = false, .area = rhs});
-        return lhs;
+        return detail::expr(lhs) + rhs;
 }
-
-// A number cuts the square that draughts numbering, counted from the region's origin, gives it.
-[[nodiscard]] constexpr auto operator-(region lhs, int number)
-        -> region
-{
-        if (number < 1) {
-                throw std::invalid_argument("a square's number counts from 1");
-        }
-        if (lhs.coloring == tabula::coloring::none) {
-                throw std::invalid_argument("a number counts the squares of a chequered board, as draughts numbers them");
-        }
-        if (lhs.size > 1 and not lhs.is_numbered) {
-                throw std::invalid_argument("a region cuts numbered squares from its block, or adds and cuts areas, but not both");
-        }
-        lhs.push({.is_added = false, .area = rect(lhs.square_numbered(number))});
-        lhs.is_numbered = true;
-        return lhs;
-}
-
-template<std::size_t N>
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): rect{10, 10} + "k9" adds a square by name
-[[nodiscard]] constexpr auto operator+(region lhs, char const (&name)[N])
-        -> region
-{
-        return lhs + rect(name, name);
-}
-
-template<std::size_t N>
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): rect{10, 10} - "j10" cuts a square by name
-[[nodiscard]] constexpr auto operator-(region lhs, char const (&name)[N])
-        -> region
-{
-        return lhs - rect(name, name);
-}
-
-// A number counts squares on a board that the added terms are still defining.
-auto operator+(region lhs, int number) -> region = delete;
-
-// A character is a file letter, not a number: 'j' would cut square 106.
-auto operator-(region lhs, char file) -> region = delete;
 
 } // namespace tabula
 

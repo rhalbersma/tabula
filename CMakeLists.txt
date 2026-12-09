@@ -40,16 +40,29 @@ target_sources(
     FILES
         include/tabula/board.hpp
         include/tabula/compass.hpp
-        include/tabula/concepts.hpp
+        include/tabula/detail/align_up.hpp
+        include/tabula/detail/decimal.hpp
+        include/tabula/detail/expr.hpp
+        include/tabula/detail/grid.hpp
+        include/tabula/detail/label.hpp
+        include/tabula/detail/oper.hpp
+        include/tabula/detail/ray_bits.hpp
+        include/tabula/detail/term.hpp
         include/tabula/dihedral.hpp
         include/tabula/embedding.hpp
         include/tabula/format.hpp
-        include/tabula/functional.hpp
-        include/tabula/grids.hpp
-        include/tabula/grids/chequer.hpp
-        include/tabula/grids/rectangle.hpp
-        include/tabula/padding.hpp
+        include/tabula/labelled.hpp
+        include/tabula/labels.hpp
+        include/tabula/labels/algebraic.hpp
+        include/tabula/labels/battleship.hpp
+        include/tabula/labels/labels.hpp
+        include/tabula/labels/numeric.hpp
+        include/tabula/labels/shogi.hpp
+        include/tabula/origin.hpp
+        include/tabula/padded.hpp
+        include/tabula/played.hpp
         include/tabula/ray.hpp
+        include/tabula/rect.hpp
         include/tabula/region.hpp
         include/tabula/square.hpp
         include/tabula/tuple.hpp

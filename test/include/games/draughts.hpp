@@ -6,69 +6,75 @@
 #ifndef GAMES_DRAUGHTS_HPP
 #define GAMES_DRAUGHTS_HPP
 
-#include <tabula/board.hpp>   // basic_board, board
-#include <tabula/padding.hpp> // padding, pad_right
-#include <tabula/region.hpp>  // cheq, coloring, origin, rect, region
+#include <tabula/board.hpp>          // board, size
+#include <tabula/embedding.hpp>      // embedding
+#include <tabula/labels/labels.hpp>  // labels
+#include <tabula/labels/numeric.hpp> // from_numeric
+#include <tabula/origin.hpp>         // origin
+#include <tabula/padded.hpp>         // padded
+#include <tabula/played.hpp>         // played
+#include <tabula/rect.hpp>           // rect
+#include <tabula/region.hpp>         // operator+, operator-, region
+#include <array>                     // array
+#include <cstddef>                   // size_t
+#include <ranges>                    // iota
 
 namespace games::draughts {
 
-// A draughts board: its playable squares, one colour of a chequer, and the columns of padding a move generator needs.
+using tabula::labels;
+using tabula::origin;
+using tabula::played;
+using tabula::rect;
+
+// Draughts plays one colour of a chequer and numbers its squares from the top left.
 struct board
 {
         tabula::region region;
-        char notation           = 'd';
-        tabula::padding padding = tabula::pad_right(1);
+        tabula::played played = tabula::played::even;
+        tabula::origin origin = tabula::origin::top_left;
+        tabula::labels labels = tabula::labels::numeric;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
-
-        [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
-        {
-                return {.region = region, .notation = notation, .padding = padding};
-        }
 };
 
-// A board counted from the upper left, as most draughts rule books number it.
-[[nodiscard]] constexpr auto checker_board(int width, int height, tabula::coloring c = tabula::coloring::odd, tabula::origin o = tabula::origin::upper_L)
-        -> board
-{
-        return {.region = tabula::cheq(width, height, c, o)};
-}
+static_assert(tabula::board<board>);
 
-template<board B>
-using basic_board = tabula::basic_board<tabula::board(B)>;
+inline constexpr auto nano            = board{rect(4, 4)};
+inline constexpr auto micro           = board{rect(6, 6)};
+inline constexpr auto checkers        = board{rect(8, 8)};
+inline constexpr auto italian         = board{rect(8, 8), played::odd};
+inline constexpr auto portuguese      = board{rect(8, 8), played::odd, origin::bottom_right};
+inline constexpr auto russian         = board{.region = rect(8, 8), .labels = labels::algebraic};
+inline constexpr auto turkish         = board{.region = rect(8, 8), .played = played::all, .labels = labels::algebraic};
+inline constexpr auto international   = board{rect(10, 10)};
+inline constexpr auto spantsiretti    = board{rect(10, 8)};
+inline constexpr auto canadian        = board{rect(12, 12)};
+inline constexpr auto sri_lankan      = board{rect(12, 12), played::odd};
+inline constexpr auto dumm            = board{rect(14, 14)};
+inline constexpr auto mertens_cut_j10 = board{rect(10, 10) - "j10"};
+inline constexpr auto mertens_add_k9  = board{rect(10, 10) + "k9"};
 
-inline constexpr auto nano  = checker_board(4, 4);
-inline constexpr auto micro = checker_board(6, 6);
+// The international board embedded, named by width and height; Frisian also captures along files and ranks.
+inline constexpr auto embedded_11x10 = tabula::embedding(international, tabula::padded{.right = 1});
+inline constexpr auto embedded_13x10 = tabula::embedding(international, tabula::padded{.right = 3});
 
-inline constexpr auto checkers = checker_board(8, 8);
-inline constexpr auto italian  = checker_board(8, 8, tabula::coloring::even);
+static_assert(embedded_11x10.width() == 11 and embedded_11x10.height() == 10);
+static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
 
-// Portuguese and Spanish draughts colour the board as Italian does, numbered from White's lower right, right to left.
-inline constexpr auto portuguese = checker_board(8, 8, tabula::coloring::even, tabula::origin::lower_R);
-
-inline constexpr auto international = checker_board(10, 10);
-inline constexpr auto frisian       = board{.region = checker_board(10, 10).region, .padding = tabula::pad_right(3)};
-inline constexpr auto canadian      = checker_board(12, 12);
-inline constexpr auto sri_lankan    = checker_board(12, 12, tabula::coloring::even);
-inline constexpr auto dumm          = checker_board(14, 14);
-
-// Rectangular boards with W = H +/- 1 or W = H +/- 2 yield a winning endgame of 3 kings vs 1 king.
-inline constexpr auto spantsiretti = checker_board(10, 8);
-
-// The rectangular boards of Ktar, whose a1 is a light square.
 [[nodiscard]] constexpr auto ktar(int width, int height)
         -> board
 {
-        return checker_board(width, height, tabula::coloring::even);
+        return {rect(width, height), played::odd};
 }
 
-// Cutting square 5, which is j10, or adding k9 to the 10x10 board yields a winning endgame of 3 kings vs 1 king.
-inline constexpr auto mertens_cut_5   = board{.region = checker_board(10, 10).region - 5};
-inline constexpr auto mertens_cut_j10 = board{.region = checker_board(10, 10).region - "j10"};
-inline constexpr auto mertens_add_k9  = board{.region = checker_board(10, 10).region + "k9"};
-
-// Turkish draughts moves along files and ranks, so every square is playable and squares count from a1.
-inline constexpr auto turkish = tabula::board{.region = tabula::rect(8, 8), .padding = tabula::pad_right(1)};
+// International draughts with one played square cut, indexed by that square's number less one.
+inline constexpr auto international_sans = [] {
+        std::array<board, tabula::size(international)> result;
+        for (auto const n : std::views::iota(1UZ, result.size() + 1UZ)) {
+                result[n - 1UZ] = board{international.region - rect(tabula::from_numeric(international, n))};
+        }
+        return result;
+}();
 
 } // namespace games::draughts
 

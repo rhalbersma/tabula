@@ -6,94 +6,98 @@
 #ifndef TABULA_DIHEDRAL_HPP
 #define TABULA_DIHEDRAL_HPP
 
-#include <tabula/functional.hpp> // operator*, idem, flip, flop, swap
-#include <tabula/tuple.hpp>      // all_of
-#include <cstdint>               // uint8_t
-#include <tuple>                 // get, tuple
+#include <tabula/rect.hpp>   // rect
+#include <tabula/square.hpp> // square
+#include <tabula/vector.hpp> // vector
+#include <algorithm>         // min
+#include <array>             // array
+#include <cstdint>           // uint8_t
+#include <utility>           // to_underlying
 
 namespace tabula {
 
-// An element of D8 by name, in the order group::d8 lists them, so a board's origin is a value rather than a type.
-enum struct dihedral : std::uint8_t
+// The eight symmetries of a square grid: the rotations anticlockwise, then the mirrors.
+enum class dihedral : std::uint8_t
 {
         identity,
         rotate90,
         rotate180,
         rotate270,
-        mirror_diagonal,
-        mirror_vertical,
-        mirror_antidiagonal,
-        mirror_horizontal,
+        mirror_diagonal,     // a1-h8 stays
+        mirror_vertical,     // top and bottom swap
+        mirror_antidiagonal, // a8-h1 stays
+        mirror_horizontal,   // left and right swap
 };
 
-} // namespace tabula
-
-namespace tabula::group {
-
-inline constexpr auto d8 = std::tuple{
-        idem,               // e
-        swap * flip,        // a   : rotate 90 degrees anticlockwise
-        flop * flip,        // a^2 : rotate 180 degrees
-        swap * flop,        // a^3 : rotate 90 degrees clockwise
-        swap,               // b   : mirror diagonally
-        flip,               // ba  : mirror vertically
-        swap * flop * flip, // ba^2: mirror antidiagonally
-        flop,               // ba^3: mirror horizontally
-};
-
-inline constexpr auto d4c = std::tuple{
-        idem,        // e
-        flop * flip, // a^2 : rotate 180 degrees
-        flip,        // ba  : mirror vertically
-        flop,        // ba^3: mirror horizontally
-};
-
-inline constexpr auto c4 = std::tuple{
-        idem,        // e
-        swap * flip, // a   : rotate 90 degrees anticlockwise
-        flop * flip, // a^2 : rotate 180 degrees
-        swap * flop, // a^3 : rotate 90 degrees clockwise
-};
-
-inline constexpr auto d4o = std::tuple{
-        idem,               // e
-        flop * flip,        // a^2 : rotate 180 degrees
-        swap,               // b   : mirror diagonally
-        swap * flop * flip, // ba^2: mirror antidiagonally
-};
-
-inline constexpr auto d2v = std::tuple{
-        idem, // e
-        flip, // ba  : mirror vertically
-};
-
-inline constexpr auto d2h = std::tuple{
-        idem, // e
-        flop, // ba^3: mirror horizontally
-};
-
-inline constexpr auto d2r = std::tuple{
-        idem,        // e
-        flop * flip, // a^2 : rotate 180 degrees
-};
-
-inline constexpr auto c2d = std::tuple{
-        idem, // e
-        swap, // b   : mirror diagonally
-};
-
-inline constexpr auto c2a = std::tuple{
-        idem,               // e
-        swap * flop * flip, // ba^2: mirror antidiagonally
-};
-
-[[nodiscard]] constexpr auto is_invariant(auto X, auto G) noexcept
+[[nodiscard]] constexpr auto apply(dihedral d, vector v) noexcept
+        -> vector
 {
-        return all_of(G, [=](auto g) {
-                return g(X) == X;
-        });
+        // Each symmetry's matrix, row by row: the file then the rank it gives.
+        static constexpr auto matrices = std::array<std::array<int, 4>, 8>{
+                {
+                        {1, 0, 0, 1},   // identity
+                        {0, -1, 1, 0},  // rotate90
+                        {-1, 0, 0, -1}, // rotate180
+                        {0, 1, -1, 0},  // rotate270
+                        {0, 1, 1, 0},   // mirror_diagonal
+                        {1, 0, 0, -1},  // mirror_vertical
+                        {0, -1, -1, 0}, // mirror_antidiagonal
+                        {-1, 0, 0, 1},  // mirror_horizontal
+                },
+        };
+        auto const& [a, b, c, e] = matrices[std::to_underlying(d)];
+        return {.file = (a * v.file) + (b * v.rank), .rank = (c * v.file) + (e * v.rank)};
 }
 
-} // namespace tabula::group
+// Whether the symmetry turns files into ranks, so that a width becomes a height.
+[[nodiscard]] constexpr auto transposes(dihedral d) noexcept
+        -> bool
+{
+        return apply(d, vector{.file = 1, .rank = 0}).file == 0;
+}
+
+// The symmetry that applies rhs first and lhs second.
+[[nodiscard]] constexpr auto operator*(dihedral lhs, dihedral rhs) noexcept
+        -> dihedral
+{
+        auto const east  = vector{.file = 1, .rank = 0};
+        auto const north = vector{.file = 0, .rank = 1};
+        auto const image = [=](dihedral g) -> bool {
+                return apply(g, east) == apply(lhs, apply(rhs, east)) and apply(g, north) == apply(lhs, apply(rhs, north));
+        };
+        auto g = dihedral::identity;
+        while (not image(g)) {
+                g = static_cast<dihedral>(std::to_underlying(g) + 1);
+        }
+        return g;
+}
+
+[[nodiscard]] constexpr auto inverse(dihedral d) noexcept
+        -> dihedral
+{
+        return d == dihedral::rotate90 ? dihedral::rotate270 : d == dihedral::rotate270 ? dihedral::rotate90
+                                                                                        : d;
+}
+
+// The image of a rect, anchored at the same offset.
+[[nodiscard]] constexpr auto apply(dihedral d, rect bounds) noexcept
+        -> rect
+{
+        if (transposes(d)) {
+                bounds.extent = {.file = bounds.extent.rank, .rank = bounds.extent.file};
+        }
+        return bounds;
+}
+
+// The image of a square of bounds, within the image of bounds.
+[[nodiscard]] constexpr auto apply(dihedral d, rect bounds, square s) noexcept
+        -> square
+{
+        auto const corner = apply(d, bounds.extent - vector{.file = 1, .rank = 1});
+        auto const shift  = vector{.file = std::min(corner.file, 0), .rank = std::min(corner.rank, 0)};
+        return bounds.offset + (apply(d, s - bounds.offset) - shift);
+}
+
+} // namespace tabula
 
 #endif // TABULA_DIHEDRAL_HPP
