@@ -243,6 +243,25 @@ played squares, every other one, and an orthogonal line is reached only by the t
 over unchanged. The edge masks above are lines too: for a step east, `edge<E, compass::E, 1>` is the last file.
 Their reach widens with the step, as a knight's leap east masks the last two files.
 
+**Meaning in the board's frame, lookup by index.** What a table means is fixed in the board's frame: a direction is a
+compass point or a vector of the board, and a rank is a rank of the board. Where it is stored is the embedding's: each
+table has one entry per index, and is looked up by `index<E>`, the key an engine already holds after taking a square
+out of a bitboard with `countr_zero` or reading one from a mailbox. A `square` overload converts with `index(sq)` and
+looks up the same entry; it is for setup and tests, and costs nothing in a constant expression.
+
+```cpp
+template<embedding E, auto D> constexpr auto ray(index<E> i) -> bitboard<E>;           // the engine's lookup
+template<embedding E, auto D> constexpr auto ray(square sq) -> bitboard<E>;            // ray<E, D>(index<E>(sq))
+template<embedding E>         constexpr auto rank(int r) -> bitboard<E>;               // a rank of the board
+template<embedding E>         constexpr auto rank_of(index<E> i) -> bitboard<E>;       // the rank through an index
+```
+
+The board-frame meaning is what keeps the tables right under every adaptor: under `least` an 11x10 board is
+transposed, and `rank<E>(r)` is a column of the embedding, yet the caller writes the same rank and gets the same
+squares. The two frames meet only inside the table's construction, which goes through `index` and `operator[]` once
+per entry at compile time. A table over a padded embedding has entries for the padding indices too, empty sets, so a
+lookup needs no bounds check; whether to store them or to offset by the first valid index is a measurement.
+
 ## 9. Zones
 
 A zone is a set of squares a rule singles out: the promotion ranks, the squares a side sets up on, the shogi ranks a
