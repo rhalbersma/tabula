@@ -4,6 +4,31 @@ Each release of tabula, newest first. A version is a tag `vX.Y.Z` matching `proj
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.2.0 (unreleased)
+
+Embeddings read in the board's frame, and an optional bitboard over xstd-bits. The representation layer is designed in
+[doc/representations.md](doc/representations.md).
+
+### Embeddings
+
+- An embedding records its `orientation` and keeps the board's own by default; `least(board, padded)` picks the
+  orientation with the fewest bits. Directions, ranks and squares stay in the board's frame whatever the orientation.
+- `E[sq]` gives a played square's index and `E[i]` the square at an index, both unchecked; `at` throws
+  `std::out_of_range`, and `contains` is total. Holes and padding have coordinates but are not squares.
+- `tabula::index<E>` is a strong index, explicit from `std::size_t` and from `square` and back.
+- `step<D, N>` moves a square or an index `N` steps along compass direction `D`.
+- `symmetries(board)` lists the dihedral elements that map the board onto itself.
+- `index(board, sq)` is renamed `ordinal(board, sq)`.
+- The checkers and Italian embeddings differ, as each keeps its own orientation.
+
+### Bitboards
+
+- `tabula::bitboard`, an optional target that `TABULA_BITBOARD` turns on, stores squares as an xstd-bits fixed set
+  indexed by the embedding: one block up to 64 bits, an array of 64-bit words beyond.
+- `step<D, N>` on a bitboard is one shift, masked only where the padding cannot absorb the wrap; `fill`, `ray`,
+  `nearest` and `farthest` build on it.
+- `squares<E>()`, `squares<E>(rect)`, `rank<E>` and `file<E>` give a board's squares, a zone, a rank and a file.
+
 ## 0.1.0 (2026-12-09)
 
 The first release: board-game geometry as values. A board is a plain struct, such as a 10x10 draughts board or a

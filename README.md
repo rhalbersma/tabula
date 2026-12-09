@@ -49,11 +49,13 @@ target_link_libraries(my_target PRIVATE tabula::tabula)
 
 The target publishes the public headers and requires C++23. You can include individual headers directly, such as `<tabula/board.hpp>` or `<tabula/region.hpp>`.
 
+Bitboards come in a second target, `tabula::bitboard`, which adds `<tabula/bitboard.hpp>` and brings in [xstd-bits](https://github.com/rhalbersma/xstd-bits). A consumer turns it on with `-DTABULA_BITBOARD=ON`, or sets `TABULA_BITBOARD` before `FetchContent_MakeAvailable`; it is on by default only when tabula is the top-level project.
+
 None of this needs tabula's own test suite, which only matters when working on the library itself; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and run it.
 
 ## Requirements
 
-Using tabula requires a conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compiler and CMake 3.28 or later. Beyond those, nothing: the library is header-only, depends on no third-party code, and links against nothing, so adding it to a project adds no transitive requirements of its own. It is expected to work with any compiler that implements the C++23 features it uses.
+Using tabula requires a conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compiler and CMake 3.28 or later. Beyond those, nothing: the library is header-only, depends on no third-party code, and links against nothing, so adding it to a project adds no transitive requirements of its own. The optional `tabula::bitboard` target is the one exception, and depends on xstd-bits. It is expected to work with any compiler that implements the C++23 features it uses.
 
 Running tabula's own test suite does have dependencies, which consumers never build. They are listed in [CONTRIBUTING.md](CONTRIBUTING.md).
 
