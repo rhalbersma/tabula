@@ -27,7 +27,7 @@ include(FetchContent)
 FetchContent_Declare(
     tabula
     GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-    GIT_TAG main # or a release tag
+    GIT_TAG v0.1.0 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(tabula)
 target_link_libraries(my_target PRIVATE tabula::tabula)
