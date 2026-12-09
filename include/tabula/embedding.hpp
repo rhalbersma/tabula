@@ -34,7 +34,7 @@ struct embedding
         tabula::played played        = tabula::played::all;
         tabula::padded padded        = {};
         tabula::dihedral orientation = tabula::dihedral::identity;
-        tabula::rect placed          = {}; // the board's bounds under the orientation, kept so that no lookup turns them again
+        tabula::rect placed; // the board's bounds under the orientation, kept so that no lookup turns them again
 
         // A board's squares placed under the orientation, with the padding around the placed grid.
         constexpr embedding(tabula::region r, tabula::played p, tabula::padded pad, tabula::dihedral d = tabula::dihedral::identity)

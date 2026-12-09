@@ -37,7 +37,7 @@ template<embedding E>
 
 // The board's squares within a zone, such as a promotion rank or the squares a side sets up on.
 template<embedding E>
-[[nodiscard]] constexpr auto squares(rect zone) noexcept
+[[nodiscard]] constexpr auto squares(rect zone)
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
@@ -51,7 +51,7 @@ template<embedding E>
 
 // The board's squares on one rank, numbered as the board numbers its squares.
 template<embedding E>
-[[nodiscard]] constexpr auto rank(int r) noexcept
+[[nodiscard]] constexpr auto rank(int r)
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
@@ -65,7 +65,7 @@ template<embedding E>
 
 // The board's squares on one file, numbered as the board numbers its squares.
 template<embedding E>
-[[nodiscard]] constexpr auto file(int f) noexcept
+[[nodiscard]] constexpr auto file(int f)
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
@@ -120,7 +120,7 @@ template<compass D, embedding E>
 // The nearest member along D, of a set that is not empty.
 template<compass D, bitboard_type B>
 [[nodiscard]] constexpr auto nearest(B const& b) noexcept
-        -> typename B::key_type
+        -> B::key_type
 {
         return detail::embedding_of<B>.stride(D) > 0 ? b.front() : b.back();
 }
@@ -128,7 +128,7 @@ template<compass D, bitboard_type B>
 // The farthest member along D, of a set that is not empty.
 template<compass D, bitboard_type B>
 [[nodiscard]] constexpr auto farthest(B const& b) noexcept
-        -> typename B::key_type
+        -> B::key_type
 {
         return detail::embedding_of<B>.stride(D) > 0 ? b.back() : b.front();
 }

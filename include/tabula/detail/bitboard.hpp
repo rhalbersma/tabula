@@ -14,11 +14,11 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
-#include <algorithm>                               // min
+#include <algorithm>                               // any_of, min
 #include <array>                                   // array
 #include <cstddef>                                 // ptrdiff_t, size_t
 #include <limits>                                  // numeric_limits
-#include <ranges>                                  // iota
+#include <ranges>                                  // iota, range_value_t
 
 namespace tabula::detail {
 
@@ -66,7 +66,7 @@ struct index_embedding<index<E>>
 };
 
 template<class B>
-inline constexpr auto embedding_of = index_embedding<typename B::key_type>::value;
+inline constexpr auto embedding_of = index_embedding<std::ranges::range_value_t<B>>::value;
 
 template<embedding E>
 inline constexpr auto square_set = [] -> bitboard<E> {
@@ -82,7 +82,9 @@ inline constexpr auto square_set = [] -> bitboard<E> {
 
 // The squares whose N steps along D stay on the board.
 template<embedding E, compass D, int N>
-inline constexpr auto stays = [] -> bitboard<E> {
+[[nodiscard]] constexpr auto make_stays()
+        -> bitboard<E>
+{
         auto set = bitboard<E>{};
         for (index<E> const i : square_set<E>) {
                 if (E.contains(static_cast<square>(i) + (N * E.direction(D)))) {
@@ -90,25 +92,33 @@ inline constexpr auto stays = [] -> bitboard<E> {
                 }
         }
         return set;
-}();
+}
+
+template<embedding E, compass D, int N>
+inline constexpr auto stays = make_stays<E, D, N>();
 
 // Whether N strides along D carry a square onto another square than the one N steps reach, wrapping past an edge.
 template<embedding E, compass D, int N>
-inline constexpr auto wraps = [] -> bool {
+[[nodiscard]] constexpr auto make_wraps() noexcept
+        -> bool
+{
         constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
-        for (index<E> const i : square_set<E>) {
+        return std::ranges::any_of(square_set<E>, [](index<E> i) -> bool {
                 auto const landing = static_cast<std::ptrdiff_t>(static_cast<std::size_t>(i)) + stride;
-                if (not stays<E, D, N>.contains(i) and landing >= 0 and E.contains(static_cast<std::size_t>(landing))) {
-                        return true;
-                }
-        }
-        return false;
-}();
+                return not stays<E, D, N>.contains(i) and landing >= 0 and E.contains(static_cast<std::size_t>(landing));
+        });
+}
+
+template<embedding E, compass D, int N>
+inline constexpr auto wraps = make_wraps<E, D, N>();
+
+template<embedding E>
+using ray_set_table = std::array<std::array<bitboard<E>, E.valid_size()>, compass_points>;
 
 // The squares each ray passes, nearest first, by direction and then by bit.
 template<embedding E>
-inline constexpr auto ray_sets = [] {
-        auto table = std::array<std::array<bitboard<E>, E.valid_size()>, compass_points>{};
+inline constexpr auto ray_sets = [] -> ray_set_table<E> {
+        auto table = ray_set_table<E>{};
         for (auto const d : std::views::iota(0UZ, compass_points)) {
                 for (index<E> const i : square_set<E>) {
                         auto& set = table[d][static_cast<std::size_t>(i) - first_index<E>];

@@ -111,9 +111,10 @@ struct std::formatter<tabula::embedding>
                                 cells[placed.index(e.oriented(sq))] = std::to_string(e[sq]);
                         }
                 }
-                for (auto const rank : std::views::iota(0, placed.height()) | std::views::reverse) {
-                        for (auto const file : std::views::iota(0, placed.width())) {
-                                std::format_to(ctx.out(), "{:>4}", cells[static_cast<std::size_t>(file + (rank * placed.width()))]);
+                auto const width = static_cast<std::size_t>(placed.width());
+                for (auto const rank : std::views::iota(0UZ, static_cast<std::size_t>(placed.height())) | std::views::reverse) {
+                        for (auto const file : std::views::iota(0UZ, width)) {
+                                std::format_to(ctx.out(), "{:>4}", cells[file + (rank * width)]);
                         }
                         std::format_to(ctx.out(), "\n");
                 }

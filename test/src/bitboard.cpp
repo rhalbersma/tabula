@@ -15,7 +15,7 @@
 #include <tabula/rect.hpp>             // rect
 #include <tabula/square.hpp>           // operator+, square
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <cstddef>                     // size_t
+#include <algorithm>                   // all_of
 
 using namespace tabula;
 using namespace games;
@@ -32,28 +32,25 @@ constexpr auto single(square sq)
 
 // Stepping one square as a set lands on the square N steps reach, or on no square at all past the edge.
 template<embedding E, compass D, int N>
-constexpr auto steps_as_squares() noexcept
+constexpr auto steps_as_squares()
 {
-        for (tabula::index<E> const i : squares<E>()) {
+        return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
                 auto const from = static_cast<square>(i);
                 auto const to   = from + (N * E.direction(D));
                 auto const set  = step<D, N>(single<E>(from)) & squares<E>();
-                if (E.contains(to) ? set != single<E>(to) : not set.empty()) {
-                        return false;
-                }
-        }
-        return true;
+                return E.contains(to) ? set == single<E>(to) : set.empty();
+        });
 }
 
 template<embedding E, compass D>
-constexpr auto steps_along() noexcept
+constexpr auto steps_along()
 {
         return steps_as_squares<E, D, 1>() and steps_as_squares<E, D, 2>() and steps_as_squares<E, D, -1>() and steps_as_squares<E, D, -2>();
 }
 
 // One assertion per direction keeps each sweep within Clang's constant evaluation step limit.
 template<embedding E>
-constexpr auto steps_everywhere() noexcept
+constexpr auto steps_everywhere()
 {
         static_assert(steps_along<E, compass::N>());
         static_assert(steps_along<E, compass::NE>());
@@ -64,18 +61,15 @@ constexpr auto steps_everywhere() noexcept
 
 // A ray is the fill from the first step through an empty board.
 template<embedding E, compass D>
-constexpr auto rays_are_fills() noexcept
+constexpr auto rays_are_fills()
 {
-        for (tabula::index<E> const i : squares<E>()) {
-                if (ray<D>(i) != fill<D>(step<D>(single<E>(static_cast<square>(i))) & squares<E>(), squares<E>())) {
-                        return false;
-                }
-        }
-        return true;
+        return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
+                return ray<D>(i) == fill<D>(step<D>(single<E>(static_cast<square>(i))) & squares<E>(), squares<E>());
+        });
 }
 
 template<embedding E>
-constexpr auto rays_everywhere() noexcept
+constexpr auto rays_everywhere()
 {
         static_assert(rays_are_fills<E, compass::NE>() and rays_are_fills<E, compass::NW>());
         static_assert(rays_are_fills<E, compass::SE>() and rays_are_fills<E, compass::SW>());

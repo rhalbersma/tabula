@@ -14,6 +14,7 @@
 #include <tabula/square.hpp>           // square
 #include <tabula/step.hpp>             // step
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <algorithm>                   // all_of
 #include <cstddef>                     // size_t
 #include <ranges>                      // iota
 
@@ -27,13 +28,11 @@ template<embedding E, compass D, int N>
 constexpr auto agrees() noexcept
 {
         auto const bounds = E.region.bounding_rect();
-        for (auto const n : std::views::iota(0UZ, bounds.size())) {
+        return std::ranges::all_of(std::views::iota(0UZ, bounds.size()), [&](std::size_t n) noexcept -> bool {
                 auto const sq = bounds[n];
-                if (auto const to = step<D, N>(E, sq); E.contains(sq) and E.contains(to) and step<D, N>(tabula::index<E>(sq)) != tabula::index<E>(to)) {
-                        return false;
-                }
-        }
-        return true;
+                auto const to = step<D, N>(E, sq);
+                return not(E.contains(sq) and E.contains(to)) or step<D, N>(tabula::index<E>(sq)) == tabula::index<E>(to);
+        });
 }
 
 template<embedding E>

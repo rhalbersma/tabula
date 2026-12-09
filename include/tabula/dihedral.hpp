@@ -29,11 +29,13 @@ enum class dihedral : std::uint8_t
         mirror_horizontal,   // left and right swap
 };
 
+inline constexpr auto dihedral_elements = 8UZ;
+
 [[nodiscard]] constexpr auto apply(dihedral d, vector v) noexcept
         -> vector
 {
         // Each symmetry's matrix, row by row: the file then the rank it gives.
-        static constexpr auto matrices = std::array<std::array<int, 4>, 8>{
+        static constexpr auto matrices = std::array<std::array<int, 4>, dihedral_elements>{
                 {
                         {1, 0, 0, 1},   // identity
                         {0, -1, 1, 0},  // rotate90

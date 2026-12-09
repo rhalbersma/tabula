@@ -15,7 +15,7 @@
 #include <tabula/rect.hpp>             // rect
 #include <tabula/square.hpp>           // operator+, square
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
-#include <algorithm>                   // none_of
+#include <algorithm>                   // all_of, none_of
 #include <array>                       // array
 #include <cstddef>                     // ptrdiff_t, size_t
 #include <cstdint>                     // uint64_t
@@ -58,12 +58,7 @@ constexpr auto round_trips(embedding const& e)
                         return false;
                 }
         }
-        for (auto const i : std::views::iota(0UZ, e.size())) {
-                if (e[e[i]] != i or e.contains(i) != e.contains(e[i])) {
-                        return false;
-                }
-        }
-        return true;
+        return std::ranges::all_of(std::views::iota(0UZ, e.size()), [&](std::size_t i) noexcept -> bool { return e[e[i]] == i and e.contains(i) == e.contains(e[i]); });
 }
 
 BOOST_AUTO_TEST_CASE(TheBoardKeepsItsOwnOrientation)
@@ -175,6 +170,11 @@ BOOST_AUTO_TEST_CASE(AtChecksWhatOperatorBracketsAssumes)
         BOOST_CHECK_THROW(static_cast<void>(e.at(from_algebraic("a2"))), std::out_of_range);
         BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 11, .rank = 0})), std::out_of_range);
         BOOST_CHECK_THROW(static_cast<void>(e.at(e.size())), std::out_of_range);
+}
+
+BOOST_AUTO_TEST_CASE(AtAgreesWithOperatorBracketsWhereBothAnswer)
+{
+        constexpr auto e = draughts::embedded_11x10;
         BOOST_CHECK_EQUAL(e.at(from_algebraic("b2")), e[from_algebraic("b2")]);
         BOOST_CHECK(e.at(e.size() - 1) == e[e.size() - 1]);
         BOOST_CHECK(not e.contains(from_algebraic("a2")) and not e.contains(e.size()));

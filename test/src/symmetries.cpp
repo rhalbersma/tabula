@@ -7,7 +7,6 @@
 #include <games/draughts.hpp>       // board, international, italian, mertens_cut_j10
 #include <games/stratego.hpp>       // classic
 #include <tabula/dihedral.hpp>      // dihedral
-#include <tabula/played.hpp>        // played
 #include <tabula/rect.hpp>          // rect
 #include <tabula/symmetries.hpp>    // symmetries
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
