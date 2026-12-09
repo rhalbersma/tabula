@@ -313,8 +313,9 @@ under the same symmetry, and need no helper of their own.
 - each adaptor keeps what section 4 says it keeps.
 - `rank`, `file`, `diagonal` and `antidiagonal` through a square equal its two opposite rays and the square;
 - `between(a, b)` and `between(b, a)` agree, and are empty for neighbours and for squares on no common line;
-- each zone of the chess, draughts, shogi and xiangqi fixtures lifts to the set its rule expects, the draughts setup
-  zones to 20 squares a side, and the second side's zone is the first's image under the game's symmetry.
+- each zone of the chess, draughts and shogi fixtures, and of a xiangqi fixture to add, lifts to the set its rule
+  expects, the draughts setup zones to 20 squares a side, and the second side's zone is the first's image under the
+  game's symmetry.
 
 **dctl's perft matrix.** Perft counts do not depend on representation, so every representation must reproduce the
 published counts. The baseline is dctl's default: bitboards, `least`, the `bwk` encoding, copy-make. Each axis then
