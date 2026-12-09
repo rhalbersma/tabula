@@ -8,7 +8,6 @@
 
 #include <tabula/board.hpp>        // board, contains
 #include <tabula/detail/label.hpp> // is_label_spec, label
-#include <tabula/dihedral.hpp>     // apply
 #include <tabula/embedding.hpp>    // embedding
 #include <tabula/labelled.hpp>     // labelled
 #include <tabula/square.hpp>       // square

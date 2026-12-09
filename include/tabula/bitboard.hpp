@@ -120,7 +120,7 @@ template<compass D, embedding E>
 // The nearest member along D, of a set that is not empty.
 template<compass D, bitboard_type B>
 [[nodiscard]] constexpr auto nearest(B const& b) noexcept
-        -> B::key_type
+        -> index<detail::embedding_of<B>>
 {
         return detail::embedding_of<B>.stride(D) > 0 ? b.front() : b.back();
 }
@@ -128,7 +128,7 @@ template<compass D, bitboard_type B>
 // The farthest member along D, of a set that is not empty.
 template<compass D, bitboard_type B>
 [[nodiscard]] constexpr auto farthest(B const& b) noexcept
-        -> B::key_type
+        -> index<detail::embedding_of<B>>
 {
         return detail::embedding_of<B>.stride(D) > 0 ? b.back() : b.front();
 }

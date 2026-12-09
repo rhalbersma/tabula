@@ -27,3 +27,10 @@ jobs:
       # matches them against the compile database's absolute paths.
       self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
       sources_regex: ${{ github.workspace }}/test/src/.*
+      # The per-header pass compiles each public header standalone, so the bitboards' xstd dependencies (FetchContent) and Boost (vcpkg) must be named; an absent directory is skipped.
+      adapted_dirs: >-
+        build/_deps/xstd-ints-src/include
+        build/_deps/xstd-misc-src/include
+        build/_deps/xstd-bits-src/include
+        vcpkg_installed/x64-linux/include
+        build/vcpkg_installed/x64-linux/include

@@ -9,9 +9,7 @@
 #include <tabula/board.hpp>       // board
 #include <tabula/detail/grid.hpp> // apply, grid
 #include <tabula/dihedral.hpp>    // apply, dihedral, dihedral_elements
-#include <tabula/region.hpp>      // apply
 #include <array>                  // array
-#include <cstddef>                // size_t
 #include <ranges>                 // iota
 
 namespace tabula {
