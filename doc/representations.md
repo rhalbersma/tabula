@@ -101,15 +101,23 @@ the board's squares is a separate question. Access follows the standard library'
 | Member | Domain | Off the domain |
 | :-- | :-- | :-- |
 | `E[i]` | every `i < size()`: the place's coordinates, in the board's frame | a precondition, unchecked |
-| `E.at(i)` | the same | throws `std::out_of_range` |
-| `E.index(sq)` | every place of the padded grid | a precondition, unchecked |
+| `E[sq]` | every place of the padded grid of the colour played: its index | a precondition, unchecked |
+| `E.at(i)`, `E.at(sq)` | the same as `[]` | throws `std::out_of_range` |
 | `E.contains(sq)`, `E.contains(i)` | everything | total: whether the place is one of the board's squares |
+
+`index<E>` and `square` are distinct types, so one `operator[]` reads both ways, as the two halves of one bijection
+between indices and the grid's played places.
 
 A place that is not a square has coordinates all the same. A border place is just off the board, at file −1 or one past
 the last; a hole in the region, such as a lake in Stratego, is the square the region cuts out. Both answer `false` to
 `contains`, and both are walls to every operation below: steps and rays are anded with `squares<E>`, and a mailbox
-holds its sentinel there. Holes and borders are one case. On a chequer, an index stands for the played place of its
-pair.
+holds its sentinel there. Holes and borders are one case.
+
+**A place of the colour not played has no index.** On a chequer an index counts two places, and stands for the played
+one. `E[a2]` on a draughts board, whose a2 is light, is outside the domain of `[]`: it is not a missing square, like a
+lake, but a place the embedding never numbered, and the index arithmetic would alias it onto the place it shares an index with. So
+`E[a2]` is a precondition, `E.at(a2)` throws, and `E.contains(a2)` is `false`. Converting `E[i]` back always gives a
+played place, so `E[E[i]] == i` for every index and `E[E[sq]] == sq` for every played place.
 
 As with the standard library, a precondition that fails in a constant expression does not compile, and a hardened
 build may check it at run time.
@@ -205,7 +213,7 @@ public:
 ```
 
 The type carries the embedding, so an index of one board cannot key a table or a mailbox of another, and a lookup by
-square or by number fails to compile until it is converted on purpose. `E.index(sq)` returns an `index<E>` and
+square or by number fails to compile until it is converted on purpose. `E[sq]` returns an `index<E>` and
 `E[i]` takes one. There is no arithmetic: an index moves only by `step`, which knows the stride and the edge. Iterating
 a `bitboard<E>` yields `index<E>`, so the wrap from `countr_zero` happens once, inside the container, and an engine's
 own loops never spell `index<E>(n)`; the explicit constructor is for tests, serialization and the containers
@@ -299,7 +307,7 @@ Their reach widens with the step, as a knight's leap east masks the last two fil
 **Meaning in the board's frame, lookup by index.** What a table means is fixed in the board's frame: a direction is a
 compass point or a vector of the board, and a rank is a rank of the board. Where it is stored is the embedding's: each
 table has one entry per index, and is looked up by `index<E>`, the key an engine already holds after taking a square
-out of a bitboard with `countr_zero` or reading one from a mailbox. A `square` overload converts with `index(sq)` and
+out of a bitboard with `countr_zero` or reading one from a mailbox. A `square` overload converts with `E[sq]` and
 looks up the same entry; it is for setup and tests, and costs nothing in a constant expression.
 
 ```cpp
@@ -408,7 +416,8 @@ varies one value at a time from the baseline, on a few positions at modest depth
 - A chequer with an even padded width is accepted, with strides by row parity.
 - Strides, rays and steps are in the board's frame; `to_embedded` and `from_embedded` reduce to `index` and
   `operator[]`.
-- `operator[]` is total over the grid and unchecked; `at` checks and throws; `contains` is total.
+- `operator[]` reads both ways, index to place over the whole grid and played place to index, unchecked; `at` checks
+  and throws; `contains` is total. `index(sq)` becomes `E[sq]`.
 - New: `orient`, `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, the lines `rank`, `file`, `diagonal`,
   `antidiagonal`, `line` and `between`, `squares` of a region and of a colour, `convert`, `bitboard`, `mailbox`.
 - `index<E>`, a strong index type explicit from `std::size_t`, keys the embedding's tables and containers.
