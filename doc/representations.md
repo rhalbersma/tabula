@@ -1,0 +1,282 @@
+# Board representations
+
+Status: design, for review. Nothing here is implemented yet; it describes tabula v0.2.0.
+
+tabula describes a board as a value: its region, the colour it is played on, the corner it is numbered from and its
+labels. This document extends that with what an engine builds on the board: a layout of the squares in memory, and the
+operations that move pieces across it. The aim is that every representation chess and draughts programs use, arrays or
+bitboards, padded or not, is one template argument away, and that a move generator written once runs over all of them.
+
+## Contents
+
+1. [Scope](#1-scope)
+2. [Layers and dependencies](#2-layers-and-dependencies)
+3. [Embeddings](#3-embeddings)
+4. [Adaptors: `least`, `align` and `unique`](#4-adaptors-least-align-and-unique)
+5. [Directions and vectors](#5-directions-and-vectors)
+6. [Containers: `bitboard` and `mailbox`](#6-containers-bitboard-and-mailbox)
+7. [`step`](#7-step)
+8. [Rays, `fill` and edge masks](#8-rays-fill-and-edge-masks)
+9. [What stays with the engine](#9-what-stays-with-the-engine)
+10. [Acceptance tests](#10-acceptance-tests)
+11. [Changes from v0.1.0](#11-changes-from-v010)
+12. [Open questions](#12-open-questions)
+
+## 1. Scope
+
+Two schools of board representation share one idea. An array engine stores a piece code per square; a bitboard engine
+stores one set of squares per piece kind. Both lay the board out as a padded grid numbered in a line, and both move a
+piece by adding a stride to its index: an array engine to one index, a bitboard engine to every member of a set at once,
+as a shift. A W×H array of P-bit codes and P sets of W×H bits are the same data transposed.
+
+tabula owns what the two schools share: the layout, the strides, the edge handling, and the containers that hold
+squares. The engine owns what a piece is, how a position is stored, how a move is applied, and the rules.
+
+The clients in view:
+
+- **dctl**, draughts: bitboards today, with five piece encodings in `state/position/`; an array generator and other
+  embeddings are wanted for cross-checking perft.
+- **egdb-draughts**, endgame databases over dctl's boards.
+- **A chess-variants library**: boards of many shapes (8x8, Capablanca 10x8, Grand 10x10, shogi 9x9, xiangqi 9x10),
+  leapers and riders beside the sliding pieces, and regions such as promotion zones, a palace or a river.
+
+Square grids only: hexagonal boards are out of scope.
+
+## 2. Layers and dependencies
+
+| Layer | Headers | Depends on |
+| :-- | :-- | :-- |
+| Geometry | `square`, `vector`, `compass`, `rect`, `region`, `dihedral`, `played`, `origin`, `labels`, `board` | the standard library |
+| Embedding | `embedding`, `padded`, the adaptors, `stride`, `ray` | geometry |
+| Containers | `mailbox` | embedding |
+| | `bitboard` | embedding, xstd-bits |
+
+An array engine that includes the geometry, the embedding and `mailbox` never sees xstd-bits. To keep that true for the
+build as well as the headers, `bitboard` is a second CMake target, `tabula::bitboard`, which links xstd-bits; the
+`tabula::tabula` target keeps no dependency at all. tabula then follows xstd-bits in the release order, as xstd-bits
+follows xstd-ints and xstd-misc.
+
+## 3. Embeddings
+
+```cpp
+struct embedding
+{
+        tabula::region region;
+        tabula::played played;
+        tabula::padded padded;
+
+        template<board B>
+        constexpr explicit embedding(B const& b, tabula::padded pad = {});  // the board in its own orientation
+};
+```
+
+An embedding is the board placed in a grid of `width()` by `height()` places, `padded` adding columns and rows around
+it, and numbered rank by rank from the bottom left. On a chequer only the played places are numbered, so each index
+counts two places of a rank.
+
+**The board's own orientation is the default.** v0.1.0 rotated every board to the orientation spanning the fewest bits;
+that is a bitboard engine's concern and moves to the `least` adaptor. Whatever the orientation, an embedding answers in
+the board's frame: squares go in and come out in the board's coordinates, and directions are the board's.
+
+**Strides are a table by row parity.** v0.1.0 rejected a chequer whose padded width is even, because its diagonal
+strides alternate from rank to rank. Those layouts are what 32-bit checkers programs use, so v0.2.0 accepts them and
+reports the stride of a step from each row parity:
+
+```cpp
+[[nodiscard]] constexpr auto stride(compass d, std::size_t parity) const noexcept -> std::ptrdiff_t;
+[[nodiscard]] constexpr auto has_uniform_strides() const noexcept -> bool;  // stride(d, 0) == stride(d, 1) for every d
+```
+
+On a uniform embedding the parity argument makes no difference and the code that would split on it is never
+instantiated.
+
+**Indices.** `size()` counts the places of the padded grid, sentinels included; `valid_size()` the span from the lowest
+square's index to the highest's. `index(sq)` and `operator[](index)` convert between the board's squares and indices.
+
+### Examples
+
+Spans are given in the board's own orientation, then under `least`.
+
+| Board | Padding | Grid | Indices | Strides | Used by |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| 10x10 chequer | 1 right | 11x10 | span 55, 54 | uniform | dctl's international boards |
+| 10x10 chequer | 3 right | 13x10 | span 64, 63 | uniform | Frisian, whose orthogonal captures need two columns |
+| 8x8 chequer | 1 right | 9x8 | span 36, 35 | uniform | checkers in 35 bits |
+| 8x8 chequer | none | 8x8 | 32 | by row parity | checkers in 32 bits |
+| 8x8 | none | 8x8 | 64 | uniform | chess bitboards |
+| 8x8 | 1 each side, 2 above and below | 10x12 | 120 | uniform | chess mailbox |
+| 8x8 | 7 right | 15x8 | 120 | uniform | chess, difference-unique |
+| 8x8 | 8 right | 16x8 | 128 | uniform | 0x88 |
+| 10x10 chequer | 9 right | 19x10 | 95 | uniform | draughts, difference-unique |
+
+## 4. Adaptors: `least`, `align` and `unique`
+
+As xstd-bits' `bit_least` and `bit_align` adapt a container to a property, these adapt an embedding. Embeddings are
+values, so the adaptors are `constexpr` functions from embedding to embedding.
+
+| Adaptor | Effect | Keeps |
+| :-- | :-- | :-- |
+| `least(e)` | the orientation, among the eight, that spans the fewest bits | the padding, and whether strides are uniform |
+| `unique(e)` | widens the padding until the grid is `2·width − 1` places wide, so that the difference of two indices names one vector | the orientation |
+| `align(e)` | widens the padding until a row is a power of two wide, so that file and rank are a mask and a shift | the orientation |
+
+`least` never trades a uniform layout for a smaller split one: the 35-bit checkers layout stays 35 bits. Uniformity is
+the engine's choice, made through the padding.
+
+They compose, and the order matters, since `least` can transpose the board: `align(least(e))` aligns the rows of the
+orientation `least` chose. 0x88 is `align(unique(embedding(chess, {})))`.
+
+## 5. Directions and vectors
+
+A step is along a `compass` point or along a constant `vector`, both in the board's frame:
+
+- `compass` names the eight neighbours. On a chequer the orthogonal points step two places, to the next played square.
+- A `vector` names a leap: `{1, 2}` for a knight, `{1, 3}` for a camel. Its stride is `df + dr·W` on a uniform
+  embedding, and by row parity on a split one.
+
+The embedding turns either into a stride in its own layout, through its orientation, at compile time. An engine that
+chose `least` still writes `step<compass::N>` for the direction towards the top of the board as numbered.
+
+## 6. Containers: `bitboard` and `mailbox`
+
+```cpp
+template<embedding E, class Block = /* the narrowest block that holds E's span, aligned to whole blocks */>
+class bitboard;        // a set of E's squares: xstd::bit_fixed_set over E's indices, trimmed to valid_size()
+
+template<embedding E, class T>
+class mailbox;         // one T per index of E; padding places hold a sentinel from construction
+```
+
+`bitboard` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>`, the set of all
+the board's squares. Trimming to `valid_size()` subtracts a constant from every index, so strides are the same in both
+spaces.
+
+`mailbox` is an array: a slot per index, padding slots holding a sentinel the engine gives with `T`'s type. Reading
+past the board on a padded embedding reads the sentinel without a bounds check.
+
+Both are regular values, cheap to copy where the engine copies (copy-make) and cheap to change in place where it
+undoes (make/undo). A position is the engine's struct of either.
+
+## 7. `step`
+
+```cpp
+template<auto D, int N = 1> constexpr auto step(square sq) -> square;                    // geometry
+template<auto D, int N = 1> constexpr auto step(index<E> i) -> index<E>;                 // array engines
+template<auto D, int N = 1> constexpr auto step(bitboard<E> b) -> bitboard<E>;           // bitboard engines
+```
+
+`D` is a `compass` point or a `vector`; `N` counts steps and may be negative. All three are one operation: add
+`N·stride` to an index, or to every index of a set, which is a shift by `N·stride`.
+
+How the edge is guarded depends on the embedding and the step, and is chosen at compile time:
+
+| Embedding and step | Step off the board | `step` on a set compiles to |
+| :-- | :-- | :-- |
+| Uniform, the step's file reach within the padding | lands on padding | one shift |
+| Uniform, the step's file reach beyond the padding | would wrap onto a square | one shift, after masking the squares whose step leaves the board; none for a step along a file |
+| Chequer of even width | would wrap onto a square | for N odd, two masked shifts by row parity and an or; for N even the stride is uniform again |
+
+A row's right padding is the next row's left padding, so the reach that matters is the padding's total width: one
+column absorbs a diagonal step, two a knight's leap. An unpadded embedding has reach zero, and masks every step with a
+file component. The choice is per step: on 10x12 a knight's leap is one shift, on 8x8 it is masked.
+
+The guarantees:
+
+- **The set rule.** `step<D, N>(b) & squares<E>` is exactly the set of squares `N` steps along `D` from a member of `b`.
+  A padded result may carry padding bits; any intersection with a set built from the board removes them.
+- **The index rule.** `contains(E, step<D, N>(i))` holds exactly when the step stays on the board. On a padded or
+  aligned embedding the result is a sentinel place; on an unpadded one it is a reserved index outside the board.
+- **Agreement.** Every level agrees with the geometric `step` on squares, which needs no embedding.
+
+A step on one index in a split layout looks up its row's parity: on 32-bit checkers, a shift and a mask.
+
+## 8. Rays, `fill` and edge masks
+
+**Edge masks.** `edge<E, D, N>` is the set of squares whose step leaves the board, the `~file_h` of a chess engine.
+`step` applies it where the embedding needs it; engines that write their own loops can use it directly.
+
+**`fill`.** The occluded fill is a loop of steps:
+
+```cpp
+template<auto D>
+constexpr auto fill(bitboard<E> gen, bitboard<E> empty) -> bitboard<E>
+{
+        auto flood = gen;
+        while ((gen = step<D>(gen) & empty).any()) {
+                flood |= gen;
+        }
+        return flood;
+}
+```
+
+It inherits the edge handling of `step`. A Kogge-Stone fill uses `step<D, 1>`, `step<D, 2>` and `step<D, 4>` with the
+edge mask applied once to the propagator; on a split layout only the first round splits, as an even number of steps
+has a uniform stride. The plain fill comes first; Kogge-Stone follows a benchmark.
+
+**Rays.** A ray is a fill through an empty board, stored:
+
+```cpp
+ray<E, D>(sq) == fill<D>(step<D>(single(sq)), squares<E>)
+```
+
+for every square and every direction or vector, riders included. The table is built at compile time. Engines choose
+between computing a set (`fill`) and looking it up (`ray`), memory against arithmetic, and both come from `step`.
+
+## 9. What stays with the engine
+
+- **The boards it plays,** as models of `tabula::board`.
+- **The piece encoding:** one-hot planes (2×6 in chess), factored planes (6+2, or draughts' white, black and kings),
+  binary slices, or an array of codes. Converting between codes and planes is a bit-matrix transpose; if it is ever
+  wanted it belongs in xstd-bits.
+- **The padding,** from what its rules need: a column for draughts' diagonal captures, three for Frisian, two each side
+  for a knight in a mailbox.
+- **The adaptors** it wants: `least` for bitboards, `unique` or `align` for difference tables.
+- **Applying a move:** make/undo, copy-make, or generating successors directly.
+- **The rules:** which way pieces move, promotion, capture precedence, notation.
+
+## 10. Acceptance tests
+
+**tabula's own.** For every embedding in its fixtures (the table in section 3 and the chess and draughts boards of
+`test/include/games/`), every direction and vector, and every square:
+
+- `step` on a set, on an index and on a square agree;
+- the set rule and the index rule hold;
+- `ray` equals `fill` through an empty board;
+- each adaptor keeps what section 4 says it keeps.
+
+**dctl's perft matrix.** Perft counts do not depend on representation, so every representation must reproduce the
+published counts. The baseline is dctl's default: bitboards, `least`, the `bwk` encoding, copy-make. Each axis then
+varies one value at a time from the baseline, on a few positions at modest depth:
+
+| Axis | Values |
+| :-- | :-- |
+| Embedding | `least`, the board's orientation, unpadded with split strides, `unique`, `align` |
+| Container | `bitboard`, `mailbox`, and bitboard state with array-style stepping |
+| Piece encoding | dctl's five positions, and an array of codes |
+| Advance | copy-make, make/undo, direct successors |
+
+**A chess-variants library** gets the same check from chess perft, across the same axes.
+
+## 11. Changes from v0.1.0
+
+- `embedding(board, padded)` keeps the board's orientation; the fewest-bits search becomes `least`.
+- A chequer with an even padded width is accepted, with strides by row parity.
+- Strides, rays and steps are in the board's frame; `to_embedded` and `from_embedded` reduce to `index` and
+  `operator[]`.
+- New: `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, `bitboard`, `mailbox`.
+- `tabula::bitboard` is a new CMake target on xstd-bits.
+
+dctl's `core/board` shrinks to its catalogue of boards and the padding its rules need; its `basic_mask` becomes
+`tabula::bitboard`, less the sets that depend on the rules, such as initial rows and promotion ranks.
+
+## 12. Open questions
+
+1. **Names.** `unique` says what it guarantees but not much else; `vector_unique` or `difference_unique` are longer and
+   clearer. `index<E>` as a strong type or a plain `std::size_t`.
+2. **The block default.** dctl aligns its sets to whole blocks of the narrowest type that holds the board. Whether that
+   is tabula's default or the engine always names a block.
+3. **Top and bottom padding for bitboards.** A step off the top or bottom of an unpadded bitboard falls out of the
+   word, or into the bits above the span where the set is rounded up to whole blocks. The set rule covers both; whether
+   `bitboard` should also clear those bits on every step, at the cost of an and, is a measurement.
+4. **The reserved index** an unpadded embedding returns for a step off the board: `size()`, or a value outside the
+   index range entirely.
