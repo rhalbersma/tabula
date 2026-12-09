@@ -95,6 +95,7 @@ template<embedding E, compass D, int N>
 }
 
 template<embedding E, compass D, int N>
+// NOLINTNEXTLINE(modernize-avoid-c-style-cast): no cast is written, the check misreads the compass argument
 inline constexpr auto stays = make_stays<E, D, N>();
 
 // Whether N strides along D carry a square onto another square than the one N steps reach, wrapping past an edge.
@@ -110,6 +111,7 @@ template<embedding E, compass D, int N>
 }
 
 template<embedding E, compass D, int N>
+// NOLINTNEXTLINE(modernize-avoid-c-style-cast): no cast is written, the check misreads the compass argument
 inline constexpr auto wraps = make_wraps<E, D, N>();
 
 template<embedding E>
