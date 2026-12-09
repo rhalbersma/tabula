@@ -71,6 +71,9 @@ struct embedding
 };
 ```
 
+The name is meant in its mathematical sense: an exact, one-to-one placement of the board's squares in a line of
+indices that keeps the board's steps, a step on the board being an addition of its stride.
+
 An embedding is the board placed in a grid of `width()` by `height()` places, `padded` adding columns and rows around
 it, and numbered rank by rank from the bottom left. On a chequer only the played places are numbered, so each index
 counts two places of a rank.
@@ -92,7 +95,28 @@ On a uniform embedding the parity argument makes no difference and the code that
 instantiated.
 
 **Indices.** `size()` counts the places of the padded grid, sentinels included; `valid_size()` the span from the lowest
-square's index to the highest's. `index(sq)` and `operator[](index)` convert between the board's squares and indices.
+square's index to the highest's. Places and indices convert both ways over the whole grid, and whether a place is one of
+the board's squares is a separate question. Access follows the standard library's split:
+
+| Member | Domain | Off the domain |
+| :-- | :-- | :-- |
+| `E[i]` | every `i < size()`: the place's coordinates, in the board's frame | a precondition, unchecked |
+| `E.at(i)` | the same | throws `std::out_of_range` |
+| `E.index(sq)` | every place of the padded grid | a precondition, unchecked |
+| `E.contains(sq)`, `E.contains(i)` | everything | total: whether the place is one of the board's squares |
+
+A place that is not a square has coordinates all the same. A border place is just off the board, at file −1 or one past
+the last; a hole in the region, such as a lake in Stratego, is the square the region cuts out. Both answer `false` to
+`contains`, and both are walls to every operation below: steps and rays are anded with `squares<E>`, and a mailbox
+holds its sentinel there. Holes and borders are one case. On a chequer, an index stands for the played place of its
+pair.
+
+As with the standard library, a precondition that fails in a constant expression does not compile, and a hardened
+build may check it at run time.
+
+An embedding also induces the key mapping xstd-bits sets are built on, squares to indices and back. It models
+`xstd::bit_index_mapping` only where the order of squares and of indices agree, which a transposing orientation breaks,
+so a square-keyed `bit_set` over it is an option rather than the default; `bitboard` keys by `index<E>`.
 
 ### Examples
 
@@ -117,7 +141,8 @@ values, so the adaptors are `constexpr` functions from embedding to embedding.
 
 | Adaptor | Effect | Keeps |
 | :-- | :-- | :-- |
-| `least(e)` | the orientation, among the eight, that spans the fewest bits | the padding, and whether strides are uniform |
+| `orient(e, d)` | the board placed under the `dihedral` element `d`: the eight square mappings of chess programming, rank- or file-major with either end first | the padding, mapped with the board |
+| `least(e)` | `orient(e, d)` for the `d` that spans the fewest bits | the padding, and whether strides are uniform |
 | `unique(e)` | widens the padding until the grid is `2·width − 1` places wide, so that the difference of two indices names one vector | the orientation |
 | `align(e)` | widens the padding until a row is a power of two wide, so that file and rank are a mask and a shift | the orientation |
 
@@ -125,7 +150,9 @@ values, so the adaptors are `constexpr` functions from embedding to embedding.
 the engine's choice, made through the padding.
 
 They compose, and the order matters, since `least` can transpose the board: `align(least(e))` aligns the rows of the
-orientation `least` chose. 0x88 is `align(unique(embedding(chess, {})))`.
+orientation `least` chose. 0x88 is `align(unique(embedding(chess, {})))`. A chess engine that scans with leading zeros
+wants the board reversed, `orient(e, dihedral::rotate180)`, and one that wants file-major indices
+`orient(e, dihedral::mirror_diagonal)`.
 
 ## 5. Directions and vectors
 
@@ -145,15 +172,21 @@ template<embedding E, class Block = /* the narrowest block that holds E's span, 
 class bitboard;        // a set of E's squares: xstd::bit_fixed_set over E's indices, trimmed to valid_size()
 
 template<embedding E, class T>
-class mailbox;         // one T per index of E; padding places hold a sentinel from construction
+class mailbox;         // one T per index of E; every place that is not a square holds a sentinel from construction
 ```
 
 `bitboard` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>`, the set of all
-the board's squares. Trimming to `valid_size()` subtracts a constant from every index, so strides are the same in both
+the board's squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are
+its two colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a constant from every index, so strides are the same in both
 spaces.
 
-`mailbox` is an array: a slot per index, padding slots holding a sentinel the engine gives with `T`'s type. Reading
-past the board on a padded embedding reads the sentinel without a bounds check.
+`mailbox` is an array: a slot per index, the slots of padding and holes holding a sentinel the engine gives with `T`'s
+type. Reading past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check.
+`operator[]` is unchecked and `at` throws, as for `std::array`.
+
+**Converting.** `convert<E2>(bitboard<E1>)` moves a set from one embedding of a board to another, square by square
+through a table built at compile time. It is how an engine hands a position between representations, and how the
+perft matrix compares them.
 
 Both are regular values, cheap to copy where the engine copies (copy-make) and cheap to change in place where it
 undoes (make/undo). A position is the engine's struct of either.
@@ -375,8 +408,9 @@ varies one value at a time from the baseline, on a few positions at modest depth
 - A chequer with an even padded width is accepted, with strides by row parity.
 - Strides, rays and steps are in the board's frame; `to_embedded` and `from_embedded` reduce to `index` and
   `operator[]`.
-- New: `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, the lines `rank`, `file`, `diagonal`,
-  `antidiagonal`, `line` and `between`, `squares` of a region, `bitboard`, `mailbox`.
+- `operator[]` is total over the grid and unchecked; `at` checks and throws; `contains` is total.
+- New: `orient`, `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, the lines `rank`, `file`, `diagonal`,
+  `antidiagonal`, `line` and `between`, `squares` of a region and of a colour, `convert`, `bitboard`, `mailbox`.
 - `index<E>`, a strong index type explicit from `std::size_t`, keys the embedding's tables and containers.
 - `tabula::bitboard` is a new CMake target on xstd-bits.
 
@@ -394,3 +428,6 @@ dctl's `core/board` shrinks to its catalogue of boards and the padding its rules
    `bitboard` should also clear those bits on every step, at the cost of an and, is a measurement.
 4. **The reserved index** an unpadded embedding returns for a step off the board: `size()`, or a value outside the
    index range entirely.
+5. **Fast conversions.** Between orientations of a board whose rows are bytes, `convert` has bit-level shortcuts: a
+   byte swap flips the ranks, a bit reversal turns the board half a circle. Whether they are worth their code, and
+   whether they belong in xstd-bits, is a benchmark.
