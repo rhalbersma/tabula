@@ -64,7 +64,7 @@ v0.2.0 implements only what the draughts clients need. What only chess needs wai
 | compass steps on a square, an index and a set; edge masks | `vector` steps for leapers and riders |
 | `fill`, `ray`, `rank`, `file` | `diagonal`, `antidiagonal`, `line`, `between` |
 | zones lifted by `squares<E>(region)`; `symmetries(board)` | the colour sets `squares<E>(played)` |
-| `bitboard` over one or more words, `mailbox` | `convert` and its fast paths |
+| `bitboard` over one or more words; `mailbox` in a pull request of its own | `convert` and its fast paths |
 | tests on the draughts boards, including 14x14 and 23x12 | chess and xiangqi fixtures and their perft |
 
 A chequer of even padded width, with strides by row parity, waits as well: no client plays one yet.
@@ -470,9 +470,9 @@ In v0.2.0:
   `mailbox`.
 - `tabula::bitboard` is a new CMake target on xstd-bits.
 
-The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `fill` and rays, then `bitboard` and
-`mailbox`, then dctl's perft over them, which must match the published counts and run no slower than dctl does today
-before v0.2.0 is tagged.
+The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `fill`, rays and `bitboard`; then dctl
+ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
+in a pull request of its own, with dctl's array generator as its client.
 
 Later, with a chess client: `orient`, `align`, `unique` and `E.vector`, `vector` steps, `diagonal`, `antidiagonal`,
 `line` and `between`, the colour sets, `convert`, and chequers of even padded width.
