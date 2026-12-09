@@ -68,6 +68,7 @@ struct index_embedding<index<E>>
 template<class B>
 inline constexpr auto embedding_of = index_embedding<std::ranges::range_value_t<B>>::value;
 
+// Iterated as bitboard<E>(square_set<E>): GCC with -fsanitize=null cannot prove a variable template's address non-null.
 template<embedding E>
 inline constexpr auto square_set = [] -> bitboard<E> {
         auto const bounds = E.region.bounding_rect();
@@ -86,7 +87,7 @@ template<embedding E, compass D, int N>
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
-        for (index<E> const i : square_set<E>) {
+        for (index<E> const i : bitboard<E>(square_set<E>)) {
                 if (E.contains(static_cast<square>(i) + (N * E.direction(D)))) {
                         set.insert(i);
                 }
@@ -104,7 +105,7 @@ template<embedding E, compass D, int N>
         -> bool
 {
         constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
-        return std::ranges::any_of(square_set<E>, [](index<E> i) -> bool {
+        return std::ranges::any_of(bitboard<E>(square_set<E>), [](index<E> i) -> bool {
                 auto const landing = static_cast<std::ptrdiff_t>(static_cast<std::size_t>(i)) + stride;
                 return not stays<E, D, N>.contains(i) and landing >= 0 and E.contains(static_cast<std::size_t>(landing));
         });
@@ -122,7 +123,7 @@ template<embedding E>
 inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         auto table = ray_set_table<E>{};
         for (auto const d : std::views::iota(0UZ, compass_points)) {
-                for (index<E> const i : square_set<E>) {
+                for (index<E> const i : bitboard<E>(square_set<E>)) {
                         auto& set = table[d][static_cast<std::size_t>(i) - first_index<E>];
                         for (auto const n : rays<E>[d][static_cast<std::size_t>(i)]) {
                                 set.insert(index<E>(n));

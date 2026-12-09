@@ -30,7 +30,7 @@ concept bitboard_type = requires { typename B::key_type; } and std::same_as<B, b
 // Every square of the board.
 template<embedding E>
 [[nodiscard]] constexpr auto squares() noexcept
-        -> bitboard<E> const&
+        -> bitboard<E>
 {
         return detail::square_set<E>;
 }
@@ -41,7 +41,7 @@ template<embedding E>
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
-        for (index<E> const i : detail::square_set<E>) {
+        for (index<E> const i : squares<E>()) {
                 if (zone.contains(static_cast<square>(i))) {
                         set.insert(i);
                 }
@@ -55,7 +55,7 @@ template<embedding E>
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
-        for (index<E> const i : detail::square_set<E>) {
+        for (index<E> const i : squares<E>()) {
                 if (static_cast<square>(i).rank == r) {
                         set.insert(i);
                 }
@@ -69,7 +69,7 @@ template<embedding E>
         -> bitboard<E>
 {
         auto set = bitboard<E>{};
-        for (index<E> const i : detail::square_set<E>) {
+        for (index<E> const i : squares<E>()) {
                 if (static_cast<square>(i).file == f) {
                         set.insert(i);
                 }
