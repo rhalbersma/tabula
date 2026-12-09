@@ -1,0 +1,125 @@
+//          Copyright Rein Halbersma 2019-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef TABULA_DETAIL_BITBOARD_HPP
+#define TABULA_DETAIL_BITBOARD_HPP
+
+#include <tabula/compass.hpp>                      // compass, compass_points
+#include <tabula/embedding.hpp>                    // embedding
+#include <tabula/index.hpp>                        // index
+#include <tabula/ray.hpp>                          // rays
+#include <tabula/square.hpp>                       // operator+, square
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
+#include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
+#include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
+#include <algorithm>                               // min
+#include <array>                                   // array
+#include <cstddef>                                 // ptrdiff_t, size_t
+#include <limits>                                  // numeric_limits
+#include <ranges>                                  // iota
+
+namespace tabula::detail {
+
+// The lowest index of a square, which a bitboard's first bit stands for.
+template<embedding E>
+inline constexpr auto first_index = [] -> std::size_t {
+        auto const bounds = E.region.bounding_rect();
+        auto first        = std::numeric_limits<std::size_t>::max();
+        for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                if (auto const sq = bounds[n]; E.contains(sq)) {
+                        first = std::min(first, E[sq]);
+                }
+        }
+        return first;
+}();
+
+// A bitboard's bits stand for the indices from the first square's on, so that every stride is the same in both.
+template<embedding E>
+struct bitboard_mapping
+{
+        [[nodiscard]] static constexpr auto to_index(index<E> i) noexcept
+                -> std::size_t
+        {
+                return static_cast<std::size_t>(i) - first_index<E>;
+        }
+
+        [[nodiscard]] static constexpr auto from_index(std::size_t n) noexcept
+                -> index<E>
+        {
+                return index<E>(n + first_index<E>);
+        }
+};
+
+template<embedding E>
+using bitboard = xstd::bit_align<xstd::bit_least<xstd::basic_bit_fixed_set<index<E>, std::size_t, E.valid_size(), bitboard_mapping<E>>>>;
+
+// The embedding an index type belongs to.
+template<class Index>
+struct index_embedding;
+
+template<embedding E>
+struct index_embedding<index<E>>
+{
+        static constexpr auto value = E;
+};
+
+template<class B>
+inline constexpr auto embedding_of = index_embedding<typename B::key_type>::value;
+
+template<embedding E>
+inline constexpr auto square_set = [] -> bitboard<E> {
+        auto const bounds = E.region.bounding_rect();
+        auto set          = bitboard<E>{};
+        for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                if (auto const sq = bounds[n]; E.contains(sq)) {
+                        set.insert(index<E>(sq));
+                }
+        }
+        return set;
+}();
+
+// The squares whose N steps along D stay on the board.
+template<embedding E, compass D, int N>
+inline constexpr auto stays = [] -> bitboard<E> {
+        auto set = bitboard<E>{};
+        for (index<E> const i : square_set<E>) {
+                if (E.contains(static_cast<square>(i) + (N * E.direction(D)))) {
+                        set.insert(i);
+                }
+        }
+        return set;
+}();
+
+// Whether N strides along D carry a square onto another square than the one N steps reach, wrapping past an edge.
+template<embedding E, compass D, int N>
+inline constexpr auto wraps = [] -> bool {
+        constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
+        for (index<E> const i : square_set<E>) {
+                auto const landing = static_cast<std::ptrdiff_t>(static_cast<std::size_t>(i)) + stride;
+                if (not stays<E, D, N>.contains(i) and landing >= 0 and E.contains(static_cast<std::size_t>(landing))) {
+                        return true;
+                }
+        }
+        return false;
+}();
+
+// The squares each ray passes, nearest first, by direction and then by bit.
+template<embedding E>
+inline constexpr auto ray_sets = [] {
+        auto table = std::array<std::array<bitboard<E>, E.valid_size()>, compass_points>{};
+        for (auto const d : std::views::iota(0UZ, compass_points)) {
+                for (index<E> const i : square_set<E>) {
+                        auto& set = table[d][static_cast<std::size_t>(i) - first_index<E>];
+                        for (auto const n : rays<E>[d][static_cast<std::size_t>(i)]) {
+                                set.insert(index<E>(n));
+                        }
+                }
+        }
+        return table;
+}();
+
+} // namespace tabula::detail
+
+#endif // TABULA_DETAIL_BITBOARD_HPP

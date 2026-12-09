@@ -41,6 +41,11 @@ file(
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency)
 
 foreach(h ${public_headers})
+    # The bitboard headers belong to their own target, built only with TABULA_BITBOARD.
+    string(FIND ${h} "bitboard" bitboard_position)
+    if(NOT bitboard_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bitboard)
+        continue()
+    endif()
     string(REPLACE "/" "." header_test_id ${h})
     string(REGEX REPLACE "[.]hpp$" "" header_test_id ${header_test_id})
     set(header_test_source ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency/${header_test_id}.cpp)
@@ -57,6 +62,7 @@ foreach(h ${public_headers})
     target_link_libraries(
         header.${header_test_id} PRIVATE
         ${PROJECT_NAME}::${PROJECT_NAME}
+        $<$<NOT:$<EQUAL:${bitboard_position},-1>>:${PROJECT_NAME}::bitboard>
         tabula_test_options
     )
     add_test(NAME header.${header_test_id} COMMAND header.${header_test_id})
@@ -85,11 +91,17 @@ foreach(t ${targets})
     string(REPLACE "/" "." target_id ${target_path}/${target_name_we})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
+    string(FIND ${t} "bitboard" bitboard_position)
+    if(NOT bitboard_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bitboard)
+        continue()
+    endif()
+
     add_executable(${target_id} src/${t})
 
     target_link_libraries(
         ${target_id} PRIVATE
         ${PROJECT_NAME}::${PROJECT_NAME}
+        $<$<NOT:$<EQUAL:${bitboard_position},-1>>:${PROJECT_NAME}::bitboard>
         Boost::unit_test_framework
         tabula_test_options
     )
