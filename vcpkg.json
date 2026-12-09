@@ -5,9 +5,16 @@
   "homepage": "https://github.com/rhalbersma/tabula",
   "license": "BSL-1.0",
   "default-features": [
+    "bitboard",
     "test"
   ],
   "features": {
+    "bitboard": {
+      "description": "Build tabula::bitboard, the embedding's bitboards over xstd-bits, whose headers need Boost.Container",
+      "dependencies": [
+        "boost-container"
+      ]
+    },
     "test": {
       "description": "Build the Boost.Test-based unit tests",
       "dependencies": [
