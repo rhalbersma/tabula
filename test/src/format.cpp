@@ -28,7 +28,8 @@ BOOST_AUTO_TEST_CASE(TheDefaultLabelsAreTheBoardsOwn)
 
 BOOST_AUTO_TEST_CASE(AnEmbeddingPrintsItsBitsInItsOwnOrientation)
 {
-        BOOST_CHECK_EQUAL(std::format("{}", tabula::embedding(draughts::nano, tabula::padded{.right = 1})), "   7       8    \n       5       6\n   2       3    \n       0       1\n");
+        BOOST_CHECK_EQUAL(std::format("{}", tabula::embedding(draughts::nano, tabula::padded{.right = 1})), "       8       9\n   5       6    \n       3       4\n   0       1    \n");
+        BOOST_CHECK_EQUAL(std::format("{}", tabula::least(draughts::nano, tabula::padded{.right = 1})), "   7       8    \n       5       6\n   2       3    \n       0       1\n");
 }
 
 BOOST_AUTO_TEST_CASE(DraughtsLabelsNumberFromTheOrigin)

@@ -51,6 +51,7 @@ target_sources(
         include/tabula/dihedral.hpp
         include/tabula/embedding.hpp
         include/tabula/format.hpp
+        include/tabula/index.hpp
         include/tabula/labelled.hpp
         include/tabula/labels.hpp
         include/tabula/labels/algebraic.hpp
@@ -65,6 +66,8 @@ target_sources(
         include/tabula/rect.hpp
         include/tabula/region.hpp
         include/tabula/square.hpp
+        include/tabula/step.hpp
+        include/tabula/symmetries.hpp
         include/tabula/tuple.hpp
         include/tabula/vector.hpp
 )
