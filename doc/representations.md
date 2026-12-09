@@ -158,6 +158,26 @@ past the board on a padded embedding reads the sentinel without a bounds check.
 Both are regular values, cheap to copy where the engine copies (copy-make) and cheap to change in place where it
 undoes (make/undo). A position is the engine's struct of either.
 
+**`index<E>`.** Both containers are keyed by a strong index type, tied to its embedding:
+
+```cpp
+template<embedding E>
+class index
+{
+public:
+        constexpr explicit index(std::size_t i) noexcept;        // the one way in from a number
+        constexpr explicit operator std::size_t() const noexcept; // the one way out
+        [[nodiscard]] friend auto operator<=>(index, index) = default;
+};
+```
+
+The type carries the embedding, so an index of one board cannot key a table or a mailbox of another, and a lookup by
+square or by number fails to compile until it is converted on purpose. `E.index(sq)` returns an `index<E>` and
+`E[i]` takes one. There is no arithmetic: an index moves only by `step`, which knows the stride and the edge. Iterating
+a `bitboard<E>` yields `index<E>`, so the wrap from `countr_zero` happens once, inside the container, and an engine's
+own loops never spell `index<E>(n)`; the explicit constructor is for tests, serialization and the containers
+themselves.
+
 ## 7. `step`
 
 ```cpp
@@ -357,6 +377,7 @@ varies one value at a time from the baseline, on a few positions at modest depth
   `operator[]`.
 - New: `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, the lines `rank`, `file`, `diagonal`,
   `antidiagonal`, `line` and `between`, `squares` of a region, `bitboard`, `mailbox`.
+- `index<E>`, a strong index type explicit from `std::size_t`, keys the embedding's tables and containers.
 - `tabula::bitboard` is a new CMake target on xstd-bits.
 
 dctl's `core/board` shrinks to its catalogue of boards and the padding its rules need; its `basic_mask` becomes
@@ -365,7 +386,7 @@ dctl's `core/board` shrinks to its catalogue of boards and the padding its rules
 ## 13. Open questions
 
 1. **Names.** `unique` says what it guarantees but not much else; `vector_unique` or `difference_unique` are longer and
-   clearer. `index<E>` as a strong type or a plain `std::size_t`.
+   clearer.
 2. **The block default.** dctl aligns its sets to whole blocks of the narrowest type that holds the board. Whether that
    is tabula's default or the engine always names a block.
 3. **Top and bottom padding for bitboards.** A step off the top or bottom of an unpadded bitboard falls out of the
