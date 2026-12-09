@@ -16,11 +16,12 @@ bitboards, padded or not, is one template argument away, and that a move generat
 5. [Directions and vectors](#5-directions-and-vectors)
 6. [Containers: `bitboard` and `mailbox`](#6-containers-bitboard-and-mailbox)
 7. [`step`](#7-step)
-8. [Rays, `fill` and edge masks](#8-rays-fill-and-edge-masks)
-9. [What stays with the engine](#9-what-stays-with-the-engine)
-10. [Acceptance tests](#10-acceptance-tests)
-11. [Changes from v0.1.0](#11-changes-from-v010)
-12. [Open questions](#12-open-questions)
+8. [Rays, lines, `fill` and edge masks](#8-rays-lines-fill-and-edge-masks)
+9. [Zones](#9-zones)
+10. [What stays with the engine](#10-what-stays-with-the-engine)
+11. [Acceptance tests](#11-acceptance-tests)
+12. [Changes from v0.1.0](#12-changes-from-v010)
+13. [Open questions](#13-open-questions)
 
 ## 1. Scope
 
@@ -190,7 +191,7 @@ The guarantees:
 
 A step on one index in a split layout looks up its row's parity: on 32-bit checkers, a shift and a mask.
 
-## 8. Rays, `fill` and edge masks
+## 8. Rays, lines, `fill` and edge masks
 
 **Edge masks.** `edge<E, D, N>` is the set of squares whose step leaves the board, the `~file_h` of a chess engine.
 `step` applies it where the embedding needs it; engines that write their own loops can use it directly.
@@ -222,7 +223,73 @@ ray<E, D>(sq) == fill<D>(step<D>(single(sq)), squares<E>)
 for every square and every direction or vector, riders included. The table is built at compile time. Engines choose
 between computing a set (`fill`) and looking it up (`ray`), memory against arithmetic, and both come from `step`.
 
-## 9. What stays with the engine
+**Lines.** A ray is a half-line from a square; a line is the whole of it, both rays and the square between them. The
+four lines of the compass are named, and all are in the board's frame, so a rank is a rank whatever the orientation:
+
+| Name | Squares | Used for |
+| :-- | :-- | :-- |
+| `rank<E>(r)`, `file<E>(f)` | one rank or one file | promotion ranks and zones, a pawn's file, a rook's line |
+| `diagonal<E>(sq)`, `antidiagonal<E>(sq)` | the NE–SW or NW–SE line through `sq` | a bishop's or a flying king's line |
+| `line<E>(a, b)` | the line through `a` and `b`, empty if they share none | pins, discovered attacks |
+| `between<E>(a, b)` | the squares strictly between `a` and `b` on their line | castling paths, blocking checks |
+
+```cpp
+rank<E>(sq.rank) == ray<E, compass::W>(sq) | single(sq) | ray<E, compass::E>(sq)
+between<E>(a, b) == ray<E, d>(a) & ray<E, opposite(d)>(b)   // d the direction from a to b
+```
+
+Each is a table built from `ray`, so it needs nothing `step` does not already give. On a chequer a rank holds only the
+played squares, every other one, and an orthogonal line is reached only by the two-place step; the definitions carry
+over unchanged. The edge masks above are lines too: for a step east, `edge<E, compass::E, 1>` is the last file.
+Their reach widens with the step, as a knight's leap east masks the last two files.
+
+## 9. Zones
+
+A zone is a set of squares a rule singles out: the promotion ranks, the squares a side sets up on, the shogi ranks a
+pawn may not be dropped on, xiangqi's river and palace. tabula does not name them, as it does not name pieces: a zone is
+a `tabula::region` the variant declares, written with the same rects as a board's own region.
+
+```cpp
+inline constexpr auto promotion = region(rect("a10", "j10"));                  // international draughts
+inline constexpr auto setup     = region(rect("a1", "j4"));                    // its 20 men, the played squares of four ranks
+inline constexpr auto palace    = region(rect("d1", "f3"));                    // xiangqi
+inline constexpr auto own_half  = region(rect("a1", "i5"));                    // xiangqi, this side of the river
+inline constexpr auto no_drop   = region(rect("a9", "i9"));                    // shogi, a pawn or lance
+```
+
+**One side declared, the other derived.** A variant writes each zone for the side that moves first, and the second
+side's is its image under the symmetry the variant names:
+
+| Symmetry | Games | Why |
+| :-- | :-- | :-- |
+| `mirror_vertical` | chess and its variants | the kings face each other on one file |
+| `rotate180` | draughts, shogi, xiangqi | the position is point-symmetric |
+
+The two agree on every zone that is itself symmetric about the centre file, which most are; they differ only on zones
+that are not, such as chess's castling squares. `apply(dihedral, region)` already exists, so this needs no new code.
+
+**Played squares filter themselves.** A draughts zone is written as whole ranks, and lifting it to an embedding keeps
+only the squares the board plays: the 40 squares of four ranks become the 20 a side sets up on.
+
+**Lifting.** `squares<E>(zone)` is the zone as a `bitboard<E>`, built at compile time, so a zone in a rule is one and:
+
+| Rule | Set expression |
+| :-- | :-- |
+| A man reaching the last rank promotes | `step<D>(men) & empty & promotion` |
+| A xiangqi elephant stays home | `targets & own_half` |
+| A xiangqi soldier across the river also moves sideways | `soldiers & ~own_half` |
+| A xiangqi general stays in the palace | `targets & palace` |
+| No pawn dropped on the last rank | `empty & ~no_drop` |
+
+An array engine tests membership with the same bitboard, or a `mailbox<E, bool>` built from the zone; either way the
+zone is declared once.
+
+**What is not a zone.** Castling is named squares and a path: the king's and rook's squares before and after, and
+`between` them, with the squares that must not be attacked. Whether the right remains is state, and stays with the
+engine. Ranks counted from a side, such as a pawn's double step from its second rank, are `rank<E>` of a zone's image
+under the same symmetry, and need no helper of their own.
+
+## 10. What stays with the engine
 
 - **The boards it plays,** as models of `tabula::board`.
 - **The piece encoding:** one-hot planes (2×6 in chess), factored planes (6+2, or draughts' white, black and kings),
@@ -232,9 +299,10 @@ between computing a set (`fill`) and looking it up (`ray`), memory against arith
   for a knight in a mailbox.
 - **The adaptors** it wants: `least` for bitboards, `unique` or `align` for difference tables.
 - **Applying a move:** make/undo, copy-make, or generating successors directly.
+- **The zones** its rules single out, as regions, and the symmetry that gives the second side's.
 - **The rules:** which way pieces move, promotion, capture precedence, notation.
 
-## 10. Acceptance tests
+## 11. Acceptance tests
 
 **tabula's own.** For every embedding in its fixtures (the table in section 3 and the chess and draughts boards of
 `test/include/games/`), every direction and vector, and every square:
@@ -243,6 +311,10 @@ between computing a set (`fill`) and looking it up (`ray`), memory against arith
 - the set rule and the index rule hold;
 - `ray` equals `fill` through an empty board;
 - each adaptor keeps what section 4 says it keeps.
+- `rank`, `file`, `diagonal` and `antidiagonal` through a square equal its two opposite rays and the square;
+- `between(a, b)` and `between(b, a)` agree, and are empty for neighbours and for squares on no common line;
+- each zone of the chess, draughts, shogi and xiangqi fixtures lifts to the set its rule expects, the draughts setup
+  zones to 20 squares a side, and the second side's zone is the first's image under the game's symmetry.
 
 **dctl's perft matrix.** Perft counts do not depend on representation, so every representation must reproduce the
 published counts. The baseline is dctl's default: bitboards, `least`, the `bwk` encoding, copy-make. Each axis then
@@ -257,19 +329,20 @@ varies one value at a time from the baseline, on a few positions at modest depth
 
 **A chess-variants library** gets the same check from chess perft, across the same axes.
 
-## 11. Changes from v0.1.0
+## 12. Changes from v0.1.0
 
 - `embedding(board, padded)` keeps the board's orientation; the fewest-bits search becomes `least`.
 - A chequer with an even padded width is accepted, with strides by row parity.
 - Strides, rays and steps are in the board's frame; `to_embedded` and `from_embedded` reduce to `index` and
   `operator[]`.
-- New: `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, `bitboard`, `mailbox`.
+- New: `align`, `unique`, `vector` steps, `edge`, `step`, `fill`, the lines `rank`, `file`, `diagonal`,
+  `antidiagonal`, `line` and `between`, `squares` of a region, `bitboard`, `mailbox`.
 - `tabula::bitboard` is a new CMake target on xstd-bits.
 
 dctl's `core/board` shrinks to its catalogue of boards and the padding its rules need; its `basic_mask` becomes
 `tabula::bitboard`, less the sets that depend on the rules, such as initial rows and promotion ranks.
 
-## 12. Open questions
+## 13. Open questions
 
 1. **Names.** `unique` says what it guarantees but not much else; `vector_unique` or `difference_unique` are longer and
    clearer. `index<E>` as a strong type or a plain `std::size_t`.
