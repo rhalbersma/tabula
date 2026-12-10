@@ -14,7 +14,7 @@
 [![Coverage](https://codecov.io/gh/rhalbersma/tabula/branch/main/graph/badge.svg)](https://codecov.io/gh/rhalbersma/tabula)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/tabula/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/tabula)
 
-tabula is a header-only C++23 library for representing board-game grids, squares, and board embeddings. It aims to provide portable, compile-time building blocks for board representations: a board is a value, such as a 10x10 draughts board less one square or a Stratego board with its lakes cut out, and its tables follow from that value, without requiring experimental language features.
+tabula is a header-only C++23 library for representing board-game grids, squares, and board embeddings. It aims to provide portable, compile-time building blocks for board representations: a board is a value, such as a 10x10 draughts board less one square or a Stratego board with its lakes cut out, and its tables follow from that value, without requiring experimental language features. An embedding lays the board's grid out on a line of indices with padding, so that every step on the board is one constant stride and every step off it lands on padding, never on another square ([doc/representations.md](doc/representations.md#3-embeddings)).
 
 ## Using tabula
 

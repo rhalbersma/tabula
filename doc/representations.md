@@ -97,8 +97,25 @@ struct embedding
 };
 ```
 
-The name is meant in its mathematical sense: an exact, one-to-one placement of the board's squares in a line of
-indices that keeps the board's steps, a step on the board being an addition of its stride.
+The name is meant in its mathematical sense. An embedding carries the board's two-dimensional grid of squares onto a
+one-dimensional line of indices with holes in it, so that adjacency on the grid becomes arithmetic on the line. Three
+properties make it one, and everything below relies on them:
+
+1. **Affine.** A square's index is an affine function of its coordinates: `offset + file·sx + rank·sy` on a plain
+   board, and half of that on a chequer, whose index counts two places of a rank. A step in a compass direction
+   `(df, dr)` is then one constant stride, `df·sx + dr·sy`, from whatever square it starts. That is what makes `step`,
+   `fill` and the rays an addition to an index, or a shift of a whole set, rather than a table lookup.
+2. **Injective on the board.** Two squares never share an index, so an index names exactly one square, and a bit of a
+   `bitboard` or a slot of a `mailbox` one square's state.
+3. **Padding absorbs every step off the board.** Injectivity alone lets a step off the right edge land on a real square
+   at the start of the next rank, which is why an unpadded 8x8 bitboard needs edge masks for its shifts. The padding is
+   chosen so that wherever `sq + d` leaves the board, `E[sq] + stride(d)` is no square's index: it lands on padding, on
+   a hole, or outside `[0, size())`. Being on the board is then a property of the index alone, `E.contains(i)`, and on
+   a set an `and` with `squares<E>`.
+
+A chess engine calls the array form of this a mailbox, 10x12 or 0x88; a draughts engine meets it as the ghost column
+that keeps a diagonal from wrapping. An embedding is the general case: the board's adjacency carried faithfully into the
+integers, with a margin of non-squares around it.
 
 An embedding is the board placed in a grid of `width()` by `height()` places, `padded` adding columns and rows around
 it, and numbered rank by rank from the bottom left. On a chequer only the played places are numbered, so each index
