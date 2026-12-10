@@ -51,7 +51,7 @@ template<board B>
 
 // The squares the board plays on before this one, rank by rank from the bottom left.
 template<board B>
-[[nodiscard]] constexpr auto index(B const& b, square sq) noexcept
+[[nodiscard]] constexpr auto ordinal(B const& b, square sq) noexcept
         -> std::size_t
 {
         auto const bounds = b.region.bounding_rect();

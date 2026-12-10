@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(
     tabula
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "Board game utilities"
     # Spelled out: project() expands its arguments before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL "https://github.com/rhalbersma/tabula"
@@ -51,6 +51,7 @@ target_sources(
         include/tabula/dihedral.hpp
         include/tabula/embedding.hpp
         include/tabula/format.hpp
+        include/tabula/index.hpp
         include/tabula/labelled.hpp
         include/tabula/labels.hpp
         include/tabula/labels/algebraic.hpp
@@ -65,9 +66,45 @@ target_sources(
         include/tabula/rect.hpp
         include/tabula/region.hpp
         include/tabula/square.hpp
+        include/tabula/step.hpp
+        include/tabula/symmetries.hpp
         include/tabula/tuple.hpp
         include/tabula/vector.hpp
 )
+
+# Bitboards are a second target over xstd-bits, so that tabula::tabula keeps no dependency at all.
+option(TABULA_BITBOARD "Build tabula::bitboard, the embedding's bitboards over xstd-bits" ${PROJECT_IS_TOP_LEVEL})
+if(TABULA_BITBOARD)
+    # Prefer an installed xstd-bits so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
+    find_package(xstd-bits 0.1.0 CONFIG QUIET)
+    if(NOT xstd-bits_FOUND)
+        include(FetchContent)
+        FetchContent_Declare(
+            xstd-bits
+            GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
+            GIT_TAG 4965f46de15bf1b801e91ea80b38048320673eb1 # v0.1.0
+            SYSTEM
+        )
+        FetchContent_MakeAvailable(xstd-bits)
+    endif()
+
+    add_library(${PROJECT_NAME}_bitboard INTERFACE)
+    add_library(${PROJECT_NAME}::bitboard ALIAS ${PROJECT_NAME}_bitboard)
+    set_target_properties(${PROJECT_NAME}_bitboard PROPERTIES EXPORT_NAME bitboard)
+    target_link_libraries(
+        ${PROJECT_NAME}_bitboard INTERFACE
+        ${PROJECT_NAME}
+        xstd::bits
+    )
+    target_sources(
+        ${PROJECT_NAME}_bitboard INTERFACE
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            include/tabula/bitboard.hpp
+            include/tabula/detail/bitboard.hpp
+    )
+endif()
 
 # Tests and examples (and their Boost.Test dependency) only exist when
 # tabula itself is being developed. Consumers vendoring this directory via
@@ -92,6 +129,19 @@ install(
     NAMESPACE ${PROJECT_NAME}::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )
+
+if(TABULA_BITBOARD)
+    install(
+        TARGETS ${PROJECT_NAME}_bitboard
+        EXPORT ${PROJECT_NAME}BitboardTargets
+        FILE_SET HEADERS
+    )
+    install(
+        EXPORT ${PROJECT_NAME}BitboardTargets
+        NAMESPACE ${PROJECT_NAME}::
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
+    )
+endif()
 
 # Package config + version files, so consumers can locate the installed
 # package with find_package(tabula CONFIG). ARCH_INDEPENDENT because a

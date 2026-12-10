@@ -37,9 +37,9 @@ template<embedding E>
                         continue;
                 }
                 for (auto const d : std::views::iota(0UZ, directions.size())) {
-                        auto& ray = table[d][E.index(from)];
+                        auto& ray = table[d][E[from]];
                         for (auto to = from + directions[d]; E.contains(to); to = to + directions[d]) {
-                                ray.bits[ray.length++] = E.index(to);
+                                ray.bits[ray.length++] = E[to];
                         }
                 }
         }

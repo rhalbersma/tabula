@@ -11,10 +11,12 @@
 #include <tabula/embedding.hpp>    // embedding
 #include <tabula/labelled.hpp>     // labelled
 #include <tabula/square.hpp>       // square
+#include <cstddef>                 // size_t
 #include <format>                  // format_error, format_to, formatter
 #include <ranges>                  // iota
 #include <string>                  // to_string
 #include <utility>                 // to_underlying
+#include <vector>                  // vector
 
 // A board renders rank by rank from the top, each square it plays on as its label.
 // Specializing std::formatter on a program-defined type is the only mechanism
@@ -101,10 +103,17 @@ struct std::formatter<tabula::embedding>
         auto format(tabula::embedding const& e, auto& ctx) const
         {
                 auto const bounds = e.region.bounding_rect();
-                for (auto const rank : std::views::iota(bounds.offset.rank, bounds.offset.rank + bounds.height()) | std::views::reverse) {
-                        for (auto const file : std::views::iota(bounds.offset.file, bounds.offset.file + bounds.width())) {
-                                auto const sq = tabula::square{.file = file, .rank = rank};
-                                std::format_to(ctx.out(), "{:>4}", e.contains(sq) ? std::to_string(e.index(sq)) : "");
+                auto const placed = e.placed;
+                auto cells        = std::vector<std::string>(placed.size());
+                for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                        if (auto const sq = bounds[n]; e.contains(sq)) {
+                                cells[placed.index(e.oriented(sq))] = std::to_string(e[sq]);
+                        }
+                }
+                auto const width = static_cast<std::size_t>(placed.width());
+                for (auto const rank : std::views::iota(0UZ, static_cast<std::size_t>(placed.height())) | std::views::reverse) {
+                        for (auto const file : std::views::iota(0UZ, width)) {
+                                std::format_to(ctx.out(), "{:>4}", cells[file + (rank * width)]);
                         }
                         std::format_to(ctx.out(), "\n");
                 }

@@ -6,7 +6,7 @@
 #include <games/chess.hpp>             // board, standard
 #include <games/draughts.hpp>          // board, international, international_sans, mertens_cut_j10, turkish
 #include <games/stratego.hpp>          // board, classic
-#include <tabula/board.hpp>            // at, board, contains, index, size
+#include <tabula/board.hpp>            // at, board, contains, ordinal, size
 #include <tabula/labels/algebraic.hpp> // from_algebraic
 #include <tabula/rect.hpp>             // rect
 #include <tabula/region.hpp>           // region
@@ -34,12 +34,12 @@ BOOST_AUTO_TEST_CASE(ABoardPlaysOnTheColourItPlays)
         BOOST_CHECK(true);
 }
 
-BOOST_AUTO_TEST_CASE(IndexAndAtInvertEachOther)
+BOOST_AUTO_TEST_CASE(OrdinalAndAtInvertEachOther)
 {
         constexpr auto const& b = draughts::mertens_cut_j10;
         for (auto const n : std::views::iota(0UZ, size(b))) {
                 BOOST_CHECK(contains(b, at(b, n)));
-                BOOST_CHECK_EQUAL(index(b, at(b, n)), n);
+                BOOST_CHECK_EQUAL(ordinal(b, at(b, n)), n);
         }
 }
 
