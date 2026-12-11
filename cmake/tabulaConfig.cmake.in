@@ -10,7 +10,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/tabulaTargets.cmake")
 # The bitboards are installed only where tabula was built with them, and bring their own dependency.
 if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/tabulaBitboardTargets.cmake")
     include(CMakeFindDependencyMacro)
-    find_dependency(xstd-bits 0.1.0 CONFIG)
+    find_dependency(xstd-bits 0.1.1 CONFIG)
     include("${CMAKE_CURRENT_LIST_DIR}/tabulaBitboardTargets.cmake")
 endif()
 
