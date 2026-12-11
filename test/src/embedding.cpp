@@ -4,6 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/chess.hpp>             // capablanca, embedded_10x12, embedded_16x16, embedded_16x8, embedded_8x8, standard
+#include <games/connect_four.hpp>      // embedded_7x7, standard
 #include <games/draughts.hpp>          // board, embedded_11x10, embedded_13x10, international, italian, mertens_add_k9, mertens_cut_j10, turkish
 #include <games/stratego.hpp>          // classic, l_attaque
 #include <tabula/compass.hpp>          // compass
@@ -145,6 +146,18 @@ BOOST_AUTO_TEST_CASE(SquaresAndIndicesRoundTrip)
         BOOST_CHECK(true);
 }
 
+// Tromp's numbering climbs a column by one and crosses by seven, where least would keep the ranks as rows.
+BOOST_AUTO_TEST_CASE(ConnectFourStacksItsColumnsAsTrompDoes)
+{
+        constexpr auto e = connect_four::embedded_7x7;
+        static_assert(e[from_algebraic("a1")] == 0 and e[from_algebraic("a6")] == 5 and e[from_algebraic("b1")] == 7 and e[from_algebraic("g6")] == 47);
+        static_assert(e.stride(compass::N) == 1 and e.stride(compass::E) == 7 and e.stride(compass::NE) == 8 and e.stride(compass::SE) == 6);
+        static_assert(e[6UZ] == from_algebraic("a7") and not e.contains(6UZ) and not e.contains(48UZ));
+        static_assert(round_trips(e) and e.valid_size() == 48);
+        static_assert(not transposes(least(connect_four::standard, padded{.right = 1}).orientation));
+        BOOST_CHECK(true);
+}
+
 // A lake has an index and coordinates, like padding, and is no square of the board.
 BOOST_AUTO_TEST_CASE(ALakeIsAPlaceButNoSquare)
 {
@@ -193,7 +206,7 @@ BOOST_AUTO_TEST_CASE(OppositeDirectionsHaveOppositeStrides)
 // A stride moves an index as the board's direction moves its square, whichever orientation the indices take.
 BOOST_AUTO_TEST_CASE(StridesAnswerInTheBoardsFrame)
 {
-        for (auto const& e : {draughts::embedded_11x10, least(draughts::international, padded{.right = 1}), least(draughts_10x12, padded{.right = 1}), chess::embedded_10x12}) {
+        for (auto const& e : {draughts::embedded_11x10, least(draughts::international, padded{.right = 1}), least(draughts_10x12, padded{.right = 1}), chess::embedded_10x12, connect_four::embedded_7x7}) {
                 auto const bounds = e.region.bounding_rect();
                 for (auto const n : std::views::iota(0UZ, bounds.size())) {
                         auto const sq = bounds[n];
