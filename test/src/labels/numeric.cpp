@@ -4,9 +4,11 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/draughts.hpp>          // international, italian, mertens_cut_j10, portuguese, russian
+#include <games/shogi.hpp>             // standard
 #include <tabula/board.hpp>            // at, size
 #include <tabula/labels/algebraic.hpp> // from_algebraic, to_algebraic
 #include <tabula/labels/numeric.hpp>   // from_numeric, to_numeric
+#include <tabula/labels/shogi.hpp>     // from_shogi
 #include <tabula/rect.hpp>             // rect
 #include <tabula/region.hpp>           // operator-
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
@@ -38,6 +40,15 @@ BOOST_AUTO_TEST_CASE(ItalianAndPortugueseNumberTheirBoardsAsTheirRuleBooks)
         static_assert(from_numeric(draughts::portuguese, 5) == from_algebraic("g2"));
         static_assert(from_numeric(draughts::portuguese, 16) == from_algebraic("a4"));
         static_assert(from_numeric(draughts::portuguese, 32) == from_algebraic("a8"));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ShogiNumbersFromTheCornerItNamesFirst)
+{
+        static_assert(from_numeric(shogi::standard, 1) == from_shogi(shogi::standard, "1a"));
+        static_assert(from_numeric(shogi::standard, 9) == from_shogi(shogi::standard, "9a"));
+        static_assert(from_numeric(shogi::standard, 10) == from_shogi(shogi::standard, "1b"));
+        static_assert(to_numeric(shogi::standard, from_shogi(shogi::standard, "9i")) == 81);
         BOOST_CHECK(true);
 }
 
