@@ -4,10 +4,12 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/battleship.hpp>         // standard
+#include <games/othello.hpp>            // standard
 #include <games/shogi.hpp>              // minishogi, standard
 #include <tabula/board.hpp>             // at, size
 #include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic
 #include <tabula/labels/battleship.hpp> // from_battleship, to_battleship
+#include <tabula/labels/othello.hpp>    // from_othello, to_othello
 #include <tabula/labels/shogi.hpp>      // from_shogi, to_shogi
 #include <tabula/square.hpp>            // square
 #include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
@@ -41,6 +43,14 @@ BOOST_AUTO_TEST_CASE(BattleshipNamesLetterRowsFromTheTopAndNumberColumnsFromTheL
         BOOST_CHECK(true);
 }
 
+BOOST_AUTO_TEST_CASE(OthelloNamesLetterColumnsFromTheLeftAndNumberRowsFromTheTop)
+{
+        static_assert(to_othello(othello::standard, from_algebraic("a8")) == "a1");
+        static_assert(to_othello(othello::standard, from_algebraic("h1")) == "h8");
+        static_assert(from_othello(othello::standard, "d3") == from_algebraic("d6"));
+        BOOST_CHECK(true);
+}
+
 BOOST_AUTO_TEST_CASE(EveryLabelRoundTrips)
 {
         for (auto const n : std::views::iota(0UZ, size(shogi::standard))) {
@@ -50,6 +60,10 @@ BOOST_AUTO_TEST_CASE(EveryLabelRoundTrips)
         for (auto const n : std::views::iota(0UZ, size(battleship::standard))) {
                 auto const sq = at(battleship::standard, n);
                 BOOST_CHECK(from_battleship(battleship::standard, to_battleship(battleship::standard, sq)) == sq);
+        }
+        for (auto const n : std::views::iota(0UZ, size(othello::standard))) {
+                auto const sq = at(othello::standard, n);
+                BOOST_CHECK(from_othello(othello::standard, to_othello(othello::standard, sq)) == sq);
         }
 }
 

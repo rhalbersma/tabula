@@ -4,12 +4,15 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/battleship.hpp>         // standard
+#include <games/connect_four.hpp>       // standard
 #include <games/draughts.hpp>           // international, italian, mertens_cut_j10, portuguese, russian
+#include <games/othello.hpp>            // standard
 #include <games/shogi.hpp>              // standard
 #include <tabula/board.hpp>             // at, size
 #include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic
 #include <tabula/labels/battleship.hpp> // from_battleship
 #include <tabula/labels/numeric.hpp>    // from_numeric, to_numeric
+#include <tabula/labels/othello.hpp>    // from_othello
 #include <tabula/labels/shogi.hpp>      // from_shogi
 #include <tabula/rect.hpp>              // rect
 #include <tabula/region.hpp>            // operator-
@@ -51,6 +54,23 @@ BOOST_AUTO_TEST_CASE(BattleshipNumbersFromTheCornerItNamesFirst)
         static_assert(from_numeric(battleship::standard, 10) == from_battleship(battleship::standard, "A10"));
         static_assert(from_numeric(battleship::standard, 11) == from_battleship(battleship::standard, "B1"));
         static_assert(to_numeric(battleship::standard, from_battleship(battleship::standard, "J10")) == 100);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ConnectFourNumbersFromTheBottomLeft)
+{
+        static_assert(from_numeric(connect_four::standard, 1) == from_algebraic("a1"));
+        static_assert(from_numeric(connect_four::standard, 8) == from_algebraic("a2"));
+        static_assert(to_numeric(connect_four::standard, from_algebraic("g6")) == 42);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(OthelloNumbersFromTheCornerItNamesFirst)
+{
+        static_assert(from_numeric(othello::standard, 1) == from_othello(othello::standard, "a1"));
+        static_assert(from_numeric(othello::standard, 8) == from_othello(othello::standard, "h1"));
+        static_assert(from_numeric(othello::standard, 9) == from_othello(othello::standard, "a2"));
+        static_assert(to_numeric(othello::standard, from_othello(othello::standard, "h8")) == 64);
         BOOST_CHECK(true);
 }
 
