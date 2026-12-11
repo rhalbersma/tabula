@@ -33,6 +33,8 @@ Embeddings read in the board's frame, and an optional bitboard over xstd-bits. T
 
 - The bitboard target fetches xstd-bits at its v0.1.1 tag, and the consumption check xstd-ints and xstd-misc at their
   v0.2.4 and v0.2.2 tags (#87).
+- `tabula::bitboard` needs no Boost: xstd-bits 0.1.1 holds a fixed set without Boost.Container, so the vcpkg manifest
+  drops its `bitboard` feature (#87).
 - A weekly report reads back how the canary's run ended, in one issue labelled `canary` kept open while any of its
   legs fails (#87).
 - CI runs on rhalbersma/cpp-ci v0.18.0 (#87).
