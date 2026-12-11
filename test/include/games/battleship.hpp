@@ -17,12 +17,12 @@ namespace games::battleship {
 
 using tabula::rect;
 
-// Battleship plays every square and names them by row letter from the top and column number from the left.
+// Battleship plays every square and counts and names them by row from the top and column from the left.
 struct board
 {
         tabula::region region;
         tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::bottom_left;
+        tabula::origin origin = tabula::origin::top_left;
         tabula::labels labels = tabula::labels::battleship;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;

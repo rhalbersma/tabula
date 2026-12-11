@@ -3,17 +3,19 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/draughts.hpp>          // international, italian, mertens_cut_j10, portuguese, russian
-#include <games/shogi.hpp>             // standard
-#include <tabula/board.hpp>            // at, size
-#include <tabula/labels/algebraic.hpp> // from_algebraic, to_algebraic
-#include <tabula/labels/numeric.hpp>   // from_numeric, to_numeric
-#include <tabula/labels/shogi.hpp>     // from_shogi
-#include <tabula/rect.hpp>             // rect
-#include <tabula/region.hpp>           // operator-
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
-#include <ranges>                      // iota
-#include <stdexcept>                   // invalid_argument, out_of_range
+#include <games/battleship.hpp>         // standard
+#include <games/draughts.hpp>           // international, italian, mertens_cut_j10, portuguese, russian
+#include <games/shogi.hpp>              // standard
+#include <tabula/board.hpp>             // at, size
+#include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic
+#include <tabula/labels/battleship.hpp> // from_battleship
+#include <tabula/labels/numeric.hpp>    // from_numeric, to_numeric
+#include <tabula/labels/shogi.hpp>      // from_shogi
+#include <tabula/rect.hpp>              // rect
+#include <tabula/region.hpp>            // operator-
+#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
+#include <ranges>                       // iota
+#include <stdexcept>                    // invalid_argument, out_of_range
 
 using namespace tabula;
 using namespace games;
@@ -40,6 +42,15 @@ BOOST_AUTO_TEST_CASE(ItalianAndPortugueseNumberTheirBoardsAsTheirRuleBooks)
         static_assert(from_numeric(draughts::portuguese, 5) == from_algebraic("g2"));
         static_assert(from_numeric(draughts::portuguese, 16) == from_algebraic("a4"));
         static_assert(from_numeric(draughts::portuguese, 32) == from_algebraic("a8"));
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(BattleshipNumbersFromTheCornerItNamesFirst)
+{
+        static_assert(from_numeric(battleship::standard, 1) == from_battleship(battleship::standard, "A1"));
+        static_assert(from_numeric(battleship::standard, 10) == from_battleship(battleship::standard, "A10"));
+        static_assert(from_numeric(battleship::standard, 11) == from_battleship(battleship::standard, "B1"));
+        static_assert(to_numeric(battleship::standard, from_battleship(battleship::standard, "J10")) == 100);
         BOOST_CHECK(true);
 }
 
