@@ -4,7 +4,7 @@ Each release of tabula, newest first. A version is a tag `vX.Y.Z` matching `proj
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-11)
 
 Embeddings read in the board's frame, and an optional bitboard over xstd-bits. The representation layer is designed in
 [doc/representations.md](doc/representations.md).
@@ -28,6 +28,14 @@ Embeddings read in the board's frame, and an optional bitboard over xstd-bits. T
 - `step<D, N>` on a bitboard is one shift, masked only where the padding cannot absorb the wrap; `fill`, `ray`,
   `nearest` and `farthest` build on it.
 - `squares<E>()`, `squares<E>(rect)`, `rank<E>` and `file<E>` give a board's squares, a zone, a rank and a file.
+
+### Project
+
+- The bitboard target fetches xstd-bits at its v0.1.1 tag, and the consumption check xstd-ints and xstd-misc at their
+  v0.2.4 and v0.2.2 tags (#87).
+- A weekly report reads back how the canary's run ended, in one issue labelled `canary` kept open while any of its
+  legs fails (#87).
+- CI runs on rhalbersma/cpp-ci v0.18.0 (#87).
 
 ## 0.1.0 (2026-12-09)
 
