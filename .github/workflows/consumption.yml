@@ -29,4 +29,4 @@ jobs:
       dependency_repos: |
         https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
         https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
-        https://github.com/rhalbersma/xstd-bits.git 4965f46de15bf1b801e91ea80b38048320673eb1
+        https://github.com/rhalbersma/xstd-bits.git 458531914860d5d0f1f9ef85a82ac22f203aff51
