@@ -3,9 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <games/alquerque.hpp>      // standard
 #include <games/chess.hpp>          // standard
 #include <games/draughts.hpp>       // board, international, italian, mertens_cut_j10
+#include <games/morris.hpp>         // nine_mens, six_mens
 #include <games/stratego.hpp>       // classic
+#include <games/xiangqi.hpp>        // standard
 #include <tabula/dihedral.hpp>      // dihedral
 #include <tabula/rect.hpp>          // rect
 #include <tabula/symmetries.hpp>    // symmetries
@@ -31,6 +34,19 @@ BOOST_AUTO_TEST_CASE(AChessboardHasAllEight)
 }
 
 // A mirror that swaps the colours of an even side maps the dark squares onto the light ones.
+BOOST_AUTO_TEST_CASE(SquareBoardsOnPointsHaveAllEight)
+{
+        static_assert(std::ranges::count(symmetries(alquerque::standard), true) == 8);
+        static_assert(std::ranges::count(symmetries(morris::six_mens), true) == 8 and std::ranges::count(symmetries(morris::nine_mens), true) == 8);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(XiangqiHasTheFourOfItsRectangle)
+{
+        static_assert(holds(symmetries(xiangqi::standard), dihedral::identity, dihedral::rotate180, dihedral::mirror_vertical, dihedral::mirror_horizontal));
+        BOOST_CHECK(true);
+}
+
 BOOST_AUTO_TEST_CASE(ADraughtsBoardKeepsItsColour)
 {
         static_assert(holds(symmetries(draughts::international), dihedral::identity, dihedral::rotate180, dihedral::mirror_diagonal, dihedral::mirror_antidiagonal));

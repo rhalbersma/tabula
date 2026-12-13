@@ -3,9 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <games/alquerque.hpp>         // embedded_6x5
 #include <games/chess.hpp>             // embedded_10x12, embedded_8x8
 #include <games/draughts.hpp>          // board, dumm, embedded_11x10, embedded_13x10, international
+#include <games/morris.hpp>            // embedded_8x7, six_mens
 #include <games/stratego.hpp>          // classic
+#include <games/xiangqi.hpp>           // embedded_10x10, palace_black, palace_red
 #include <tabula/bitboard.hpp>         // bitboard, edge, farthest, file, fill, nearest, rank, ray, squares, step
 #include <tabula/compass.hpp>          // compass
 #include <tabula/embedding.hpp>        // embedding, least
@@ -16,6 +19,8 @@
 #include <tabula/square.hpp>           // operator+, square
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                   // all_of
+#include <cstddef>                     // size_t
+#include <ranges>                      // iota
 
 using namespace tabula;
 using namespace games;
@@ -77,6 +82,44 @@ constexpr auto rays_everywhere()
         return true;
 }
 
+// The places of the frame that are no square, less the centre, where a line passes between two points.
+template<embedding E>
+constexpr auto gaps(square centre)
+{
+        auto set         = bitboard<E>{};
+        auto const frame = E.region.bounding_rect();
+        for (auto const n : std::views::iota(0UZ, frame.size())) {
+                if (auto const sq = frame[n]; not E.contains(sq) and sq != centre) {
+                        set.insert(tabula::index<E>(sq));
+                }
+        }
+        return set;
+}
+
+// The squares whose file plus rank has this parity.
+template<embedding E>
+constexpr auto colour(int parity)
+{
+        auto set = bitboard<E>{};
+        for (tabula::index<E> const i : squares<E>()) {
+                if (auto const sq = static_cast<square>(i); (sq.file + sq.rank) % 2 == parity) {
+                        set.insert(i);
+                }
+        }
+        return set;
+}
+
+// The pairs of points one step along D apart, passing the gaps between them.
+template<embedding E, compass D>
+constexpr auto lines(bitboard<E> const& from, bitboard<E> const& passed)
+{
+        auto count = 0UZ;
+        for (tabula::index<E> const i : from) {
+                count += (step<D>(fill<D>(single<E>(static_cast<square>(i)), passed)) & from).size();
+        }
+        return count;
+}
+
 BOOST_AUTO_TEST_CASE(SquaresAreTheBoardsSquares)
 {
         static_assert(squares<draughts::embedded_11x10>().size() == 50 and squares<least(draughts::international, padded{.right = 1})>().size() == 50);
@@ -121,6 +164,51 @@ BOOST_AUTO_TEST_CASE(RaysAreFillsThroughAnEmptyBoard)
         static_assert(rays_everywhere<least(draughts::international, padded{.right = 1})>());
         static_assert(rays_everywhere<chess::embedded_8x8>());
         static_assert(rays_everywhere<embedding(stratego::classic, padded{.right = 1})>());
+        BOOST_CHECK(true);
+}
+
+// Three rings of eight lines and eight spokes, none across the centre; without the gaps, the inner ring and spokes.
+BOOST_AUTO_TEST_CASE(MorrisLinesPassTheGapsButNotTheCentre)
+{
+        constexpr auto e       = morris::embedded_8x7;
+        constexpr auto points  = squares<e>();
+        constexpr auto between = gaps<e>(from_algebraic("d4"));
+        static_assert(lines<e, compass::N>(points, between) + lines<e, compass::E>(points, between) == 32);
+        static_assert(lines<e, compass::N>(points, bitboard<e>{}) + lines<e, compass::E>(points, bitboard<e>{}) == 16);
+        constexpr auto e6 = embedding(morris::six_mens, padded{.right = 1});
+        static_assert(lines<e6, compass::N>(squares<e6>(), gaps<e6>(from_algebraic("c3"))) + lines<e6, compass::E>(squares<e6>(), gaps<e6>(from_algebraic("c3"))) == 20);
+        BOOST_CHECK(true);
+}
+
+// Morabaraba adds the diagonals between the corners of the three squares, none of them through a gap.
+BOOST_AUTO_TEST_CASE(MorabarabaJoinsTheCorners)
+{
+        constexpr auto e       = morris::embedded_8x7;
+        constexpr auto corners = squares<e>() - squares<e>(rect("d1", "d7")) - squares<e>(rect("a4", "g4"));
+        static_assert(corners.size() == 12);
+        static_assert(lines<e, compass::NE>(corners, bitboard<e>{}) + lines<e, compass::NW>(corners, bitboard<e>{}) == 8);
+        BOOST_CHECK(true);
+}
+
+// Alquerque joins every point to its neighbours along files and ranks, and only the points of one colour diagonally.
+BOOST_AUTO_TEST_CASE(AlquerqueDiagonalsJoinOneColour)
+{
+        constexpr auto e    = alquerque::embedded_6x5;
+        constexpr auto even = colour<e>(0);
+        static_assert(lines<e, compass::N>(squares<e>(), bitboard<e>{}) + lines<e, compass::E>(squares<e>(), bitboard<e>{}) == 40);
+        static_assert(lines<e, compass::NE>(even, bitboard<e>{}) + lines<e, compass::NW>(even, bitboard<e>{}) == 16);
+        BOOST_CHECK(true);
+}
+
+// A palace's diagonals cross at its centre and join its corners, the five points of the centre's colour.
+BOOST_AUTO_TEST_CASE(XiangqiPalaceDiagonalsJoinOneColour)
+{
+        constexpr auto e      = xiangqi::embedded_10x10;
+        constexpr auto red    = squares<e>(xiangqi::palace_red);
+        constexpr auto black  = squares<e>(xiangqi::palace_black);
+        constexpr auto joined = (red & colour<e>(1)) | (black & colour<e>(0));
+        static_assert(red.size() == 9 and black.size() == 9 and joined.size() == 10);
+        static_assert(lines<e, compass::NE>(joined, bitboard<e>{}) + lines<e, compass::NW>(joined, bitboard<e>{}) == 8);
         BOOST_CHECK(true);
 }
 
