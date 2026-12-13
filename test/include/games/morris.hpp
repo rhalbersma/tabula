@@ -43,6 +43,9 @@ inline constexpr auto nine_mens = board{rect(7, 7) - rect("b1", "c1") - rect("e1
 inline constexpr auto twelve_mens = nine_mens;
 inline constexpr auto morabaraba  = nine_mens;
 
+// Nine men's points and d4, where the middle file and rank cross; Lesotho's morabaraba plays it.
+inline constexpr auto sesotho = board{nine_mens.region + "d4"};
+
 // Nine men's morris embedded, named by width and height: one padding file keeps an east or west step from wrapping.
 inline constexpr auto embedded_8x7 = tabula::embedding(nine_mens, tabula::padded{.right = 1});
 

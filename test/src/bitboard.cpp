@@ -6,7 +6,7 @@
 #include <games/alquerque.hpp>         // embedded_6x5
 #include <games/chess.hpp>             // embedded_10x12, embedded_8x8
 #include <games/draughts.hpp>          // board, dumm, embedded_11x10, embedded_13x10, international
-#include <games/morris.hpp>            // embedded_8x7, six_mens
+#include <games/morris.hpp>            // embedded_8x7, sesotho, six_mens
 #include <games/stratego.hpp>          // classic
 #include <games/xiangqi.hpp>           // embedded_10x10, palace_black, palace_red
 #include <tabula/bitboard.hpp>         // bitboard, edge, farthest, file, fill, nearest, rank, ray, squares, step
@@ -187,6 +187,18 @@ BOOST_AUTO_TEST_CASE(MorabarabaJoinsTheCorners)
         constexpr auto corners = squares<e>() - squares<e>(rect("d1", "d7")) - squares<e>(rect("a4", "g4"));
         static_assert(corners.size() == 12);
         static_assert(lines<e, compass::NE>(corners, bitboard<e>{}) + lines<e, compass::NW>(corners, bitboard<e>{}) == 8);
+        BOOST_CHECK(true);
+}
+
+// The middle file and rank cross at the centre, and diagonals join only the outer and middle squares' corners.
+BOOST_AUTO_TEST_CASE(SesothoCrossesTheCentre)
+{
+        constexpr auto e       = embedding(morris::sesotho, padded{.right = 1});
+        constexpr auto between = gaps<e>(from_algebraic("d4"));
+        constexpr auto corners = squares<e>() - squares<e>(rect("d1", "d7")) - squares<e>(rect("a4", "g4")) - squares<e>(rect("c3", "e5"));
+        static_assert(squares<e>().size() == 25 and corners.size() == 8);
+        static_assert(lines<e, compass::N>(squares<e>(), between) + lines<e, compass::E>(squares<e>(), between) == 36);
+        static_assert(lines<e, compass::NE>(corners, bitboard<e>{}) + lines<e, compass::NW>(corners, bitboard<e>{}) == 4);
         BOOST_CHECK(true);
 }
 
