@@ -13,10 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  # Only the weekly canary runs this: GitHub's macOS arm64 runners are too scarce for pull requests and pushes.
   workflow_dispatch:
   # canary.yml calls this weekly, so the stub stays callable itself.
   workflow_call:
