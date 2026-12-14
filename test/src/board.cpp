@@ -5,7 +5,7 @@
 
 #include <games/chess.hpp>             // board, standard
 #include <games/draughts.hpp>          // board, international, international_sans, mertens_cut_j10, turkish
-#include <games/stratego.hpp>          // board, classic
+#include <games/stratego.hpp>          // board, classic, travel
 #include <tabula/board.hpp>            // at, board, contains, ordinal, size
 #include <tabula/labels/algebraic.hpp> // from_algebraic
 #include <tabula/rect.hpp>             // rect
@@ -28,7 +28,7 @@ BOOST_AUTO_TEST_CASE(EveryGameModelsABoard)
 BOOST_AUTO_TEST_CASE(ABoardPlaysOnTheColourItPlays)
 {
         static_assert(size(draughts::international) == 50 and size(draughts::turkish) == 64);
-        static_assert(size(chess::standard) == 64 and size(stratego::classic) == 92);
+        static_assert(size(chess::standard) == 64 and size(stratego::classic) == 92 and size(stratego::travel) == 72);
         static_assert(contains(draughts::international, from_algebraic("a1")) and not contains(draughts::international, from_algebraic("b1")));
         static_assert(not contains(draughts::mertens_cut_j10, from_algebraic("j10")));
         BOOST_CHECK(true);

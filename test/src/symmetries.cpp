@@ -5,7 +5,7 @@
 
 #include <games/chess.hpp>          // standard
 #include <games/draughts.hpp>       // board, international, italian, mertens_cut_j10
-#include <games/stratego.hpp>       // classic
+#include <games/stratego.hpp>       // classic, travel
 #include <tabula/dihedral.hpp>      // dihedral
 #include <tabula/rect.hpp>          // rect
 #include <tabula/symmetries.hpp>    // symmetries
@@ -49,6 +49,7 @@ BOOST_AUTO_TEST_CASE(ACutSquareBreaksSymmetries)
 {
         static_assert(holds(symmetries(draughts::mertens_cut_j10), dihedral::identity, dihedral::mirror_diagonal));
         static_assert(holds(symmetries(stratego::classic), dihedral::identity, dihedral::rotate180, dihedral::mirror_vertical, dihedral::mirror_horizontal));
+        static_assert(holds(symmetries(stratego::travel), dihedral::identity, dihedral::rotate180, dihedral::mirror_vertical, dihedral::mirror_horizontal));
         BOOST_CHECK(true);
 }
 
