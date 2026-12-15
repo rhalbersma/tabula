@@ -19,7 +19,6 @@
 #include <tabula/square.hpp>           // operator+, square
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                   // all_of
-#include <cstddef>                     // size_t
 #include <ranges>                      // iota
 
 using namespace tabula;
