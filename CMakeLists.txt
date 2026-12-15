@@ -58,6 +58,7 @@ target_sources(
         include/tabula/labels/battleship.hpp
         include/tabula/labels/labels.hpp
         include/tabula/labels/numeric.hpp
+        include/tabula/labels/othello.hpp
         include/tabula/labels/shogi.hpp
         include/tabula/origin.hpp
         include/tabula/padded.hpp
