@@ -33,6 +33,7 @@ static_assert(tabula::board<board>);
 inline constexpr auto l_attaque   = board{rect(9, 10) - rect("c5", "c6") - rect("e5", "e6") - rect("g5", "g6")};
 inline constexpr auto classic     = board{rect(10, 10) - rect("c5", "d6") - rect("g5", "h6")};
 inline constexpr auto quick_arena = board{rect(8, 8) - rect("c4", "c5") - rect("f4", "f5")};
+inline constexpr auto travel      = board{rect(10, 8) - rect("c4", "d5") - rect("g4", "h5")};
 
 } // namespace games::stratego
 
