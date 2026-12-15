@@ -16,7 +16,7 @@ bitboards, padded or not, is one template argument away, and that a move generat
 5. [Directions and vectors](#5-directions-and-vectors)
 6. [Containers: `bitboard` and `mailbox`](#6-containers-bitboard-and-mailbox)
 7. [`step`](#7-step)
-8. [Rays, lines, `fill` and edge masks](#8-rays-lines-fill-and-edge-masks)
+8. [Rays, lines, `slide`, `hop` and edge masks](#8-rays-lines-slide-hop-and-edge-masks)
 9. [Zones](#9-zones)
 10. [What stays with the engine](#10-what-stays-with-the-engine)
 11. [Acceptance tests](#11-acceptance-tests)
@@ -62,7 +62,7 @@ v0.2.0 implements only what the draughts clients need. What only chess needs wai
 | the embedding in the board's orientation, `least`, uniform strides | `orient`, `unique`, `align` |
 | `index<E>`, `operator[]`, `at`, `contains` | `E.vector(from, to)` |
 | compass steps on a square, an index and a set; edge masks | `vector` steps for leapers and riders |
-| `fill`, `ray`, `rank`, `file` | `diagonal`, `antidiagonal`, `line`, `between` |
+| `slide`, `hop_from`, `hop_over`, `ray`, `rank`, `file` | `diagonal`, `antidiagonal`, `line`, `between` |
 | zones lifted by `squares<E>(rect)`; `symmetries(board)` | the colour sets `squares<E>(played)` |
 | `bitboard` over one or more words; `mailbox` in a pull request of its own | `convert` and its fast paths |
 | tests on the draughts boards, including 14x14 and 23x12 | chess and xiangqi fixtures and their perft |
@@ -104,7 +104,7 @@ properties make it one, and everything below relies on them:
 1. **Affine.** A square's index is an affine function of its coordinates: `offset + file·sx + rank·sy` on a plain
    board, and half of that on a chequer, whose index counts two places of a rank. A step in a compass direction
    `(df, dr)` is then one constant stride, `df·sx + dr·sy`, from whatever square it starts. That is what makes `step`,
-   `fill` and the rays an addition to an index, or a shift of a whole set, rather than a table lookup.
+   `slide` and the rays an addition to an index, or a shift of a whole set, rather than a table lookup.
 2. **Injective on the board.** Two squares never share an index, so an index names exactly one square, and a bit of a
    `bitboard` or a slot of a `mailbox` one square's state.
 3. **Padding absorbs every step off the board.** Injectivity alone lets a step off the right edge land on a real square
@@ -322,16 +322,17 @@ The guarantees:
 
 A step on one index in a split layout looks up its row's parity: on 32-bit checkers, a shift and a mask.
 
-## 8. Rays, lines, `fill` and edge masks
+## 8. Rays, lines, `slide`, `hop` and edge masks
 
 **Edge masks.** `edge<E, D, N>` is the set of squares whose step leaves the board, the `~file_h` of a chess engine.
 `step` applies it where the embedding needs it; engines that write their own loops can use it directly.
 
-**`fill`.** The occluded fill is a loop of steps:
+**`slide`.** The verbs are Betza's: a step moves one square, a slide repeats a step through empty squares, and a
+hop passes over one square onto the next. A slide is computed as the occluded fill, a loop of steps:
 
 ```cpp
 template<auto D>
-constexpr auto fill(bitboard<E> gen, bitboard<E> empty) -> bitboard<E>
+constexpr auto slide(bitboard<E> gen, bitboard<E> empty) -> bitboard<E>
 {
         auto flood = gen;
         while ((gen = step<D>(gen) & empty).any()) {
@@ -345,14 +346,19 @@ It inherits the edge handling of `step`. A Kogge-Stone fill uses `step<D, 1>`, `
 edge mask applied once to the propagator; on a split layout only the first round splits, as an even number of steps
 has a uniform stride. The plain fill comes first; Kogge-Stone follows a benchmark.
 
-**Rays.** A ray is a fill through an empty board, stored:
+**`hop`.** A hop along `D` passes over a member of one set and lands on a member of another, two steps on.
+`hop_from<D>(over, onto)` is the squares it starts from, `step<D, -1>(over) & step<D, -2>(onto)`, and
+`hop_over<D>(over, onto)` the squares it passes over, `over & step<D, -1>(onto)`. What the sets hold, and whether the
+square passed over is captured, is the game's to say.
+
+**Rays.** A ray is a slide through an empty board, stored:
 
 ```cpp
-ray<E, D>(sq) == fill<D>(step<D>(single(sq)), squares<E>)
+ray<E, D>(sq) == slide<D>(step<D>(single(sq)), squares<E>)
 ```
 
 for every square and every direction or vector, riders included. The table is built at compile time. Engines choose
-between computing a set (`fill`) and looking it up (`ray`), memory against arithmetic, and both come from `step`.
+between computing a set (`slide`) and looking it up (`ray`), memory against arithmetic, and both come from `step`.
 
 **Lines.** A ray is a half-line from a square; a line is the whole of it, both rays and the square between them. The
 four lines of the compass are named, and all are in the board's frame, so a rank is a rank whatever the orientation:
@@ -461,7 +467,8 @@ under the same symmetry, and need no helper of their own.
 
 - `step` on a set, on an index and on a square agree;
 - the set rule and the index rule hold;
-- `ray` equals `fill` through an empty board;
+- `ray` equals `slide` through an empty board;
+- `hop_from` and `hop_over` agree with two single steps on every square;
 - `rank` and `file` through a square equal its two opposite rays and the square;
 - `E[E[i]] == i` for every index and `E[E[sq]] == sq` for every played place, and `contains` agrees with the region;
 - `symmetries` of each draughts board is the subgroup above, and each element maps its region and colour onto themselves;
@@ -503,7 +510,12 @@ In v0.2.0:
 - Embeddings of boards that differ only in the colour they play, such as checkers and Italian draughts, are no longer
   equal: each records its board's frame, and its strides point accordingly.
 
-The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `fill`, rays and `bitboard`; then dctl
+In v0.3.0:
+
+- `fill` becomes `slide`, after the movement rather than the algorithm, in Betza's vocabulary of step, slide and hop.
+- New: `hop_from` and `hop_over`, the squares a hop along a direction starts from and passes over.
+
+The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bitboard`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
 in a pull request of its own, with dctl's array generator as its client.
 

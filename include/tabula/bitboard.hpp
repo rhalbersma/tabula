@@ -97,9 +97,9 @@ template<compass D, int N = 1, bitboard_type B>
         return xstd::shl(b, static_cast<std::ptrdiff_t>(N) * E.stride(D));
 }
 
-// The squares the generators reach along D through empty squares, the generators included.
+// The squares the generators slide to along D through empty squares, the generators included, as an occluded fill.
 template<compass D, bitboard_type B>
-[[nodiscard]] constexpr auto fill(B gen, B const& empty) noexcept
+[[nodiscard]] constexpr auto slide(B gen, B const& empty) noexcept
         -> B
 {
         auto flood = gen;
@@ -107,6 +107,22 @@ template<compass D, bitboard_type B>
                 flood |= gen;
         }
         return flood;
+}
+
+// The squares from which a hop along D passes over a member of over and lands on a member of onto.
+template<compass D, bitboard_type B>
+[[nodiscard]] constexpr auto hop_from(B const& over, B const& onto) noexcept
+        -> B
+{
+        return step<D, -1>(over) & step<D, -2>(onto);
+}
+
+// The members of over that a hop along D passes over to land on a member of onto.
+template<compass D, bitboard_type B>
+[[nodiscard]] constexpr auto hop_over(B const& over, B const& onto) noexcept
+        -> B
+{
+        return over & step<D, -1>(onto);
 }
 
 // The squares a slider passes along D from a square of the board, on an empty board.

@@ -9,7 +9,7 @@
 #include <games/morris.hpp>            // embedded_8x7, sesotho, six_mens
 #include <games/stratego.hpp>          // classic
 #include <games/xiangqi.hpp>           // embedded_10x10, palace_black, palace_red
-#include <tabula/bitboard.hpp>         // bitboard, edge, farthest, file, fill, nearest, rank, ray, squares, step
+#include <tabula/bitboard.hpp>         // bitboard, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
 #include <tabula/compass.hpp>          // compass
 #include <tabula/embedding.hpp>        // embedding, least
 #include <tabula/index.hpp>            // index
@@ -63,21 +63,21 @@ constexpr auto steps_everywhere()
         return true;
 }
 
-// A ray is the fill from the first step through an empty board.
+// A ray is the slide from the first step through an empty board.
 template<embedding E, compass D>
-constexpr auto rays_are_fills()
+constexpr auto rays_are_slides()
 {
         return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
-                return ray<D>(i) == fill<D>(step<D>(single<E>(static_cast<square>(i))) & squares<E>(), squares<E>());
+                return ray<D>(i) == slide<D>(step<D>(single<E>(static_cast<square>(i))) & squares<E>(), squares<E>());
         });
 }
 
 template<embedding E>
 constexpr auto rays_everywhere()
 {
-        static_assert(rays_are_fills<E, compass::NE>() and rays_are_fills<E, compass::NW>());
-        static_assert(rays_are_fills<E, compass::SE>() and rays_are_fills<E, compass::SW>());
-        static_assert(rays_are_fills<E, compass::N>() and rays_are_fills<E, compass::W>());
+        static_assert(rays_are_slides<E, compass::NE>() and rays_are_slides<E, compass::NW>());
+        static_assert(rays_are_slides<E, compass::SE>() and rays_are_slides<E, compass::SW>());
+        static_assert(rays_are_slides<E, compass::N>() and rays_are_slides<E, compass::W>());
         return true;
 }
 
@@ -114,7 +114,7 @@ constexpr auto lines(bitboard<E> const& from, bitboard<E> const& passed)
 {
         auto count = 0UZ;
         for (tabula::index<E> const i : from) {
-                count += (step<D>(fill<D>(single<E>(static_cast<square>(i)), passed)) & from).size();
+                count += (step<D>(slide<D>(single<E>(static_cast<square>(i)), passed)) & from).size();
         }
         return count;
 }
@@ -230,6 +230,36 @@ BOOST_AUTO_TEST_CASE(NearestAndFarthestFollowTheDirection)
         static_assert(static_cast<square>(nearest<compass::NE>(diag)) == from_algebraic("b2"));
         static_assert(static_cast<square>(farthest<compass::NE>(diag)) == from_algebraic("j10"));
         static_assert(static_cast<square>(nearest<compass::SW>(diag)) == from_algebraic("j10"));
+        BOOST_CHECK(true);
+}
+
+// A hop starts two steps before its landing, and passes over the square one step before it.
+template<embedding E, compass D>
+constexpr auto hops_are_two_steps()
+{
+        return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
+                auto const from = static_cast<square>(i);
+                auto const over = from + E.direction(D);
+                auto const to   = from + (2 * E.direction(D));
+                auto const all  = squares<E>();
+                auto const hops = E.contains(over) and E.contains(to);
+                return hop_from<D>(all, all).contains(i) == hops and (not hops or hop_over<D>(all, all).contains(tabula::index<E>(over)));
+        });
+}
+
+BOOST_AUTO_TEST_CASE(HopsPassOverOneSquareAndLandOnTheNext)
+{
+        constexpr auto e = least(draughts::international, padded{.right = 1});
+        static_assert(hops_are_two_steps<e, compass::NE>() and hops_are_two_steps<e, compass::SE>());
+        static_assert(hops_are_two_steps<e, compass::SW>() and hops_are_two_steps<e, compass::NW>());
+        constexpr auto c3    = single<e>(from_algebraic("c3"));
+        constexpr auto d4    = single<e>(from_algebraic("d4"));
+        constexpr auto e5    = single<e>(from_algebraic("e5"));
+        constexpr auto empty = squares<e>() - c3 - d4;
+        static_assert(hop_from<compass::NE>(d4, empty) == c3);
+        static_assert(hop_over<compass::NE>(d4, empty) == d4);
+        static_assert(hop_from<compass::NE>(d4, empty - e5).empty());
+        static_assert(hop_over<compass::SW>(d4, squares<e>() - d4) == d4);
         BOOST_CHECK(true);
 }
 
