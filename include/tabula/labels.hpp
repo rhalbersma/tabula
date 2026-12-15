@@ -13,6 +13,7 @@
 #include <tabula/labels/algebraic.hpp>  // IWYU pragma: export; from_algebraic, to_algebraic
 #include <tabula/labels/battleship.hpp> // IWYU pragma: export; from_battleship, to_battleship
 #include <tabula/labels/numeric.hpp>    // IWYU pragma: export; from_numeric, to_numeric
+#include <tabula/labels/othello.hpp>    // IWYU pragma: export; from_othello, to_othello
 #include <tabula/labels/shogi.hpp>      // IWYU pragma: export; from_shogi, to_shogi
 
 #endif // TABULA_LABELS_HPP

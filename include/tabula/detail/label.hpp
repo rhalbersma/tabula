@@ -11,6 +11,7 @@
 #include <tabula/labels/battleship.hpp> // to_battleship
 #include <tabula/labels/labels.hpp>     // labels
 #include <tabula/labels/numeric.hpp>    // to_numeric
+#include <tabula/labels/othello.hpp>    // to_othello
 #include <tabula/labels/shogi.hpp>      // to_shogi
 #include <tabula/square.hpp>            // square
 #include <format>                       // format_error
@@ -23,7 +24,7 @@ namespace tabula::detail {
 [[nodiscard]] constexpr auto is_label_spec(char spec) noexcept
         -> bool
 {
-        return spec == std::to_underlying(labels::algebraic) or spec == std::to_underlying(labels::battleship) or spec == std::to_underlying(labels::numeric) or spec == std::to_underlying(labels::shogi);
+        return spec == std::to_underlying(labels::algebraic) or spec == std::to_underlying(labels::battleship) or spec == std::to_underlying(labels::numeric) or spec == std::to_underlying(labels::othello) or spec == std::to_underlying(labels::shogi);
 }
 
 // The square's label as the spec's letter asks for it.
@@ -38,10 +39,12 @@ template<board B>
                         return to_battleship(b, sq);
                 case std::to_underlying(labels::numeric):
                         return std::to_string(to_numeric(b, sq));
+                case std::to_underlying(labels::othello):
+                        return to_othello(b, sq);
                 case std::to_underlying(labels::shogi):
                         return to_shogi(b, sq);
                 default:
-                        throw std::format_error("a label is a, b, d or s");
+                        throw std::format_error("a label is a, b, d, o or s");
         }
 }
 

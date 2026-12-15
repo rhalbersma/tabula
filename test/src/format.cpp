@@ -5,7 +5,9 @@
 
 #include <games/battleship.hpp>        // standard
 #include <games/chess.hpp>             // standard
+#include <games/connect_four.hpp>      // standard
 #include <games/draughts.hpp>          // nano, portuguese
+#include <games/othello.hpp>           // standard
 #include <games/shogi.hpp>             // minishogi
 #include <tabula/embedding.hpp>        // embedding
 #include <tabula/format.hpp>           // IWYU pragma: keep; formatter
@@ -54,6 +56,21 @@ BOOST_AUTO_TEST_CASE(BattleshipLabelsLetterRowsFromTheTopAndNumberColumnsFromThe
         auto const grid = std::format("{:b}", battleship::standard);
         BOOST_CHECK_EQUAL(grid.substr(0, 41), "  A1  A2  A3  A4  A5  A6  A7  A8  A9 A10\n");
         BOOST_CHECK_EQUAL(grid.substr(grid.size() - 41), "  J1  J2  J3  J4  J5  J6  J7  J8  J9 J10\n");
+}
+
+BOOST_AUTO_TEST_CASE(ConnectFourLabelsAreAlgebraic)
+{
+        auto const grid = std::format("{}", connect_four::standard);
+        BOOST_CHECK_EQUAL(grid.substr(0, 29), "  a6  b6  c6  d6  e6  f6  g6\n");
+        BOOST_CHECK_EQUAL(grid.substr(grid.size() - 29), "  a1  b1  c1  d1  e1  f1  g1\n");
+}
+
+BOOST_AUTO_TEST_CASE(OthelloLabelsLetterColumnsFromTheLeftAndNumberRowsFromTheTop)
+{
+        auto const grid = std::format("{}", othello::standard);
+        BOOST_CHECK_EQUAL(grid.substr(0, 33), "  a1  b1  c1  d1  e1  f1  g1  h1\n");
+        BOOST_CHECK_EQUAL(grid.substr(grid.size() - 33), "  a8  b8  c8  d8  e8  f8  g8  h8\n");
+        BOOST_CHECK_EQUAL(grid, std::format("{:o}", othello::standard));
 }
 
 BOOST_AUTO_TEST_CASE(AlgebraicLabelsCountFromTheBottomLeftWhereverNumberingStarts)

@@ -14,6 +14,7 @@ enum class labels : char
         algebraic  = 'a', // a1 from the bottom left
         battleship = 'b', // A1 from the top left
         numeric    = 'd', // 1 upward over the played squares, from the board's origin
+        othello    = 'o', // a1 from the top left
         shogi      = 's', // 1a from the top right
 };
 
