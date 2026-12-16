@@ -6,7 +6,7 @@
 #ifndef TABULA_GAME_PERFT_HPP
 #define TABULA_GAME_PERFT_HPP
 
-#include <tabula/game/model.hpp> // count, model_action_t, transition_model
+#include <tabula/game/model.hpp> // count, model, model_action_t
 #include <cstddef>               // size_t
 #include <utility>               // pair
 #include <vector>                // vector
@@ -15,7 +15,7 @@ namespace tabula {
 
 // The number of action sequences of exactly a given length from a state, counted by a depth-limited tree search.
 template<class Model, class State>
-        requires transition_model<Model, State>
+        requires model<Model, State>
 // NOLINTNEXTLINE(misc-no-recursion): a depth-limited tree search recurses once per ply, to a depth the caller bounds
 [[nodiscard]] constexpr auto perft(Model const& m, State const& s, std::size_t depth)
         -> std::size_t
@@ -35,7 +35,7 @@ template<class Model, class State>
 
 // Each action in a state, in the order the model lists them, with the perft one shorter from the state it leads to.
 template<class Model, class State>
-        requires transition_model<Model, State>
+        requires model<Model, State>
 [[nodiscard]] constexpr auto divide(Model const& m, State const& s, std::size_t depth)
         -> std::vector<std::pair<model_action_t<Model, State>, std::size_t>>
 {

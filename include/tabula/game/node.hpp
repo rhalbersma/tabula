@@ -6,7 +6,7 @@
 #ifndef TABULA_GAME_NODE_HPP
 #define TABULA_GAME_NODE_HPP
 
-#include <tabula/game/model.hpp> // action, model_action_t, state, transition_model
+#include <tabula/game/model.hpp> // action, model, model_action_t, state
 #include <algorithm>             // reverse
 #include <concepts>              // same_as
 #include <cstddef>               // size_t
@@ -91,7 +91,7 @@ public:
 
 // The children of a node, one per action the model lists in its state, each a step of unit cost.
 template<class Model, class State, class Action, class Cost>
-        requires transition_model<Model, State> and std::same_as<Action, model_action_t<Model, State>>
+        requires model<Model, State> and std::same_as<Action, model_action_t<Model, State>>
 [[nodiscard]] constexpr auto expand(Model const& m, node<State, Action, Cost> const& n)
         -> std::vector<node<State, Action, Cost>>
 {

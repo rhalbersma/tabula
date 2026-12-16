@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/connect_four.hpp>   // model, player, state
-#include <tabula/game/model.hpp>    // count, detect, game, model_action_t, transition_model
+#include <tabula/game/model.hpp>    // count, detect, game, model, model_action_t
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <concepts>                 // same_as
 #include <initializer_list>         // initializer_list
@@ -29,7 +29,7 @@ constexpr auto play(std::initializer_list<int> files) -> connect_four::state
 
 BOOST_AUTO_TEST_CASE(ConnectFourIsAGame)
 {
-        static_assert(transition_model<connect_four::model, connect_four::state>);
+        static_assert(tabula::model<connect_four::model, connect_four::state>);
         static_assert(game<connect_four::model, connect_four::state>);
         static_assert(std::same_as<model_action_t<connect_four::model, connect_four::state>, int>);
         BOOST_CHECK(true);

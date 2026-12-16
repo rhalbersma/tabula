@@ -27,7 +27,7 @@ using model_action_t = std::ranges::range_value_t<decltype(std::declval<Model co
 
 // A deterministic transition model: the actions legal in a state, and the state each of them leads to.
 template<class Model, class State>
-concept transition_model = state<State> and requires (Model const& m, State const& s) {
+concept model = state<State> and requires (Model const& m, State const& s) {
         { m.actions(s) } -> std::ranges::sized_range;
 } and action<model_action_t<Model, State>> and requires (Model const& m, State const& s, model_action_t<Model, State> const& a) {
         { m.result(s, a) } -> std::same_as<State>;
@@ -35,7 +35,7 @@ concept transition_model = state<State> and requires (Model const& m, State cons
 
 // How many actions a model lists in a state, by the model's own count where it has one.
 template<class Model, class State>
-        requires transition_model<Model, State>
+        requires model<Model, State>
 [[nodiscard]] constexpr auto count(Model const& m, State const& s)
         -> std::size_t
 {
@@ -48,7 +48,7 @@ template<class Model, class State>
 
 // Whether a model lists any action in a state, by the model's own test where it has one.
 template<class Model, class State>
-        requires transition_model<Model, State>
+        requires model<Model, State>
 [[nodiscard]] constexpr auto detect(Model const& m, State const& s)
         -> bool
 {
@@ -61,7 +61,7 @@ template<class Model, class State>
 
 // A transition model of a game between players: whose turn it is, where play ends, and what the end is worth to each.
 template<class Game, class State>
-concept game = transition_model<Game, State> and requires (Game const& g, State const& s) {
+concept game = model<Game, State> and requires (Game const& g, State const& s) {
         { g.to_move(s) } -> std::regular;
         { g.is_terminal(s) } -> std::same_as<bool>;
         { g.utility(s, g.to_move(s)) } -> std::totally_ordered;
