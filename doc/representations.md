@@ -87,11 +87,11 @@ follows xstd-ints and xstd-misc.
 The game layer stands beside the geometry rather than on it, and neither includes the other. Geometry takes no colour,
 piece kind or rule flag, and keeps no state. The game layer names the abstractions search is written against, in the
 vocabulary of Russell and Norvig's *Artificial Intelligence: A Modern Approach* and Sutton and Barto's *Reinforcement
-Learning*: a `state` is what the rules read, an `action` what they list, a `transition_model` gives the actions in a
-state and the state each leads to, and a `game` adds whose turn it is, where play ends and what the end is worth. A
-`node` places a state in a search tree, and `perft` and `divide` count its leaves. The game layer owns no
-representation: an engine's position, state and move are its own, and the 15-puzzle models these concepts as well as
-any board game.
+Learning*: a `state` is what the rules read and an `action` what they list, each copied and compared but needing no
+default, a `transition_model` gives the actions in a state and the state each leads to, and a `game` adds whose turn it
+is, where play ends and what the end is worth. A `node` places a state in a search tree, and `perft` and `divide` count
+its leaves. The game layer owns no representation: an engine's position, state and move are its own, and the 15-puzzle
+models these concepts as well as any board game.
 
 ## 3. Embeddings
 

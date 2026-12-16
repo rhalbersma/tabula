@@ -6,20 +6,20 @@
 #ifndef TABULA_GAME_MODEL_HPP
 #define TABULA_GAME_MODEL_HPP
 
-#include <concepts> // convertible_to, regular, same_as
+#include <concepts> // convertible_to, copyable, equality_comparable, regular, same_as, totally_ordered
 #include <cstddef>  // size_t
 #include <ranges>   // empty, range_value_t, size, sized_range
 #include <utility>  // declval
 
 namespace tabula {
 
-// What the rules read to list and apply actions: the position, the side to move, and the history the game depends on.
+// What the rules read to list and apply actions, copied and compared; no empty default, as a rule sets the start.
 template<class S>
-concept state = std::regular<S>;
+concept state = std::copyable<S> and std::equality_comparable<S>;
 
-// A move as the rules list it, meaningful in the state it was listed in.
+// A move as the rules list it, copied and compared, and meaningful in the state it was listed in.
 template<class A>
-concept action = std::regular<A>;
+concept action = std::copyable<A> and std::equality_comparable<A>;
 
 // The type of the actions a model lists in a state.
 template<class Model, class State>
