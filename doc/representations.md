@@ -327,7 +327,7 @@ A step on one index in a split layout looks up its row's parity: on 32-bit check
 **Edge masks.** `edge<E, D, N>` is the set of squares whose step leaves the board, the `~file_h` of a chess engine.
 `step` applies it where the embedding needs it; engines that write their own loops can use it directly.
 
-**`slide`.** The verbs are Betza's: a step moves one square, a slide repeats a step through empty squares, and a
+**`slide`.** The verbs are fairy chess's: a step moves one square, a slide repeats a step through empty squares, and a
 hop passes over one square onto the next. A slide is computed as the occluded fill, a loop of steps:
 
 ```cpp
@@ -512,7 +512,8 @@ In v0.2.0:
 
 In v0.3.0:
 
-- `fill` becomes `slide`, after the movement rather than the algorithm, in Betza's vocabulary of step, slide and hop.
+- `fill` becomes `slide`, after the movement rather than the algorithm, in fairy chess's vocabulary of step, slide
+  and hop.
 - New: `hop_from` and `hop_over`, the squares a hop along a direction starts from and passes over.
 
 The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bitboard`; then dctl
