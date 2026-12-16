@@ -77,11 +77,21 @@ A chequer of even padded width, with strides by row parity, waits as well: no cl
 | Embedding | `embedding`, `padded`, the adaptors, `stride`, `ray` | geometry |
 | Containers | `mailbox` | embedding |
 | | `bitboard` | embedding, xstd-bits |
+| Game | `game/model`, `game/node`, `game/perft` | the standard library |
 
 An array engine that includes the geometry, the embedding and `mailbox` never sees xstd-bits. To keep that true for the
 build as well as the headers, `bitboard` is a second CMake target, `tabula::bitboard`, which links xstd-bits; the
 `tabula::tabula` target keeps no dependency at all. tabula then follows xstd-bits in the release order, as xstd-bits
 follows xstd-ints and xstd-misc.
+
+The game layer stands beside the geometry rather than on it, and neither includes the other. Geometry takes no colour,
+piece kind or rule flag, and keeps no state. The game layer names the abstractions search is written against, in the
+vocabulary of Russell and Norvig's *Artificial Intelligence: A Modern Approach* and Sutton and Barto's *Reinforcement
+Learning*: a `state` is what the rules read, an `action` what they list, a `transition_model` gives the actions in a
+state and the state each leads to, and a `game` adds whose turn it is, where play ends and what the end is worth. A
+`node` places a state in a search tree, and `perft` and `divide` count its leaves. The game layer owns no
+representation: an engine's position, state and move are its own, and the 15-puzzle models these concepts as well as
+any board game.
 
 ## 3. Embeddings
 

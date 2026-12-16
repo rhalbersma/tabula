@@ -23,6 +23,10 @@ set(cxx_compile_options_warnings
     $<$<CXX_COMPILER_ID:Clang>:
         -Weverything
         -Wno-unknown-warning-option         # forward compatibility for new Clang warnings
+        -Wno-lifetime-safety-intra-tu-suggestions             # Clang 23 and 24-SVN; suggests [[clang::lifetimebound]] on node's accessors - not yet acted on
+        -Wno-lifetime-safety-intra-tu-constructor-suggestions # ditto, for node's child constructor
+        -Wno-lifetime-safety-experimental-field-origin-escape # Clang 24-SVN; node::parent() returns the pointer to the parent it was built from
+        -Wno-experimental-lifetime-safety-field-origin-escape # ditto, the name trunk gave it before 2026-10-21
         -Wno-c++98-compat
         -Wno-c++98-compat-pedantic
         -Wno-c++20-extensions
