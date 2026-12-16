@@ -4,6 +4,34 @@ Each release of tabula, newest first. A version is a tag `vX.Y.Z` matching `proj
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.3.0 (2026-12-16)
+
+Movement named in fairy chess's verbs, a hop beside the step and the slide, and fixtures for the classic board games
+beyond the chequered ones.
+
+### Bitboards
+
+- `fill` is renamed `slide`, after the movement it computes; it is still an occluded fill (#91).
+- `hop_from<D>(over, onto)` and `hop_over<D>(over, onto)` give the squares a hop along `D` starts from and the squares
+  it passes over: one step onto a member of `over` and a second onto a member of `onto`. What the sets hold, and whether
+  a square hopped over is captured, is the game's to say (#91).
+
+### Labels
+
+- `labels::othello`, `to_othello` and `from_othello` name squares as Othello does, a lowercase column from the left and
+  a row from the top, as in `c4`; `<tabula/labels.hpp>` exports them and `std::formatter` takes `o` (#90).
+
+### Test fixtures
+
+- Morris boards, among them the Sesotho morabaraba, alquerque, xiangqi, janggi and Stratego's 10x8 travel board (#89).
+- Othello, and Connect Four with John Tromp's Fhourstones bitboard as `embedded_7x7` (#90).
+- The shogi fixture counts from the top right and the Battleship fixture from the top left, the corners they name
+  first (#90).
+
+### Project
+
+- Apple Clang runs on the weekly canary and by hand, and is not a required check (#89).
+
 ## 0.2.0 (2026-12-11)
 
 Embeddings read in the board's frame, and an optional bitboard over xstd-bits. The representation layer is designed in

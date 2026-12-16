@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.28)
 project(consumer_find_package LANGUAGES CXX)
 
 # CMAKE_PREFIX_PATH names the install tree the caller just populated.
-find_package(tabula 0.2.0 CONFIG REQUIRED)
+find_package(tabula 0.3.0 CONFIG REQUIRED)
 
 add_executable(main ../main.cpp)
 target_link_libraries(main PRIVATE tabula::tabula)
