@@ -6,6 +6,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- A game layer, in `<tabula/game/...>` and on the standard library alone. The concepts `state` and `action` ask for a
+  regular type strongly ordered by `<=>`, and a state for whose turn it is; `transition` for `generate`, `size`, `empty` and
+  `apply`, with `transition_traits` naming its state and action types; and `game` for its `transition()`, `initial()`,
+  `is_terminal` and `utility`. `node` and `expand` build search trees, and `perft` and `divide` count them.
 - **Breaking:** the bitboard is `bit_board`, after xstd-bits' `bit_` containers. The type is `tabula::bit_board<E>` and
   its concept `bit_board_type`, in `<tabula/bit_board.hpp>`; the CMake target is `tabula::bit_board`, and the option
   that builds it `TABULA_BIT_BOARD`.
