@@ -9,7 +9,7 @@
 #include <games/morris.hpp>            // embedded_8x7, sesotho, six_mens
 #include <games/stratego.hpp>          // classic
 #include <games/xiangqi.hpp>           // embedded_10x10, palace_black, palace_red
-#include <tabula/bitboard.hpp>         // bitboard, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
+#include <tabula/bit_board.hpp>        // bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
 #include <tabula/compass.hpp>          // compass
 #include <tabula/embedding.hpp>        // embedding, least
 #include <tabula/index.hpp>            // index
@@ -24,12 +24,12 @@
 using namespace tabula;
 using namespace games;
 
-BOOST_AUTO_TEST_SUITE(Bitboard)
+BOOST_AUTO_TEST_SUITE(BitBoard)
 
 template<embedding E>
 constexpr auto single(square sq)
 {
-        auto set = bitboard<E>{};
+        auto set = bit_board<E>{};
         set.insert(tabula::index<E>(sq));
         return set;
 }
@@ -85,7 +85,7 @@ constexpr auto rays_everywhere()
 template<embedding E>
 constexpr auto gaps(square centre)
 {
-        auto set         = bitboard<E>{};
+        auto set         = bit_board<E>{};
         auto const frame = E.region.bounding_rect();
         for (auto const n : std::views::iota(0UZ, frame.size())) {
                 if (auto const sq = frame[n]; not E.contains(sq) and sq != centre) {
@@ -99,7 +99,7 @@ constexpr auto gaps(square centre)
 template<embedding E>
 constexpr auto colour(int parity)
 {
-        auto set = bitboard<E>{};
+        auto set = bit_board<E>{};
         for (tabula::index<E> const i : squares<E>()) {
                 if (auto const sq = static_cast<square>(i); (sq.file + sq.rank) % 2 == parity) {
                         set.insert(i);
@@ -110,7 +110,7 @@ constexpr auto colour(int parity)
 
 // The pairs of points one step along D apart, passing the gaps between them.
 template<embedding E, compass D>
-constexpr auto lines(bitboard<E> const& from, bitboard<E> const& passed)
+constexpr auto lines(bit_board<E> const& from, bit_board<E> const& passed)
 {
         auto count = 0UZ;
         for (tabula::index<E> const i : from) {
@@ -173,7 +173,7 @@ BOOST_AUTO_TEST_CASE(MorrisLinesPassTheGapsButNotTheCentre)
         constexpr auto points  = squares<e>();
         constexpr auto between = gaps<e>(from_algebraic("d4"));
         static_assert(lines<e, compass::N>(points, between) + lines<e, compass::E>(points, between) == 32);
-        static_assert(lines<e, compass::N>(points, bitboard<e>{}) + lines<e, compass::E>(points, bitboard<e>{}) == 16);
+        static_assert(lines<e, compass::N>(points, bit_board<e>{}) + lines<e, compass::E>(points, bit_board<e>{}) == 16);
         constexpr auto e6 = embedding(morris::six_mens, padded{.right = 1});
         static_assert(lines<e6, compass::N>(squares<e6>(), gaps<e6>(from_algebraic("c3"))) + lines<e6, compass::E>(squares<e6>(), gaps<e6>(from_algebraic("c3"))) == 20);
         BOOST_CHECK(true);
@@ -185,7 +185,7 @@ BOOST_AUTO_TEST_CASE(MorabarabaJoinsTheCorners)
         constexpr auto e       = morris::embedded_8x7;
         constexpr auto corners = squares<e>() - squares<e>(rect("d1", "d7")) - squares<e>(rect("a4", "g4"));
         static_assert(corners.size() == 12);
-        static_assert(lines<e, compass::NE>(corners, bitboard<e>{}) + lines<e, compass::NW>(corners, bitboard<e>{}) == 8);
+        static_assert(lines<e, compass::NE>(corners, bit_board<e>{}) + lines<e, compass::NW>(corners, bit_board<e>{}) == 8);
         BOOST_CHECK(true);
 }
 
@@ -197,7 +197,7 @@ BOOST_AUTO_TEST_CASE(SesothoCrossesTheCentre)
         constexpr auto corners = squares<e>() - squares<e>(rect("d1", "d7")) - squares<e>(rect("a4", "g4")) - squares<e>(rect("c3", "e5"));
         static_assert(squares<e>().size() == 25 and corners.size() == 8);
         static_assert(lines<e, compass::N>(squares<e>(), between) + lines<e, compass::E>(squares<e>(), between) == 36);
-        static_assert(lines<e, compass::NE>(corners, bitboard<e>{}) + lines<e, compass::NW>(corners, bitboard<e>{}) == 4);
+        static_assert(lines<e, compass::NE>(corners, bit_board<e>{}) + lines<e, compass::NW>(corners, bit_board<e>{}) == 4);
         BOOST_CHECK(true);
 }
 
@@ -206,8 +206,8 @@ BOOST_AUTO_TEST_CASE(AlquerqueDiagonalsJoinOneColour)
 {
         constexpr auto e    = alquerque::embedded_6x5;
         constexpr auto even = colour<e>(0);
-        static_assert(lines<e, compass::N>(squares<e>(), bitboard<e>{}) + lines<e, compass::E>(squares<e>(), bitboard<e>{}) == 40);
-        static_assert(lines<e, compass::NE>(even, bitboard<e>{}) + lines<e, compass::NW>(even, bitboard<e>{}) == 16);
+        static_assert(lines<e, compass::N>(squares<e>(), bit_board<e>{}) + lines<e, compass::E>(squares<e>(), bit_board<e>{}) == 40);
+        static_assert(lines<e, compass::NE>(even, bit_board<e>{}) + lines<e, compass::NW>(even, bit_board<e>{}) == 16);
         BOOST_CHECK(true);
 }
 
@@ -219,7 +219,7 @@ BOOST_AUTO_TEST_CASE(XiangqiPalaceDiagonalsJoinOneColour)
         constexpr auto black  = squares<e>(xiangqi::palace_black);
         constexpr auto joined = (red & colour<e>(1)) | (black & colour<e>(0));
         static_assert(red.size() == 9 and black.size() == 9 and joined.size() == 10);
-        static_assert(lines<e, compass::NE>(joined, bitboard<e>{}) + lines<e, compass::NW>(joined, bitboard<e>{}) == 8);
+        static_assert(lines<e, compass::NE>(joined, bit_board<e>{}) + lines<e, compass::NW>(joined, bit_board<e>{}) == 8);
         BOOST_CHECK(true);
 }
 

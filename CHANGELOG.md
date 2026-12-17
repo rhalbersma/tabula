@@ -6,7 +6,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
-- `tabula::bitboard` needs xstd-bits 0.2.0, and fetches it at its v0.2.0 tag. The consumption check installs xstd-ints
+- **Breaking:** the bitboard is `bit_board`, after xstd-bits' `bit_` containers. The type is `tabula::bit_board<E>` and
+  its concept `bit_board_type`, in `<tabula/bit_board.hpp>`; the CMake target is `tabula::bit_board`, and the option
+  that builds it `TABULA_BIT_BOARD`.
+- `tabula::bit_board` needs xstd-bits 0.2.0, and fetches it at its v0.2.0 tag. The consumption check installs xstd-ints
   and xstd-misc at their v0.4.0 and v0.3.0 tags, which xstd-bits 0.2.0 requires.
 
 ## 0.3.0 (2026-12-16)

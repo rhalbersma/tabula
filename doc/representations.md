@@ -14,7 +14,7 @@ bitboards, padded or not, is one template argument away, and that a move generat
 3. [Embeddings](#3-embeddings)
 4. [Adaptors: `least`, `align` and `unique`](#4-adaptors-least-align-and-unique)
 5. [Directions and vectors](#5-directions-and-vectors)
-6. [Containers: `bitboard` and `mailbox`](#6-containers-bitboard-and-mailbox)
+6. [Containers: `bit_board` and `mailbox`](#6-containers-bit_board-and-mailbox)
 7. [`step`](#7-step)
 8. [Rays, lines, `slide`, `hop` and edge masks](#8-rays-lines-slide-hop-and-edge-masks)
 9. [Zones](#9-zones)
@@ -64,7 +64,7 @@ v0.2.0 implements only what the draughts clients need. What only chess needs wai
 | compass steps on a square, an index and a set; edge masks | `vector` steps for leapers and riders |
 | `slide`, `hop_from`, `hop_over`, `ray`, `rank`, `file` | `diagonal`, `antidiagonal`, `line`, `between` |
 | zones lifted by `squares<E>(rect)`; `symmetries(board)` | the colour sets `squares<E>(played)` |
-| `bitboard` over one or more words; `mailbox` in a pull request of its own | `convert` and its fast paths |
+| `bit_board` over one or more words; `mailbox` in a pull request of its own | `convert` and its fast paths |
 | tests on the draughts boards, including 14x14 and 23x12 | chess and xiangqi fixtures and their perft |
 
 A chequer of even padded width, with strides by row parity, waits as well: no client plays one yet.
@@ -76,10 +76,10 @@ A chequer of even padded width, with strides by row parity, waits as well: no cl
 | Geometry | `square`, `vector`, `compass`, `rect`, `region`, `dihedral`, `played`, `origin`, `labels`, `board` | the standard library |
 | Embedding | `embedding`, `padded`, the adaptors, `stride`, `ray` | geometry |
 | Containers | `mailbox` | embedding |
-| | `bitboard` | embedding, xstd-bits |
+| | `bit_board` | embedding, xstd-bits |
 
 An array engine that includes the geometry, the embedding and `mailbox` never sees xstd-bits. To keep that true for the
-build as well as the headers, `bitboard` is a second CMake target, `tabula::bitboard`, which links xstd-bits; the
+build as well as the headers, `bit_board` is a second CMake target, `tabula::bit_board`, which links xstd-bits; the
 `tabula::tabula` target keeps no dependency at all. tabula then follows xstd-bits in the release order, as xstd-bits
 follows xstd-ints and xstd-misc.
 
@@ -106,7 +106,7 @@ properties make it one, and everything below relies on them:
    `(df, dr)` is then one constant stride, `df·sx + dr·sy`, from whatever square it starts. That is what makes `step`,
    `slide` and the rays an addition to an index, or a shift of a whole set, rather than a table lookup.
 2. **Injective on the board.** Two squares never share an index, so an index names exactly one square, and a bit of a
-   `bitboard` or a slot of a `mailbox` one square's state.
+   `bit_board` or a slot of a `mailbox` one square's state.
 3. **Padding absorbs every step off the board.** Injectivity alone lets a step off the right edge land on a real square
    at the start of the next rank, which is why an unpadded 8x8 bitboard needs edge masks for its shifts. The padding is
    chosen so that wherever `sq + d` leaves the board, `E[sq] + stride(d)` is no square's index: it lands on padding, on
@@ -179,7 +179,7 @@ rectangle onto itself.
 
 An embedding also induces the key mapping xstd-bits sets are built on, squares to indices and back. It models
 `xstd::bit_index_mapping` only where the order of squares and of indices agree, which a transposing orientation breaks,
-so a square-keyed `bit_set` over it is an option rather than the default; `bitboard` keys by `index<E>`.
+so a square-keyed `bit_set` over it is an option rather than the default; `bit_board` keys by `index<E>`.
 
 ### Examples
 
@@ -229,11 +229,11 @@ A step is along a `compass` point or along a constant `vector`, both in the boar
 The embedding turns either into a stride in its own layout, through its orientation, at compile time. An engine that
 chose `least` still writes `step<compass::N>` for the direction towards the top of the board as numbered.
 
-## 6. Containers: `bitboard` and `mailbox`
+## 6. Containers: `bit_board` and `mailbox`
 
 ```cpp
 template<embedding E>
-using bitboard = /* xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<index<E>, ..., E.valid_size()>>> */;
+using bit_board = /* xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<index<E>, ..., E.valid_size()>>> */;
 
 template<embedding E, class T>
 class mailbox;         // one T per index of E; every place that is not a square holds a sentinel from construction
@@ -243,7 +243,7 @@ A set is xstd-bits' own choice of storage: one block of the narrowest unsigned t
 and beyond that an array of 64-bit blocks, two on 14x14 and three on 23x12. A step on several blocks shifts across
 them. Its keys are `index<E>`, so iteration, `front` and `back` hand out indices of the embedding.
 
-`bitboard` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>()`, the set of
+`bit_board` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>()`, the set of
 all the board's squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are
 its two colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a
 constant from every index, so strides are the same in both spaces.
@@ -252,7 +252,7 @@ constant from every index, so strides are the same in both spaces.
 type. Reading past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check.
 `operator[]` is unchecked and `at` throws, as for `std::array`.
 
-**Converting.** `convert<E2>(bitboard<E1>)` moves a set from one embedding of a board to another, square by square
+**Converting.** `convert<E2>(bit_board<E1>)` moves a set from one embedding of a board to another, square by square
 through a table built at compile time. It is how an engine hands a position between representations, and how the
 perft matrix compares them.
 
@@ -282,7 +282,7 @@ at global scope.
 The type carries the embedding, so an index of one board cannot key a table or a mailbox of another, and a lookup by
 square or by number fails to compile until it is converted on purpose. `index<E>(square(i)) == i` for every index and
 `square(index<E>(sq)) == sq` for every played place. There is no arithmetic: an index moves only by `step`, which knows the stride and the edge. Iterating
-a `bitboard<E>` yields `index<E>`, so the wrap from `countr_zero` happens once, inside the container, and an engine's
+a `bit_board<E>` yields `index<E>`, so the wrap from `countr_zero` happens once, inside the container, and an engine's
 own loops never spell `index<E>(n)`; the explicit constructor is for tests, serialization and the containers
 themselves.
 
@@ -294,7 +294,7 @@ indices, total under `unique`, without opening the index to arithmetic in genera
 ```cpp
 template<auto D, int N = 1> constexpr auto step(square sq) -> square;                    // geometry
 template<auto D, int N = 1> constexpr auto step(index<E> i) -> index<E>;                 // array engines
-template<auto D, int N = 1> constexpr auto step(bitboard<E> b) -> bitboard<E>;           // bitboard engines
+template<auto D, int N = 1> constexpr auto step(bit_board<E> b) -> bit_board<E>;           // bitboard engines
 ```
 
 `D` is a `compass` point or a `vector`; `N` counts steps and may be negative. All three are one operation: add
@@ -332,7 +332,7 @@ hop passes over one square onto the next. A slide is computed as the occluded fi
 
 ```cpp
 template<auto D>
-constexpr auto slide(bitboard<E> gen, bitboard<E> empty) -> bitboard<E>
+constexpr auto slide(bit_board<E> gen, bit_board<E> empty) -> bit_board<E>
 {
         auto flood = gen;
         while ((gen = step<D>(gen) & empty).any()) {
@@ -387,10 +387,10 @@ out of a bitboard with `countr_zero` or reading one from a mailbox. A `square` o
 looks up the same entry; it is for setup and tests, and costs nothing in a constant expression.
 
 ```cpp
-template<embedding E, auto D> constexpr auto ray(index<E> i) -> bitboard<E>;           // the engine's lookup
-template<embedding E, auto D> constexpr auto ray(square sq) -> bitboard<E>;            // ray<E, D>(index<E>(sq))
-template<embedding E>         constexpr auto rank(int r) -> bitboard<E>;               // a rank of the board
-template<embedding E>         constexpr auto rank_of(index<E> i) -> bitboard<E>;       // the rank through an index
+template<embedding E, auto D> constexpr auto ray(index<E> i) -> bit_board<E>;           // the engine's lookup
+template<embedding E, auto D> constexpr auto ray(square sq) -> bit_board<E>;            // ray<E, D>(index<E>(sq))
+template<embedding E>         constexpr auto rank(int r) -> bit_board<E>;               // a rank of the board
+template<embedding E>         constexpr auto rank_of(index<E> i) -> bit_board<E>;       // the rank through an index
 ```
 
 The board-frame meaning is what keeps the tables right under every adaptor: under `least` an 11x10 board is
@@ -429,7 +429,7 @@ that are not, such as chess's castling squares. The image of a rect is the rect 
 **Played squares filter themselves.** A draughts zone is written as whole ranks, and lifting it to an embedding keeps
 only the squares the board plays: the 40 squares of four ranks become the 20 a side sets up on.
 
-**Lifting.** `squares<E>(zone)` is the zone as a `bitboard<E>`, built at compile time, so a zone in a rule is one and:
+**Lifting.** `squares<E>(zone)` is the zone as a `bit_board<E>`, built at compile time, so a zone in a rule is one and:
 
 | Rule | Set expression |
 | :-- | :-- |
@@ -487,7 +487,7 @@ varies one value at a time from the baseline, on a few positions at modest depth
 | Axis | Values |
 | :-- | :-- |
 | Embedding | `least`, the board's orientation, unpadded; later `unique`, `align` and split strides |
-| Container | `bitboard`, `mailbox`, and bitboard state with array-style stepping |
+| Container | `bit_board`, `mailbox`, and bitboard state with array-style stepping |
 | Piece encoding | dctl's five positions, and an array of codes |
 | Advance | copy-make, make/undo, direct successors |
 
@@ -503,8 +503,8 @@ In v0.2.0:
   and throws; `contains` is total.
 - `index<E>`, a strong index type explicit from `std::size_t`, keys the embedding's tables and containers.
 - New: `symmetries`, `step` along a compass point, `edge`, `fill`, `rank`, `file`, `squares` of the board and of a zone,
-  `nearest` and `farthest` along a direction, and `bitboard`.
-- `tabula::bitboard` is a new CMake target on xstd-bits, built where `TABULA_BITBOARD` is on, as it is by default only
+  `nearest` and `farthest` along a direction, and `bit_board`.
+- `tabula::bit_board` is a new CMake target on xstd-bits, built where `TABULA_BIT_BOARD` is on, as it is by default only
   for tabula's own development.
 - `index(board, sq)` becomes `ordinal(board, sq)`, freeing the name for `index<E>`.
 - Embeddings of boards that differ only in the colour they play, such as checkers and Italian draughts, are no longer
@@ -516,7 +516,7 @@ In v0.3.0:
   and hop.
 - New: `hop_from` and `hop_over`, the squares a hop along a direction starts from and passes over.
 
-The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bitboard`; then dctl
+The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
 in a pull request of its own, with dctl's array generator as its client.
 
@@ -524,7 +524,7 @@ Later, with a chess client: `orient`, `align`, `unique` and `E.vector`, `vector`
 `line` and `between`, the colour sets, `convert`, and chequers of even padded width.
 
 dctl's `core/board` shrinks to its catalogue of boards and the padding its rules need; its `basic_mask` becomes
-`tabula::bitboard`, less the sets that depend on the rules, such as initial rows and promotion ranks.
+`tabula::bit_board`, less the sets that depend on the rules, such as initial rows and promotion ranks.
 
 ## 13. Open questions
 
@@ -532,7 +532,7 @@ dctl's `core/board` shrinks to its catalogue of boards and the padding its rules
    `difference_unique` are longer and clearer.
 2. **Top and bottom padding for bitboards.** A step off the top or bottom of an unpadded bitboard falls out of the
    word, or into the bits above the span where the set is rounded up to whole blocks. The set rule covers both; whether
-   `bitboard` should also clear those bits on every step, at the cost of an and, is a measurement.
+   `bit_board` should also clear those bits on every step, at the cost of an and, is a measurement.
 3. **The reserved index** an unpadded embedding returns for a step off the board: `size()`, or a value outside the
    index range entirely.
 4. **Fast conversions.** Between orientations of a board whose rows are bytes, `convert` has bit-level shortcuts: a

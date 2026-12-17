@@ -73,9 +73,9 @@ target_sources(
         include/tabula/vector.hpp
 )
 
-# Bitboards are a second target over xstd-bits, so that tabula::tabula keeps no dependency at all.
-option(TABULA_BITBOARD "Build tabula::bitboard, the embedding's bitboards over xstd-bits" ${PROJECT_IS_TOP_LEVEL})
-if(TABULA_BITBOARD)
+# Bit boards are a second target over xstd-bits, so that tabula::tabula keeps no dependency at all.
+option(TABULA_BIT_BOARD "Build tabula::bit_board, the embedding's bit boards over xstd-bits" ${PROJECT_IS_TOP_LEVEL})
+if(TABULA_BIT_BOARD)
     # Prefer an installed xstd-bits so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
     find_package(xstd-bits 0.2.0 CONFIG QUIET)
     if(NOT xstd-bits_FOUND)
@@ -89,21 +89,21 @@ if(TABULA_BITBOARD)
         FetchContent_MakeAvailable(xstd-bits)
     endif()
 
-    add_library(${PROJECT_NAME}_bitboard INTERFACE)
-    add_library(${PROJECT_NAME}::bitboard ALIAS ${PROJECT_NAME}_bitboard)
-    set_target_properties(${PROJECT_NAME}_bitboard PROPERTIES EXPORT_NAME bitboard)
+    add_library(${PROJECT_NAME}_bit_board INTERFACE)
+    add_library(${PROJECT_NAME}::bit_board ALIAS ${PROJECT_NAME}_bit_board)
+    set_target_properties(${PROJECT_NAME}_bit_board PROPERTIES EXPORT_NAME bit_board)
     target_link_libraries(
-        ${PROJECT_NAME}_bitboard INTERFACE
+        ${PROJECT_NAME}_bit_board INTERFACE
         ${PROJECT_NAME}
         xstd::bits
     )
     target_sources(
-        ${PROJECT_NAME}_bitboard INTERFACE
+        ${PROJECT_NAME}_bit_board INTERFACE
         FILE_SET HEADERS
         BASE_DIRS include
         FILES
-            include/tabula/bitboard.hpp
-            include/tabula/detail/bitboard.hpp
+            include/tabula/bit_board.hpp
+            include/tabula/detail/bit_board.hpp
     )
 endif()
 
@@ -131,14 +131,14 @@ install(
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )
 
-if(TABULA_BITBOARD)
+if(TABULA_BIT_BOARD)
     install(
-        TARGETS ${PROJECT_NAME}_bitboard
-        EXPORT ${PROJECT_NAME}BitboardTargets
+        TARGETS ${PROJECT_NAME}_bit_board
+        EXPORT ${PROJECT_NAME}BitBoardTargets
         FILE_SET HEADERS
     )
     install(
-        EXPORT ${PROJECT_NAME}BitboardTargets
+        EXPORT ${PROJECT_NAME}BitBoardTargets
         NAMESPACE ${PROJECT_NAME}::
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
     )

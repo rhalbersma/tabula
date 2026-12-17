@@ -41,9 +41,9 @@ file(
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency)
 
 foreach(h ${public_headers})
-    # The bitboard headers belong to their own target, built only with TABULA_BITBOARD.
-    string(FIND ${h} "bitboard" bitboard_position)
-    if(NOT bitboard_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bitboard)
+    # The bit_board headers belong to their own target, built only with TABULA_BIT_BOARD.
+    string(FIND ${h} "bit_board" bit_board_position)
+    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bit_board)
         continue()
     endif()
     string(REPLACE "/" "." header_test_id ${h})
@@ -62,7 +62,7 @@ foreach(h ${public_headers})
     target_link_libraries(
         header.${header_test_id} PRIVATE
         ${PROJECT_NAME}::${PROJECT_NAME}
-        $<$<NOT:$<EQUAL:${bitboard_position},-1>>:${PROJECT_NAME}::bitboard>
+        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:${PROJECT_NAME}::bit_board>
         tabula_test_options
     )
     add_test(NAME header.${header_test_id} COMMAND header.${header_test_id})
@@ -91,8 +91,8 @@ foreach(t ${targets})
     string(REPLACE "/" "." target_id ${target_path}/${target_name_we})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
-    string(FIND ${t} "bitboard" bitboard_position)
-    if(NOT bitboard_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bitboard)
+    string(FIND ${t} "bit_board" bit_board_position)
+    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bit_board)
         continue()
     endif()
 
@@ -101,7 +101,7 @@ foreach(t ${targets})
     target_link_libraries(
         ${target_id} PRIVATE
         ${PROJECT_NAME}::${PROJECT_NAME}
-        $<$<NOT:$<EQUAL:${bitboard_position},-1>>:${PROJECT_NAME}::bitboard>
+        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:${PROJECT_NAME}::bit_board>
         Boost::unit_test_framework
         tabula_test_options
     )
