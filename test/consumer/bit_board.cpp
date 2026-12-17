@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/bitboard.hpp>      // squares
+#include <tabula/bit_board.hpp>     // squares
 #include <tabula/embedding.hpp>     // embedding
 #include <tabula/labels/labels.hpp> // labels
 #include <tabula/origin.hpp>        // origin

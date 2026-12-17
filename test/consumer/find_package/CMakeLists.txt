@@ -12,8 +12,8 @@ find_package(tabula 0.3.0 CONFIG REQUIRED)
 add_executable(main ../main.cpp)
 target_link_libraries(main PRIVATE tabula::tabula)
 
-# An install that carries bitboards brings xstd-bits back in through find_dependency.
-if(TARGET tabula::bitboard)
-    add_executable(bitboard ../bitboard.cpp)
-    target_link_libraries(bitboard PRIVATE tabula::bitboard)
+# An install that carries bit boards brings xstd-bits back in through find_dependency.
+if(TARGET tabula::bit_board)
+    add_executable(bit_board ../bit_board.cpp)
+    target_link_libraries(bit_board PRIVATE tabula::bit_board)
 endif()
