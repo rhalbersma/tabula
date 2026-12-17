@@ -51,7 +51,7 @@ The target publishes the public headers and requires C++23. You can include indi
 
 Bit boards come in a second target, `tabula::bit_board`, which adds `<tabula/bit_board.hpp>` and brings in [xstd-bits](https://github.com/rhalbersma/xstd-bits). A consumer turns it on with `-DTABULA_BIT_BOARD=ON`, or sets `TABULA_BIT_BOARD` before `FetchContent_MakeAvailable`; it is on by default only when tabula is the top-level project.
 
-Game-independent search builds on `<tabula/game/model.hpp>`: the concepts `state`, `action`, `model` and `game`, which an engine's own types model, with `<tabula/game/node.hpp>` for search trees and `<tabula/game/perft.hpp>` for counting them. These headers are in `tabula::tabula` and depend on nothing but the standard library ([doc/representations.md](doc/representations.md#2-layers-and-dependencies)).
+Game-independent search builds on `<tabula/game/state.hpp>`, `<tabula/game/action.hpp>`, `<tabula/game/transition.hpp>` and `<tabula/game/game.hpp>`: the concepts `state`, `action`, `transition` and `game`, which an engine's own types model, with `<tabula/game/node.hpp>` for search trees and `<tabula/game/perft.hpp>` for counting them. These headers are in `tabula::tabula` and depend on nothing but the standard library ([doc/representations.md](doc/representations.md#2-layers-and-dependencies)).
 
 None of this needs tabula's own test suite, which only matters when working on the library itself; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and run it.
 

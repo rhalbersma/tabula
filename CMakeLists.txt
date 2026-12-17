@@ -51,9 +51,13 @@ target_sources(
         include/tabula/dihedral.hpp
         include/tabula/embedding.hpp
         include/tabula/format.hpp
-        include/tabula/game/model.hpp
+        include/tabula/game/action.hpp
+        include/tabula/game/detail/sized_range_of.hpp
+        include/tabula/game/game.hpp
         include/tabula/game/node.hpp
         include/tabula/game/perft.hpp
+        include/tabula/game/state.hpp
+        include/tabula/game/transition.hpp
         include/tabula/index.hpp
         include/tabula/labelled.hpp
         include/tabula/labels.hpp

@@ -6,25 +6,27 @@
 #ifndef GAMES_CONNECT_FOUR_HPP
 #define GAMES_CONNECT_FOUR_HPP
 
-#include <tabula/board.hpp>         // board
-#include <tabula/compass.hpp>       // compass_points
-#include <tabula/dihedral.hpp>      // dihedral
-#include <tabula/embedding.hpp>     // embedding
-#include <tabula/game/model.hpp>    // game
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/padded.hpp>        // padded
-#include <tabula/played.hpp>        // played
-#include <tabula/ray.hpp>           // rays
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // region
-#include <tabula/square.hpp>        // square
-#include <algorithm>                // all_of
-#include <array>                    // array
-#include <cstddef>                  // size_t
-#include <cstdint>                  // uint8_t
-#include <ranges>                   // iota
-#include <vector>                   // vector
+#include <tabula/board.hpp>           // board
+#include <tabula/compass.hpp>         // compass_points
+#include <tabula/dihedral.hpp>        // dihedral
+#include <tabula/embedding.hpp>       // embedding
+#include <tabula/game/game.hpp>       // game
+#include <tabula/game/transition.hpp> // transition
+#include <tabula/labels/labels.hpp>   // labels
+#include <tabula/origin.hpp>          // origin
+#include <tabula/padded.hpp>          // padded
+#include <tabula/played.hpp>          // played
+#include <tabula/ray.hpp>             // rays
+#include <tabula/rect.hpp>            // rect
+#include <tabula/region.hpp>          // region
+#include <tabula/square.hpp>          // square
+#include <algorithm>                  // all_of, count_if
+#include <array>                      // array
+#include <compare>                    // strong_ordering
+#include <cstddef>                    // size_t
+#include <cstdint>                    // uint8_t
+#include <ranges>                     // iota
+#include <vector>                     // vector
 
 namespace games::connect_four {
 
@@ -73,10 +75,17 @@ struct state
 {
         std::array<player, embedded_7x7.size()> discs{};
         std::array<int, files> heights{};
-        player to_move    = player::first;
+        player side       = player::first;
         bool line_of_four = false;
 
-        [[nodiscard]] friend auto operator==(state const&, state const&) -> bool = default;
+        [[nodiscard]] friend auto operator==(state const&, state const&) -> bool                  = default;
+        [[nodiscard]] friend auto operator<=>(state const&, state const&) -> std::strong_ordering = default;
+
+        [[nodiscard]] constexpr auto to_move() const noexcept
+                -> player
+        {
+                return side;
+        }
 };
 
 // Whether the disc on a place completes a line of four of its side's discs, walked along the rays through it.
@@ -102,11 +111,14 @@ struct state
         return false;
 }
 
-// The rules: drop a disc on a file that is not full, until a line of four or a full board ends play.
-struct model
+// The rules: drop a disc on a file that is not full, and none once a line of four ends play.
+struct transition
 {
+        using state_type  = state;
+        using action_type = int;
+
         // The files that take a disc, from a to g.
-        [[nodiscard]] constexpr auto actions(state const& s) const
+        [[nodiscard]] constexpr auto generate(state const& s) const
                 -> std::vector<int>
         {
                 auto files_open = std::vector<int>();
@@ -121,26 +133,50 @@ struct model
                 return files_open;
         }
 
-        [[nodiscard]] constexpr auto result(state s, int file) const
-                -> state
+        [[nodiscard]] constexpr auto size(state const& s) const
+                -> std::size_t
         {
-                auto const place = embedded_7x7[tabula::square{.file = file, .rank = s.heights[static_cast<std::size_t>(file)]++}];
-                s.discs[place]   = s.to_move;
-                s.line_of_four   = completes_line(s, place);
-                s.to_move        = opponent(s.to_move);
-                return s;
+                return s.line_of_four ? 0UZ : static_cast<std::size_t>(std::ranges::count_if(s.heights, [](int h) -> bool { return h < ranks; }));
         }
 
-        [[nodiscard]] constexpr auto to_move(state const& s) const noexcept
-                -> player
-        {
-                return s.to_move;
-        }
-
-        [[nodiscard]] constexpr auto is_terminal(state const& s) const noexcept
+        [[nodiscard]] constexpr auto empty(state const& s) const
                 -> bool
         {
                 return s.line_of_four or std::ranges::all_of(s.heights, [](int h) -> bool { return h == ranks; });
+        }
+
+        [[nodiscard]] constexpr auto apply(state s, int file) const
+                -> state
+        {
+                auto const place = embedded_7x7[tabula::square{.file = file, .rank = s.heights[static_cast<std::size_t>(file)]++}];
+                s.discs[place]   = s.side;
+                s.line_of_four   = completes_line(s, place);
+                s.side           = opponent(s.side);
+                return s;
+        }
+};
+
+static_assert(tabula::transition<transition>);
+
+// Connect Four: play starts on an empty board and ends in a line of four, which wins, or a full board, which draws.
+struct game
+{
+        [[nodiscard]] constexpr auto transition() const noexcept
+                -> connect_four::transition
+        {
+                return {};
+        }
+
+        [[nodiscard]] constexpr auto initial() const noexcept
+                -> state
+        {
+                return {};
+        }
+
+        [[nodiscard]] constexpr auto is_terminal(state const& s) const
+                -> bool
+        {
+                return connect_four::transition{}.empty(s);
         }
 
         // A line of four wins for the side that dropped its last disc, the one not to move; a full board is a draw.
@@ -150,11 +186,11 @@ struct model
                 if (not s.line_of_four) {
                         return 0;
                 }
-                return p == s.to_move ? -1 : +1;
+                return p == s.side ? -1 : +1;
         }
 };
 
-static_assert(tabula::game<model, state>);
+static_assert(tabula::game<game>);
 
 } // namespace games::connect_four
 

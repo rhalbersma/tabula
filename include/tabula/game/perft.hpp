@@ -6,45 +6,43 @@
 #ifndef TABULA_GAME_PERFT_HPP
 #define TABULA_GAME_PERFT_HPP
 
-#include <tabula/game/model.hpp> // count, model, model_action_t
-#include <cstddef>               // size_t
-#include <utility>               // pair
-#include <vector>                // vector
+#include <tabula/game/transition.hpp> // transition, transition_action_t
+#include <cstddef>                    // size_t
+#include <utility>                    // pair
+#include <vector>                     // vector
 
 namespace tabula {
 
 // The number of action sequences of exactly a given length from a state, counted by a depth-limited tree search.
-template<class Model, class State>
-        requires model<Model, State>
+template<transition T>
 // NOLINTNEXTLINE(misc-no-recursion): a depth-limited tree search recurses once per ply, to a depth the caller bounds
-[[nodiscard]] constexpr auto perft(Model const& m, State const& s, std::size_t depth)
+[[nodiscard]] constexpr auto perft(T const& t, transition_state_t<T> const& s, std::size_t depth)
         -> std::size_t
 {
         if (depth == 0) {
                 return 1;
         }
         if (depth == 1) {
-                return count(m, s);
+                return t.size(s);
         }
         auto leaves = 0UZ;
-        for (auto const& a : m.actions(s)) {
-                leaves += perft(m, m.result(s, a), depth - 1);
+        for (auto const& a : t.generate(s)) {
+                leaves += perft(t, t.apply(s, a), depth - 1);
         }
         return leaves;
 }
 
-// Each action in a state, in the order the model lists them, with the perft one shorter from the state it leads to.
-template<class Model, class State>
-        requires model<Model, State>
-[[nodiscard]] constexpr auto divide(Model const& m, State const& s, std::size_t depth)
-        -> std::vector<std::pair<model_action_t<Model, State>, std::size_t>>
+// Each action in a state, in the order the transition generates them, with the perft one shorter from where it leads.
+template<transition T>
+[[nodiscard]] constexpr auto divide(T const& t, transition_state_t<T> const& s, std::size_t depth)
+        -> std::vector<std::pair<transition_action_t<T>, std::size_t>>
 {
-        auto subtotals = std::vector<std::pair<model_action_t<Model, State>, std::size_t>>();
+        auto subtotals = std::vector<std::pair<transition_action_t<T>, std::size_t>>();
         if (depth == 0) {
                 return subtotals;
         }
-        for (auto const& a : m.actions(s)) {
-                subtotals.emplace_back(a, perft(m, m.result(s, a), depth - 1));
+        for (auto const& a : t.generate(s)) {
+                subtotals.emplace_back(a, perft(t, t.apply(s, a), depth - 1));
         }
         return subtotals;
 }

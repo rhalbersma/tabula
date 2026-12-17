@@ -6,13 +6,15 @@
 #ifndef TABULA_GAME_NODE_HPP
 #define TABULA_GAME_NODE_HPP
 
-#include <tabula/game/model.hpp> // action, model, model_action_t, state
-#include <algorithm>             // reverse
-#include <concepts>              // same_as
-#include <cstddef>               // size_t
-#include <optional>              // optional
-#include <utility>               // move
-#include <vector>                // vector
+#include <tabula/game/action.hpp>     // action
+#include <tabula/game/state.hpp>      // state
+#include <tabula/game/transition.hpp> // transition, transition_action_t, transition_state_t
+#include <algorithm>                  // reverse
+#include <concepts>                   // same_as
+#include <cstddef>                    // size_t
+#include <optional>                   // optional
+#include <utility>                    // move
+#include <vector>                     // vector
 
 namespace tabula {
 
@@ -89,15 +91,15 @@ public:
         }
 };
 
-// The children of a node, one per action the model lists in its state, each a step of unit cost.
-template<class Model, class State, class Action, class Cost>
-        requires model<Model, State> and std::same_as<Action, model_action_t<Model, State>>
-[[nodiscard]] constexpr auto expand(Model const& m, node<State, Action, Cost> const& n)
-        -> std::vector<node<State, Action, Cost>>
+// The children of a node, one per action the transition generates in its state, each a step of unit cost.
+template<transition T, class Cost>
+[[nodiscard]] constexpr auto expand(T const& t, node<transition_state_t<T>, transition_action_t<T>, Cost> const& n)
+        -> std::vector<node<transition_state_t<T>, transition_action_t<T>, Cost>>
 {
-        auto children = std::vector<node<State, Action, Cost>>();
-        for (auto const& a : m.actions(n.state())) {
-                children.emplace_back(n, a, m.result(n.state(), a));
+        auto children = std::vector<node<transition_state_t<T>, transition_action_t<T>, Cost>>();
+        children.reserve(t.size(n.state()));
+        for (auto const& a : t.generate(n.state())) {
+                children.emplace_back(n, a, t.apply(n.state(), a));
         }
         return children;
 }

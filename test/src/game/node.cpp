@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/connect_four.hpp>   // model, state
+#include <games/connect_four.hpp>   // state, transition
 #include <tabula/game/node.hpp>     // expand, node
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <vector>                   // vector
@@ -27,14 +27,14 @@ BOOST_AUTO_TEST_CASE(TheRootIsReachedByNoAction)
 
 BOOST_AUTO_TEST_CASE(ExpandingGivesAChildPerAction)
 {
-        constexpr auto m    = connect_four::model{};
+        constexpr auto t    = connect_four::transition{};
         auto const root     = connect_four_node(connect_four::state{});
-        auto const children = expand(m, root);
-        BOOST_CHECK_EQUAL(children.size(), m.actions(root.state()).size());
+        auto const children = expand(t, root);
+        BOOST_CHECK_EQUAL(children.size(), t.size(root.state()));
         for (auto file = 0; auto const& child : children) {
                 BOOST_CHECK(child.parent() == &root);
                 BOOST_CHECK(child.action() == file);
-                BOOST_CHECK(child.state() == m.result(root.state(), file));
+                BOOST_CHECK(child.state() == t.apply(root.state(), file));
                 BOOST_CHECK_EQUAL(child.depth(), 1);
                 BOOST_CHECK_EQUAL(child.path_cost(), 1);
                 ++file;
@@ -43,10 +43,10 @@ BOOST_AUTO_TEST_CASE(ExpandingGivesAChildPerAction)
 
 BOOST_AUTO_TEST_CASE(TheSolutionIsThePathOfActionsFromTheRoot)
 {
-        constexpr auto m         = connect_four::model{};
+        constexpr auto t         = connect_four::transition{};
         auto const root          = connect_four_node(connect_four::state{});
-        auto const children      = expand(m, root);
-        auto const grandchildren = expand(m, children[3]);
+        auto const children      = expand(t, root);
+        auto const grandchildren = expand(t, children[3]);
         auto const& leaf         = grandchildren[4];
         BOOST_CHECK((leaf.solution() == std::vector{3, 4}));
         BOOST_CHECK_EQUAL(leaf.depth(), 2);
