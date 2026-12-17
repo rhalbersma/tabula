@@ -4,6 +4,15 @@ Each release of tabula, newest first. A version is a tag `vX.Y.Z` matching `proj
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+### Game layer
+
+- **Breaking:** a child `node` is built as `node(state, action, parent, step_cost)`, the order of its members and its
+  accessors: `state()`, `action()`, `parent()`, `depth()` and `path_cost()`.
+- `node_range` walks from a node up to the root's child, a ply at a time, through `node_iterator`: a sized forward view
+  with one node per action on the path, which `solution()` reverses into the actions from the root.
+
 ## 0.4.0 (2026-12-17)
 
 A game layer that names what a game engine provides, and the bitboard renamed after xstd-bits' containers.
