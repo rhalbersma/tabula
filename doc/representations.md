@@ -530,6 +530,12 @@ In v0.3.0:
   and hop.
 - New: `hop_from` and `hop_over`, the squares a hop along a direction starts from and passes over.
 
+In v0.4.0:
+
+- `bitboard` becomes `bit_board`, after xstd-bits' `bit_` containers, with its concept, header, CMake target and option.
+- New: the game layer, the concepts `state`, `action`, `transition` and `game`, with `node`, `expand`, `perft` and
+  `divide` over a transition.
+
 The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
 in a pull request of its own, with dctl's array generator as its client.
