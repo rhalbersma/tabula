@@ -12,8 +12,9 @@ by what a user of the library meets. The numbers are this repository's pull requ
   accessors: `state()`, `action()`, `parent()`, `ply()` and `path_cost()`.
 - `node::depth()` is `ply()`, the plies from the root, as chess engines count them; a depth is what remains
   to search, as `perft` takes it.
-- `node_range` walks from a node up to the root's child, a ply at a time, through `node_iterator`: a sized forward view
-  with one node per action on the path, which `solution()` reverses into the actions from the root.
+- `node::history()` is the node and its ancestors, newest first, down to the root: a sized, common, borrowed forward
+  view through `history_view` and `history_iterator`, which steps to the parent. `solution()` takes the actions of
+  all but the root and reverses them.
 
 ## 0.4.0 (2026-12-17)
 

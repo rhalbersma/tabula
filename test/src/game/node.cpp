@@ -4,10 +4,10 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <games/connect_four.hpp>   // state, transition
-#include <tabula/game/node.hpp>     // expand, node, node_range
+#include <tabula/game/node.hpp>     // expand, history_view, node
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <iterator>                 // next
-#include <ranges>                   // borrowed_range, forward_range, sized_range, view
+#include <ranges>                   // borrowed_range, common_range, distance, forward_range, sized_range, view
 #include <vector>                   // vector
 
 using namespace tabula;
@@ -55,22 +55,25 @@ BOOST_AUTO_TEST_CASE(TheSolutionIsThePathOfActionsFromTheRoot)
         BOOST_CHECK_EQUAL(leaf.path_cost(), 2UZ);
 }
 
-BOOST_AUTO_TEST_CASE(ThePathRunsFromTheLeafUpToTheRootsChild)
+BOOST_AUTO_TEST_CASE(TheHistoryRunsFromTheNodeDownToTheRoot)
 {
-        using path = node_range<connect_four_node>;
-        static_assert(std::ranges::forward_range<path> and std::ranges::sized_range<path>);
-        static_assert(std::ranges::view<path> and std::ranges::borrowed_range<path>);
+        using history = history_view<connect_four_node>;
+        static_assert(std::ranges::forward_range<history> and std::ranges::common_range<history> and std::ranges::sized_range<history>);
+        static_assert(std::ranges::view<history> and std::ranges::borrowed_range<history>);
 
         constexpr auto t         = connect_four::transition{};
         auto const root          = connect_four_node(connect_four::state{});
         auto const children      = expand(t, root);
         auto const grandchildren = expand(t, children[3]);
         auto const& leaf         = grandchildren[4];
-        auto const up            = node_range(leaf);
-        BOOST_CHECK_EQUAL(up.size(), 2);
-        BOOST_CHECK(&up.front() == &leaf);
-        BOOST_CHECK(&*std::ranges::next(up.begin()) == &children[3]);
-        BOOST_CHECK(node_range(root).empty());
+        auto const h             = leaf.history();
+        BOOST_CHECK_EQUAL(h.size(), 3);
+        BOOST_CHECK(&h.front() == &leaf);
+        BOOST_CHECK(&*std::ranges::next(h.begin()) == &children[3]);
+        BOOST_CHECK(&*std::ranges::next(h.begin(), 2) == &root);
+        BOOST_CHECK_EQUAL(std::ranges::distance(h), 3);
+        BOOST_CHECK_EQUAL(root.history().size(), 1);
+        BOOST_CHECK(&root.history().front() == &root);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

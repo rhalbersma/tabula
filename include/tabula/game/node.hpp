@@ -11,16 +11,15 @@
 #include <tabula/game/transition.hpp> // transition, transition_action_t, transition_state_t
 #include <algorithm>                  // reverse
 #include <cstddef>                    // ptrdiff_t, size_t
-#include <iterator>                   // default_sentinel_t
 #include <optional>                   // optional
-#include <ranges>                     // enable_borrowed_range, view_interface
+#include <ranges>                     // enable_borrowed_range, view_interface, views::take
 #include <utility>                    // move
 #include <vector>                     // vector
 
 namespace tabula {
 
 template<class Node>
-class node_range;
+class history_view;
 
 // A state in a search tree, with the action it was reached by, its parent, its ply from the root and its path cost.
 template<state State, action Action, class Cost = std::size_t>
@@ -81,23 +80,30 @@ public:
                 return m_path_cost;
         }
 
+        // This node and its ancestors, newest first, down to the root.
+        [[nodiscard]] constexpr auto history() const noexcept
+                -> history_view<node>
+        {
+                return history_view<node>(*this);
+        }
+
         // The actions from the root to this node, in the order they were taken.
         [[nodiscard]] constexpr auto solution() const
                 -> std::vector<Action>
         {
                 auto actions = std::vector<Action>();
                 actions.reserve(m_ply);
-                for (auto const& n : node_range<node>(*this)) {
-                        actions.push_back(*n.action()); // NOLINT(bugprone-unchecked-optional-access): the range ends at the root, the one node without an action
+                for (auto const& n : history() | std::views::take(m_ply)) {
+                        actions.push_back(*n.action()); // NOLINT(bugprone-unchecked-optional-access): every node above the root was reached by an action
                 }
                 std::ranges::reverse(actions);
                 return actions;
         }
 };
 
-// Walks from a node toward the root, a ply at a time, and ends at the root, which no action reached.
+// Steps from a node to its parent, a ply at a time; past the root it equals the default-constructed end.
 template<class Node>
-class node_iterator
+class history_iterator
 {
         Node const* m_node = nullptr;
 
@@ -105,9 +111,9 @@ public:
         using value_type      = Node;
         using difference_type = std::ptrdiff_t;
 
-        node_iterator() = default;
+        history_iterator() = default;
 
-        constexpr explicit node_iterator(Node const& n) noexcept
+        constexpr explicit history_iterator(Node const& n) noexcept
                 : m_node(&n)
         {}
 
@@ -124,63 +130,57 @@ public:
         }
 
         constexpr auto operator++() noexcept
-                -> node_iterator&
+                -> history_iterator&
         {
                 m_node = m_node->parent();
                 return *this;
         }
 
         constexpr auto operator++(int) noexcept
-                -> node_iterator
+                -> history_iterator
         {
                 auto const old = *this;
                 ++*this;
                 return old;
         }
 
-        [[nodiscard]] friend auto operator==(node_iterator const&, node_iterator const&) -> bool = default;
-
-        [[nodiscard]] friend constexpr auto operator==(node_iterator const& it, std::default_sentinel_t) noexcept
-                -> bool
-        {
-                return not it.m_node->action().has_value();
-        }
+        [[nodiscard]] friend auto operator==(history_iterator const&, history_iterator const&) -> bool = default;
 };
 
-// The nodes from one up to the root's child, one per action on the path, which the parents keep alive.
+// A node and its ancestors, newest first, down to the root; the nodes must outlive it.
 template<class Node>
-class node_range : public std::ranges::view_interface<node_range<Node>>
+class history_view : public std::ranges::view_interface<history_view<Node>>
 {
         Node const* m_node = nullptr;
 
 public:
-        node_range() = default;
+        history_view() = default;
 
-        constexpr explicit node_range(Node const& n) noexcept
+        constexpr explicit history_view(Node const& n) noexcept
                 : m_node(&n)
         {}
 
         [[nodiscard]] constexpr auto begin() const noexcept
-                -> node_iterator<Node>
+                -> history_iterator<Node>
         {
-                return node_iterator<Node>(*m_node);
+                return history_iterator<Node>(*m_node);
         }
 
         [[nodiscard]] constexpr auto end() const noexcept
-                -> std::default_sentinel_t
+                -> history_iterator<Node>
         {
-                return std::default_sentinel;
+                return history_iterator<Node>();
         }
 
         [[nodiscard]] constexpr auto size() const noexcept
                 -> std::size_t
         {
-                return m_node->ply();
+                return m_node->ply() + 1;
         }
 };
 
 template<class Node>
-node_range(Node const&) -> node_range<Node>;
+history_view(Node const&) -> history_view<Node>;
 
 // The children of a node, one per action the transition generates in its state, each a step of unit cost.
 template<transition T, class Cost>
@@ -198,6 +198,6 @@ template<transition T, class Cost>
 } // namespace tabula
 
 template<class Node>
-constexpr bool std::ranges::enable_borrowed_range<tabula::node_range<Node>> = true;
+constexpr bool std::ranges::enable_borrowed_range<tabula::history_view<Node>> = true;
 
 #endif // TABULA_GAME_NODE_HPP
