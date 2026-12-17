@@ -22,14 +22,14 @@ namespace tabula {
 template<class Node>
 class node_range;
 
-// A state in a search tree, with the action it was reached by, its parent node, its depth and its path cost.
+// A state in a search tree, with the action it was reached by, its parent, its ply from the root and its path cost.
 template<state State, action Action, class Cost = std::size_t>
 class node
 {
         State m_state;
         std::optional<Action> m_action;
         node const* m_parent = nullptr;
-        std::size_t m_depth  = 0;
+        std::size_t m_ply    = 0;
         Cost m_path_cost{};
 
 public:
@@ -47,7 +47,7 @@ public:
                 : m_state(std::move(s))
                 , m_action(std::move(a))
                 , m_parent(&parent)
-                , m_depth(parent.m_depth + 1)
+                , m_ply(parent.m_ply + 1)
                 , m_path_cost(parent.m_path_cost + step_cost)
         {}
 
@@ -69,10 +69,10 @@ public:
                 return m_parent;
         }
 
-        [[nodiscard]] constexpr auto depth() const noexcept
+        [[nodiscard]] constexpr auto ply() const noexcept
                 -> std::size_t
         {
-                return m_depth;
+                return m_ply;
         }
 
         [[nodiscard]] constexpr auto path_cost() const noexcept
@@ -86,7 +86,7 @@ public:
                 -> std::vector<Action>
         {
                 auto actions = std::vector<Action>();
-                actions.reserve(m_depth);
+                actions.reserve(m_ply);
                 for (auto const& n : node_range<node>(*this)) {
                         actions.push_back(*n.action()); // NOLINT(bugprone-unchecked-optional-access): the range ends at the root, the one node without an action
                 }
@@ -175,7 +175,7 @@ public:
         [[nodiscard]] constexpr auto size() const noexcept
                 -> std::size_t
         {
-                return m_node->depth();
+                return m_node->ply();
         }
 };
 

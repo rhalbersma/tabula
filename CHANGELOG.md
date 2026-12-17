@@ -9,7 +9,9 @@ by what a user of the library meets. The numbers are this repository's pull requ
 ### Game layer
 
 - **Breaking:** a child `node` is built as `node(state, action, parent, step_cost)`, the order of its members and its
-  accessors: `state()`, `action()`, `parent()`, `depth()` and `path_cost()`.
+  accessors: `state()`, `action()`, `parent()`, `ply()` and `path_cost()`.
+- **Breaking:** `node::depth()` is `ply()`, the plies from the root, as chess engines count them; a depth is what remains
+  to search, as `perft` takes it.
 - `node_range` walks from a node up to the root's child, a ply at a time, through `node_iterator`: a sized forward view
   with one node per action on the path, which `solution()` reverses into the actions from the root.
 

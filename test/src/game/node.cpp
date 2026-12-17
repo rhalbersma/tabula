@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_CASE(TheRootIsReachedByNoAction)
         auto const root = connect_four_node(connect_four::state{});
         BOOST_CHECK(not root.action().has_value());
         BOOST_CHECK(root.parent() == nullptr);
-        BOOST_CHECK_EQUAL(root.depth(), 0);
+        BOOST_CHECK_EQUAL(root.ply(), 0);
         BOOST_CHECK_EQUAL(root.path_cost(), 0);
         BOOST_CHECK(root.solution().empty());
 }
@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(ExpandingGivesAChildPerAction)
                 BOOST_CHECK(child.state() == t.apply(root.state(), file));
                 BOOST_CHECK(child.action() == file);
                 BOOST_CHECK(child.parent() == &root);
-                BOOST_CHECK_EQUAL(child.depth(), 1);
+                BOOST_CHECK_EQUAL(child.ply(), 1);
                 BOOST_CHECK_EQUAL(child.path_cost(), 1);
                 ++file;
         }
@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE(TheSolutionIsThePathOfActionsFromTheRoot)
         auto const grandchildren = expand(t, children[3]);
         auto const& leaf         = grandchildren[4];
         BOOST_CHECK((leaf.solution() == std::vector{3, 4}));
-        BOOST_CHECK_EQUAL(leaf.depth(), 2);
+        BOOST_CHECK_EQUAL(leaf.ply(), 2);
         BOOST_CHECK_EQUAL(leaf.path_cost(), 2UZ);
 }
 
