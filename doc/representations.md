@@ -88,14 +88,14 @@ The game layer stands beside the geometry rather than on it, and neither include
 piece kind or rule flag, and keeps no state. The game layer names the abstractions search is written against, in the
 vocabulary of Russell and Norvig's *Artificial Intelligence: A Modern Approach* and Sutton and Barto's *Reinforcement
 Learning*. A `state` is a snapshot of play that knows whose turn it is, and an `action` a move as the rules list it;
-both are copied, compared and ordered by their defaulted `==` and `<=>`, so that they key ordered containers, and
-neither needs a default. A `transition` generates the actions out of a state as a sized range, answers how many there
-are and whether there are none without generating them, and applies an action to give the state it leads to. It has no
-direction: an engine that also unmakes moves provides a second transition, and an algorithm that needs both takes both.
-A `game` is an environment for two agents taking turns: it holds its transition, and adds where play starts, where it
-ends and what the end is worth. A `node` places a state in a search tree, and `perft` and `divide` count its leaves
-over a transition alone. The game layer owns no representation: an engine's position, state and move are its own, and
-a one-player puzzle such as the 15-puzzle models a transition as well as any board game.
+both are regular values, ordered by their defaulted `==` and `<=>` so that they key ordered containers. A `transition`
+generates the actions out of a state as a sized range, answers how many there are and whether there are none without
+generating them, and applies an action to give the state it leads to. It has no direction: an engine that also unmakes
+moves provides a second transition, and an algorithm that needs both takes both. A `game` is an environment for two
+agents taking turns: it holds its transition, and adds where play starts, where it ends and what the end is worth. A
+`node` places a state in a search tree, and `perft` and `divide` count its leaves over a transition alone. The game
+layer owns no representation: an engine's position, state and move are its own, and a one-player puzzle such as the
+15-puzzle models a transition as well as any board game.
 
 ## 3. Embeddings
 

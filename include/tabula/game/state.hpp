@@ -7,15 +7,15 @@
 #define TABULA_GAME_STATE_HPP
 
 #include <compare>     // strong_ordering
-#include <concepts>    // copyable, regular, three_way_comparable
+#include <concepts>    // regular, three_way_comparable
 #include <type_traits> // remove_cvref_t
 #include <utility>     // declval
 
 namespace tabula {
 
-// A snapshot of play that knows whose turn it is, copied, compared and ordered, so that it keys ordered containers.
+// A snapshot of play that knows whose turn it is, a regular value ordered by <=>, so that it keys ordered containers.
 template<class S>
-concept state = std::copyable<S> and std::three_way_comparable<S, std::strong_ordering> and requires (S const& s) {
+concept state = std::regular<S> and std::three_way_comparable<S, std::strong_ordering> and requires (S const& s) {
         { s.to_move() } -> std::regular;
 };
 
