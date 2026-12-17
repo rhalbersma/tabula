@@ -10,7 +10,6 @@
 #include <tabula/game/state.hpp>      // state
 #include <tabula/game/transition.hpp> // transition, transition_action_t, transition_state_t
 #include <algorithm>                  // reverse
-#include <concepts>                   // same_as
 #include <cstddef>                    // size_t
 #include <optional>                   // optional
 #include <utility>                    // move

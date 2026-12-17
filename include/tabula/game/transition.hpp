@@ -24,15 +24,15 @@ template<class T>
         requires requires { typename T::state_type; typename T::action_type; }
 struct transition_traits<T>
 {
-        using state_type  = T::state_type;
-        using action_type = T::action_type;
+        using state_type  = typename T::state_type;
+        using action_type = typename T::action_type;
 };
 
 template<class T>
-using transition_state_t = transition_traits<std::remove_cvref_t<T>>::state_type;
+using transition_state_t = typename transition_traits<std::remove_cvref_t<T>>::state_type;
 
 template<class T>
-using transition_action_t = transition_traits<std::remove_cvref_t<T>>::action_type;
+using transition_action_t = typename transition_traits<std::remove_cvref_t<T>>::action_type;
 
 // The actions out of a state, generated, sized and tested for none, and the state each one leads to.
 template<class T>
