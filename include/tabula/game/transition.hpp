@@ -24,14 +24,18 @@ template<class T>
         requires requires { typename T::state_type; typename T::action_type; }
 struct transition_traits<T>
 {
-        using state_type  = typename T::state_type;
+        // NOLINTNEXTLINE(readability-redundant-typename): clang-cl's -Wc++20-compat rejects the bare dependent name.
+        using state_type = typename T::state_type;
+        // NOLINTNEXTLINE(readability-redundant-typename): clang-cl's -Wc++20-compat rejects the bare dependent name.
         using action_type = typename T::action_type;
 };
 
 template<class T>
+// NOLINTNEXTLINE(readability-redundant-typename): clang-cl's -Wc++20-compat rejects the bare dependent name.
 using transition_state_t = typename transition_traits<std::remove_cvref_t<T>>::state_type;
 
 template<class T>
+// NOLINTNEXTLINE(readability-redundant-typename): clang-cl's -Wc++20-compat rejects the bare dependent name.
 using transition_action_t = typename transition_traits<std::remove_cvref_t<T>>::action_type;
 
 // The actions out of a state, generated, sized and tested for none, and the state each one leads to.
