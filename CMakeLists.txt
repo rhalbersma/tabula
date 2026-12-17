@@ -77,13 +77,13 @@ target_sources(
 option(TABULA_BITBOARD "Build tabula::bitboard, the embedding's bitboards over xstd-bits" ${PROJECT_IS_TOP_LEVEL})
 if(TABULA_BITBOARD)
     # Prefer an installed xstd-bits so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
-    find_package(xstd-bits 0.1.1 CONFIG QUIET)
+    find_package(xstd-bits 0.2.0 CONFIG QUIET)
     if(NOT xstd-bits_FOUND)
         include(FetchContent)
         FetchContent_Declare(
             xstd-bits
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-            GIT_TAG 458531914860d5d0f1f9ef85a82ac22f203aff51 # v0.1.1
+            GIT_TAG 69e9aa6eafac331640b46b6008f0007cc36bb115 # v0.2.0
             SYSTEM
         )
         FetchContent_MakeAvailable(xstd-bits)

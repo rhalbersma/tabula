@@ -4,6 +4,11 @@ Each release of tabula, newest first. A version is a tag `vX.Y.Z` matching `proj
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- `tabula::bitboard` needs xstd-bits 0.2.0, and fetches it at its v0.2.0 tag. The consumption check installs xstd-ints
+  and xstd-misc at their v0.4.0 and v0.3.0 tags, which xstd-bits 0.2.0 requires.
+
 ## 0.3.0 (2026-12-16)
 
 Movement named in fairy chess's verbs, a hop beside the step and the slide, and fixtures for the classic board games
