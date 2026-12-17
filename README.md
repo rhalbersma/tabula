@@ -27,7 +27,7 @@ include(FetchContent)
 FetchContent_Declare(
     tabula
     GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-    GIT_TAG v0.3.0 # The newest release; main carries what has merged since.
+    GIT_TAG v0.4.0 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(tabula)
 target_link_libraries(my_target PRIVATE tabula::tabula)
@@ -36,7 +36,7 @@ target_link_libraries(my_target PRIVATE tabula::tabula)
 If you've already installed tabula yourself (e.g. `cmake --install`, or your own package manager integration), use `find_package` instead:
 
 ```cmake
-find_package(tabula 0.3.0 CONFIG REQUIRED)
+find_package(tabula 0.4.0 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE tabula::tabula)
 ```
 
