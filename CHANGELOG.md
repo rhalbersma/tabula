@@ -8,8 +8,9 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ### Game layer
 
-- A child `node` is built as `node(state, action, parent, step_cost)`, the order of its members and its
-  accessors: `state()`, `action()`, `parent()`, `ply()` and `path_cost()`.
+- A `node` is built as `node(state, action, parent, step_cost)`, in the order and types of its members and its
+  accessors `state()`, `action()`, `parent()`, `ply()` and `path_cost()`; the root is the default, with no action and a
+  null parent.
 - `node::depth()` is `ply()`, the plies from the root, as chess engines count them; a depth is what remains
   to search, as `perft` takes it.
 - `node::history()` is the node and its ancestors, newest first, down to the root: a sized, common, borrowed forward

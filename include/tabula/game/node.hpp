@@ -36,18 +36,13 @@ public:
         using action_type = Action;
         using cost_type   = Cost;
 
-        // The root, reached by no action.
-        constexpr explicit node(State s)
-                : m_state(std::move(s))
-        {}
-
-        // The child that an action leads to from its parent, which must outlive it.
-        constexpr node(State s, Action a, node const& parent, Cost step_cost = Cost{1})
+        // The root without a parent; a child of a parent that outlives it, reached by an action at a step cost.
+        constexpr explicit node(State s, std::optional<Action> a = std::nullopt, node const* parent = nullptr, Cost step_cost = Cost{1})
                 : m_state(std::move(s))
                 , m_action(std::move(a))
-                , m_parent(&parent)
-                , m_ply(parent.m_ply + 1)
-                , m_path_cost(parent.m_path_cost + step_cost)
+                , m_parent(parent)
+                , m_ply(parent ? parent->m_ply + 1 : 0)
+                , m_path_cost(parent ? parent->m_path_cost + step_cost : Cost{})
         {}
 
         [[nodiscard]] constexpr auto state() const noexcept
@@ -190,7 +185,7 @@ template<transition T, class Cost>
         auto children = std::vector<node<transition_state_t<T>, transition_action_t<T>, Cost>>();
         children.reserve(t.size(n.state()));
         for (auto const& a : t.generate(n.state())) {
-                children.emplace_back(t.apply(n.state(), a), a, n);
+                children.emplace_back(t.apply(n.state(), a), a, &n);
         }
         return children;
 }
