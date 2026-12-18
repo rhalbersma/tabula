@@ -6,17 +6,17 @@
 #ifndef TABULA_DETAIL_LABEL_HPP
 #define TABULA_DETAIL_LABEL_HPP
 
-#include <tabula/board.hpp>             // board
-#include <tabula/labels/algebraic.hpp>  // to_algebraic
-#include <tabula/labels/battleship.hpp> // to_battleship
-#include <tabula/labels/labels.hpp>     // labels
-#include <tabula/labels/numeric.hpp>    // to_numeric
-#include <tabula/labels/othello.hpp>    // to_othello
-#include <tabula/labels/shogi.hpp>      // to_shogi
-#include <tabula/square.hpp>            // square
-#include <format>                       // format_error
-#include <string>                       // string, to_string
-#include <utility>                      // to_underlying
+#include <tabula/detail/board.hpp>             // board
+#include <tabula/detail/labels/algebraic.hpp>  // to_algebraic
+#include <tabula/detail/labels/battleship.hpp> // to_battleship
+#include <tabula/detail/labels/labels.hpp>     // labels
+#include <tabula/detail/labels/numeric.hpp>    // to_numeric
+#include <tabula/detail/labels/othello.hpp>    // to_othello
+#include <tabula/detail/labels/shogi.hpp>      // to_shogi
+#include <tabula/detail/square.hpp>            // square
+#include <format>                              // format_error
+#include <string>                              // string, to_string
+#include <utility>                             // to_underlying
 
 namespace tabula::detail {
 

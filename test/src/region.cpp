@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/draughts.hpp>          // international, mertens_add_k9, mertens_cut_j10
+#include <games/draughts.hpp>          // mertens_add_k9
 #include <games/stratego.hpp>          // classic, l_attaque
 #include <tabula/dihedral.hpp>         // dihedral
 #include <tabula/labels/algebraic.hpp> // from_algebraic

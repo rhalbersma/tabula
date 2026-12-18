@@ -6,12 +6,12 @@
 #ifndef TABULA_DETAIL_RAY_BITS_HPP
 #define TABULA_DETAIL_RAY_BITS_HPP
 
-#include <tabula/embedding.hpp> // embedding
-#include <algorithm>            // max
-#include <array>                // array
-#include <cstddef>              // size_t
-#include <ranges>               // iota
-#include <span>                 // span
+#include <tabula/detail/embedding.hpp> // embedding
+#include <algorithm>                   // max
+#include <array>                       // array
+#include <cstddef>                     // size_t
+#include <ranges>                      // iota
+#include <span>                        // span
 
 namespace tabula::detail {
 

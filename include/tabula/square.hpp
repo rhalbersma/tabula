@@ -6,37 +6,6 @@
 #ifndef TABULA_SQUARE_HPP
 #define TABULA_SQUARE_HPP
 
-#include <tabula/vector.hpp> // vector
-
-namespace tabula {
-
-// A square on the canonical grid: files left to right and ranks bottom to top, from 0 at a1.
-struct square
-{
-        int file = 0;
-        int rank = 0;
-
-        [[nodiscard]] friend auto operator==(square const&, square const&) -> bool = default;
-};
-
-[[nodiscard]] constexpr auto operator+(square s, vector v) noexcept
-        -> square
-{
-        return {.file = s.file + v.file, .rank = s.rank + v.rank};
-}
-
-[[nodiscard]] constexpr auto operator-(square s, vector v) noexcept
-        -> square
-{
-        return {.file = s.file - v.file, .rank = s.rank - v.rank};
-}
-
-[[nodiscard]] constexpr auto operator-(square lhs, square rhs) noexcept
-        -> vector
-{
-        return {.file = lhs.file - rhs.file, .rank = lhs.rank - rhs.rank};
-}
-
-} // namespace tabula
+#include <tabula/detail/square.hpp> // IWYU pragma: export; square
 
 #endif // TABULA_SQUARE_HPP

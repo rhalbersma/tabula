@@ -6,12 +6,12 @@
 #ifndef TABULA_DETAIL_GRID_HPP
 #define TABULA_DETAIL_GRID_HPP
 
-#include <tabula/dihedral.hpp> // apply, dihedral
-#include <tabula/played.hpp>   // played
-#include <tabula/rect.hpp>     // rect
-#include <tabula/square.hpp>   // square
-#include <cstddef>             // size_t
-#include <utility>             // to_underlying
+#include <tabula/detail/dihedral.hpp> // apply, dihedral
+#include <tabula/detail/played.hpp>   // played
+#include <tabula/detail/rect.hpp>     // rect
+#include <tabula/detail/square.hpp>   // square
+#include <cstddef>                    // size_t
+#include <utility>                    // to_underlying
 
 namespace tabula::detail {
 

@@ -6,17 +6,17 @@
 #ifndef TABULA_FORMAT_HPP
 #define TABULA_FORMAT_HPP
 
-#include <tabula/board.hpp>        // board, contains
-#include <tabula/detail/label.hpp> // is_label_spec, label
-#include <tabula/embedding.hpp>    // embedding
-#include <tabula/labelled.hpp>     // labelled
-#include <tabula/square.hpp>       // square
-#include <cstddef>                 // size_t
-#include <format>                  // format_error, format_to, formatter
-#include <ranges>                  // iota
-#include <string>                  // to_string
-#include <utility>                 // to_underlying
-#include <vector>                  // vector
+#include <tabula/detail/board.hpp>     // board, contains
+#include <tabula/detail/embedding.hpp> // embedding
+#include <tabula/detail/label.hpp>     // is_label_spec, label
+#include <tabula/detail/labelled.hpp>  // labelled
+#include <tabula/detail/square.hpp>    // square
+#include <cstddef>                     // size_t
+#include <format>                      // format_error, format_to, formatter
+#include <ranges>                      // iota
+#include <string>                      // to_string
+#include <utility>                     // to_underlying
+#include <vector>                      // vector
 
 // A board renders rank by rank from the top, each square it plays on as its label.
 // Specializing std::formatter on a program-defined type is the only mechanism

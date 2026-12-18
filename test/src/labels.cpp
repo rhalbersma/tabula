@@ -12,7 +12,7 @@
 #include <tabula/labels/othello.hpp>    // from_othello, to_othello
 #include <tabula/labels/shogi.hpp>      // from_shogi, to_shogi
 #include <tabula/square.hpp>            // square
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <ranges>                       // iota
 
 using namespace tabula;

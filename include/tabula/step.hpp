@@ -6,11 +6,11 @@
 #ifndef TABULA_STEP_HPP
 #define TABULA_STEP_HPP
 
-#include <tabula/compass.hpp>   // compass
-#include <tabula/embedding.hpp> // embedding
-#include <tabula/index.hpp>     // index
-#include <tabula/square.hpp>    // operator+, square
-#include <cstddef>              // ptrdiff_t, size_t
+#include <tabula/detail/compass.hpp>   // compass
+#include <tabula/detail/embedding.hpp> // embedding
+#include <tabula/detail/index.hpp>     // index
+#include <tabula/detail/square.hpp>    // operator+, square
+#include <cstddef>                     // ptrdiff_t, size_t
 
 namespace tabula {
 

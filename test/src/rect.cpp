@@ -5,7 +5,7 @@
 
 #include <tabula/labels/algebraic.hpp> // from_algebraic
 #include <tabula/rect.hpp>             // rect
-#include <tabula/square.hpp>           // operator+, square
+#include <tabula/square.hpp>           // operator+
 #include <tabula/vector.hpp>           // vector
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <concepts>                    // regular

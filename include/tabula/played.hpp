@@ -6,18 +6,6 @@
 #ifndef TABULA_PLAYED_HPP
 #define TABULA_PLAYED_HPP
 
-#include <cstdint> // int8_t
-
-namespace tabula {
-
-// The squares a board plays on: all of them, or the colour of its chequer whose file plus rank has this parity.
-enum class played : std::int8_t
-{
-        all  = -1,
-        even = 0, // a1 plays, as in international draughts
-        odd  = 1, // a1 does not, as in Italian draughts
-};
-
-} // namespace tabula
+#include <tabula/detail/played.hpp> // IWYU pragma: export; played
 
 #endif // TABULA_PLAYED_HPP

@@ -6,23 +6,6 @@
 #ifndef TABULA_LABELLED_HPP
 #define TABULA_LABELLED_HPP
 
-#include <tabula/board.hpp>  // board
-#include <tabula/square.hpp> // square
-
-namespace tabula {
-
-// A square with the board that names it, for formatting in the board's labels.
-template<board B>
-struct labelled
-{
-        B board;
-        tabula::square square;
-};
-
-// MSVC deduces no class template argument from an aggregate's members.
-template<board B>
-labelled(B, square) -> labelled<B>;
-
-} // namespace tabula
+#include <tabula/detail/labelled.hpp> // IWYU pragma: export; labelled
 
 #endif // TABULA_LABELLED_HPP

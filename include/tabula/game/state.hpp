@@ -6,23 +6,6 @@
 #ifndef TABULA_GAME_STATE_HPP
 #define TABULA_GAME_STATE_HPP
 
-#include <compare>     // strong_ordering
-#include <concepts>    // regular, three_way_comparable
-#include <type_traits> // remove_cvref_t
-#include <utility>     // declval
-
-namespace tabula {
-
-// A snapshot of play that knows whose turn it is, a regular value ordered by <=>, so that it keys ordered containers.
-template<class S>
-concept state = std::regular<S> and std::three_way_comparable<S, std::strong_ordering> and requires (S const& s) {
-        { s.to_move() } -> std::regular;
-};
-
-// The type naming whose turn it is in a state.
-template<state S>
-using state_player_t = std::remove_cvref_t<decltype(std::declval<S const&>().to_move())>;
-
-} // namespace tabula
+#include <tabula/game/detail/state.hpp> // IWYU pragma: export; state, state_player_t
 
 #endif // TABULA_GAME_STATE_HPP

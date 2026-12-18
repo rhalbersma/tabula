@@ -6,11 +6,11 @@
 #ifndef TABULA_GAME_GAME_HPP
 #define TABULA_GAME_GAME_HPP
 
-#include <tabula/game/state.hpp>      // state_player_t
-#include <tabula/game/transition.hpp> // transition, transition_action_t, transition_state_t
-#include <concepts>                   // same_as, totally_ordered
-#include <type_traits>                // remove_cvref_t
-#include <utility>                    // declval
+#include <tabula/game/detail/state.hpp>      // state_player_t
+#include <tabula/game/detail/transition.hpp> // transition, transition_action_t, transition_state_t
+#include <concepts>                          // same_as, totally_ordered
+#include <type_traits>                       // remove_cvref_t
+#include <utility>                           // declval
 
 namespace tabula {
 

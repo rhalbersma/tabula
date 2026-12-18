@@ -7,7 +7,7 @@
 #define TABULA_DETAIL_TERM_HPP
 
 #include <tabula/detail/oper.hpp> // oper
-#include <tabula/rect.hpp>        // rect
+#include <tabula/detail/rect.hpp> // rect
 
 namespace tabula::detail {
 

@@ -16,7 +16,7 @@
 #include <tabula/labels/shogi.hpp>      // from_shogi
 #include <tabula/rect.hpp>              // rect
 #include <tabula/region.hpp>            // operator-
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
+#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <ranges>                       // iota
 #include <stdexcept>                    // invalid_argument, out_of_range
 

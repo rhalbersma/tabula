@@ -6,11 +6,11 @@
 #ifndef TABULA_DETAIL_BIT_BOARD_HPP
 #define TABULA_DETAIL_BIT_BOARD_HPP
 
-#include <tabula/compass.hpp>                      // compass, compass_points
-#include <tabula/embedding.hpp>                    // embedding
-#include <tabula/index.hpp>                        // index
-#include <tabula/ray.hpp>                          // rays
-#include <tabula/square.hpp>                       // operator+, square
+#include <tabula/detail/compass.hpp>               // compass, compass_points
+#include <tabula/detail/embedding.hpp>             // embedding
+#include <tabula/detail/index.hpp>                 // index
+#include <tabula/detail/ray.hpp>                   // rays
+#include <tabula/detail/square.hpp>                // operator+, square
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
