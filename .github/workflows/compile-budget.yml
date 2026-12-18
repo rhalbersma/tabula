@@ -32,3 +32,8 @@ jobs:
       glob: tabula/**/*.hpp
       # The headers users include; a detail header is costed through the public ones that include it.
       exclude: "*/detail/*"
+      # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
+      dependency_repos: |
+        https://github.com/rhalbersma/xstd-ints.git cc82a9f5b691826b5a4028433319ec1ac5c3dd43
+        https://github.com/rhalbersma/xstd-misc.git c1e6218a82756b292c9e1f5ea3e0e1475585a57a
+        https://github.com/rhalbersma/xstd-bits.git 69e9aa6eafac331640b46b6008f0007cc36bb115
