@@ -19,8 +19,8 @@ using connect_four_node = node<connect_four::state, int>;
 
 BOOST_AUTO_TEST_CASE(TheRootIsReachedByNoAction)
 {
-        auto start      = connect_four::state{};
-        auto const root = connect_four_node(start);
+        auto const start = connect_four::state{};
+        auto const root  = connect_four_node(start);
         BOOST_CHECK(not root.action().has_value());
         BOOST_CHECK(root.parent() == nullptr);
         BOOST_CHECK_EQUAL(root.ply(), 0);
