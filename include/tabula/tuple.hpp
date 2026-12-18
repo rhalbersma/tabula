@@ -6,6 +6,7 @@
 #ifndef TABULA_TUPLE_HPP
 #define TABULA_TUPLE_HPP
 
+#include <algorithm>   // contains
 #include <array>       // array
 #include <concepts>    // invocable, same_as
 #include <functional>  // less
@@ -98,10 +99,9 @@ template<class Tuple, class Fun>
         return std::apply([=](auto... args) {
                 using answer = std::common_type_t<decltype(pred(args))...>;
                 if constexpr (std::same_as<answer, bool>) {
-                        // Each predicate runs before the or that would skip it.
-                        auto result = false;
-                        ((result = pred(args) or result), ...);
-                        return result;
+                        // Each predicate runs, in order, before any answer is read.
+                        auto const answers = std::array{static_cast<bool>(pred(args))...};
+                        return std::ranges::contains(answers, true);
                 } else {
                         return static_cast<answer>((... | pred(args)));
                 }

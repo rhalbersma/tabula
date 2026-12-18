@@ -7,6 +7,7 @@
 #include <tabula/dihedral.hpp>      // dihedral
 #include <tabula/played.hpp>        // played
 #include <tabula/rect.hpp>          // rect
+#include <tabula/square.hpp>        // square
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <algorithm>                // all_of
 #include <cstddef>                  // size_t
@@ -31,21 +32,33 @@ constexpr auto every_grid(auto pred)
         return true;
 }
 
+// Whether index and subscript invert each other over the squares the grid plays.
+constexpr auto inverts(detail::grid g) -> bool
+{
+        auto count = 0UZ;
+        for (auto const n : std::views::iota(0UZ, g.rect.size())) {
+                if (auto const sq = g.rect[n]; g.contains(sq)) {
+                        if (g.index(sq) != count or g[count] != sq) {
+                                return false;
+                        }
+                        ++count;
+                }
+        }
+        return count == g.size();
+}
+
 BOOST_AUTO_TEST_CASE(IndexAndSubscriptInvertEachOther)
 {
-        static_assert(every_grid([](detail::grid g) -> bool {
-                auto count = 0UZ;
-                for (auto const n : std::views::iota(0UZ, g.rect.size())) {
-                        if (auto const sq = g.rect[n]; g.contains(sq)) {
-                                if (g.index(sq) != count or g[count] != sq) {
-                                        return false;
-                                }
-                                ++count;
-                        }
-                }
-                return count == g.size();
-        }));
-        BOOST_CHECK(true);
+        static_assert(every_grid(inverts));
+        BOOST_CHECK(every_grid(inverts));
+}
+
+BOOST_AUTO_TEST_CASE(AGridPlaysNoSquareOutsideItsRect)
+{
+        for (auto const p : {played::all, played::even, played::odd}) {
+                auto const g = detail::grid{.rect = rect(8, 8), .played = p};
+                BOOST_CHECK(not g.contains(square{.file = 8, .rank = 0}) and not g.contains(square{.file = 0, .rank = -1}));
+        }
 }
 
 // Whether each grid's image under d plays the images of the squares the grid plays.

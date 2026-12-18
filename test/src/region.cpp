@@ -94,4 +94,19 @@ BOOST_AUTO_TEST_CASE(ARegionTurnsWithItsBounds)
         BOOST_CHECK(true);
 }
 
+BOOST_AUTO_TEST_CASE(ARegionBuildsAtRunTimeAsAtCompileTime)
+{
+        auto const block = region(rect(4, 4));
+        auto const cut   = region(rect(4, 4) - "d4");
+        BOOST_CHECK(block - rect("d4") == cut);
+        BOOST_CHECK(cut + rect("d4") == block);
+        BOOST_CHECK(cut[cut.size()] == from_algebraic("e5"));
+}
+
+BOOST_AUTO_TEST_CASE(ARegionKeepsAtLeastOneSquare)
+{
+        BOOST_CHECK_THROW(static_cast<void>(region() - rect(1, 1)), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(region(rect(1, 1)) - rect(1, 1)), std::invalid_argument);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

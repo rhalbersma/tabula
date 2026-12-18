@@ -15,7 +15,9 @@
 #include <tabula/labels/algebraic.hpp> // from_algebraic
 #include <tabula/padded.hpp>           // padded
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
-#include <format>                      // format, format_error, make_format_args, vformat
+#include <format>                      // format, format_error, format_parse_context, formatter, make_format_args, vformat
+#include <string_view>                 // string_view
+#include <type_traits>                 // remove_cvref_t
 
 using namespace games;
 
@@ -91,6 +93,33 @@ BOOST_AUTO_TEST_CASE(AFormatSpecIsOneLetterOfTheLabels)
         auto board = draughts::nano;
         BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:n}", std::make_format_args(board))), std::format_error);
         BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:dd}", std::make_format_args(board))), std::format_error);
+}
+
+BOOST_AUTO_TEST_CASE(ALabelledSquaresSpecIsOneLetterOfTheLabels)
+{
+        auto const j10 = tabula::labelled{draughts::international, tabula::from_algebraic("j10")};
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:n}", std::make_format_args(j10))), std::format_error);
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:dd}", std::make_format_args(j10))), std::format_error);
+}
+
+BOOST_AUTO_TEST_CASE(AnEmbeddingTakesNoSpec)
+{
+        auto const e = tabula::embedding(draughts::nano, tabula::padded{.right = 1});
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:d}", std::make_format_args(e))), std::format_error);
+}
+
+// A parse context may end without the closing brace, as one handed straight to parse does.
+BOOST_AUTO_TEST_CASE(AParseStopsAtTheEndOfItsContext)
+{
+        auto const j10 = tabula::labelled{draughts::international, tabula::from_algebraic("j10")};
+        for (auto const spec : {std::string_view(), std::string_view("d")}) {
+                auto board_ctx = std::format_parse_context(spec);
+                BOOST_CHECK(std::formatter<std::remove_cvref_t<decltype(draughts::nano)>>().parse(board_ctx) == board_ctx.end());
+                auto square_ctx = std::format_parse_context(spec);
+                BOOST_CHECK(std::formatter<std::remove_cvref_t<decltype(j10)>>().parse(square_ctx) == square_ctx.end());
+        }
+        auto embedding_ctx = std::format_parse_context(std::string_view());
+        BOOST_CHECK(std::formatter<tabula::embedding>().parse(embedding_ctx) == embedding_ctx.end());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

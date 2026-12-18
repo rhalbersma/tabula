@@ -10,7 +10,6 @@
 #include <tabula/detail/embedding.hpp> // embedding
 #include <tabula/detail/label.hpp>     // is_label_spec, label
 #include <tabula/detail/labelled.hpp>  // labelled
-#include <tabula/detail/square.hpp>    // square
 #include <cstddef>                     // size_t
 #include <format>                      // format_error, format_to, formatter
 #include <ranges>                      // iota
@@ -47,10 +46,15 @@ struct std::formatter<B>
         {
                 auto const letter = spec == '\0' ? std::to_underlying(board.labels) : spec;
                 auto const bounds = board.region.bounding_rect();
-                for (auto const rank : std::views::iota(bounds.offset.rank, bounds.offset.rank + bounds.height()) | std::views::reverse) {
-                        for (auto const file : std::views::iota(bounds.offset.file, bounds.offset.file + bounds.width())) {
-                                auto const sq = tabula::square{.file = file, .rank = rank};
-                                std::format_to(ctx.out(), "{:>4}", contains(board, sq) ? tabula::detail::label(board, sq, letter) : "");
+                auto const width  = static_cast<std::size_t>(bounds.width());
+                auto const height = static_cast<std::size_t>(bounds.height());
+                for (auto row = height - 1UZ; row < height; --row) {
+                        for (auto const column : std::views::iota(0UZ, width)) {
+                                if (auto const sq = bounds[(row * width) + column]; contains(board, sq)) {
+                                        std::format_to(ctx.out(), "{:>4}", tabula::detail::label(board, sq, letter));
+                                } else {
+                                        std::format_to(ctx.out(), "{:>4}", "");
+                                }
                         }
                         std::format_to(ctx.out(), "\n");
                 }
@@ -110,8 +114,9 @@ struct std::formatter<tabula::embedding>
                                 cells[placed.index(e.oriented(sq))] = std::to_string(e[sq]);
                         }
                 }
-                auto const width = static_cast<std::size_t>(placed.width());
-                for (auto const rank : std::views::iota(0UZ, static_cast<std::size_t>(placed.height())) | std::views::reverse) {
+                auto const width  = static_cast<std::size_t>(placed.width());
+                auto const height = static_cast<std::size_t>(placed.height());
+                for (auto rank = height - 1UZ; rank < height; --rank) {
                         for (auto const file : std::views::iota(0UZ, width)) {
                                 std::format_to(ctx.out(), "{:>4}", cells[file + (rank * width)]);
                         }

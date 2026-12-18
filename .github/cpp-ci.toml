@@ -46,8 +46,8 @@ pr_test_analyzer: skip
 [jobs.coverage]
 with = """
 exclude: "test/.* example/.* build/.*"
-fail_under_line: 89.2
-fail_under_branch: 64.5
+fail_under_line: 100
+fail_under_branch: 100
 """
 
 [jobs.consumption]

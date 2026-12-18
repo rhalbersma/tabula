@@ -31,13 +31,15 @@ BOOST_AUTO_TEST_CASE(TheDefaultRectIsEmpty)
         static_assert(rect("d6", "c5").empty());
         static_assert(rect().united(rect(3, 3)) == rect(3, 3));
         static_assert(rect("c5", "d6").united(rect("g5", "h6")) == rect("c5", "h6"));
-        BOOST_CHECK(true);
+        BOOST_CHECK(rect(8, 0).empty() and not rect(8, 1).empty());
+        BOOST_CHECK(rect(3, 3).united(rect()) == rect(3, 3));
 }
 
 BOOST_AUTO_TEST_CASE(CornersOutOfOrderAreRejected)
 {
         BOOST_CHECK_THROW(static_cast<void>(rect("e6", "c5")), std::invalid_argument);
         BOOST_CHECK_THROW(static_cast<void>(rect(-1, 8)), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(rect(8, -1)), std::invalid_argument);
 }
 
 BOOST_AUTO_TEST_CASE(TheOffsetIsInsideAndTheEndIsNot)

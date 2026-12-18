@@ -12,8 +12,9 @@
 #include <tabula/labels/othello.hpp>    // from_othello, to_othello
 #include <tabula/labels/shogi.hpp>      // from_shogi, to_shogi
 #include <tabula/square.hpp>            // square
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <ranges>                       // iota
+#include <stdexcept>                    // invalid_argument, out_of_range
 
 using namespace tabula;
 using namespace games;
@@ -65,6 +66,40 @@ BOOST_AUTO_TEST_CASE(EveryLabelRoundTrips)
                 auto const sq = at(othello::standard, n);
                 BOOST_CHECK(from_othello(othello::standard, to_othello(othello::standard, sq)) == sq);
         }
+}
+
+BOOST_AUTO_TEST_CASE(AnAlgebraicNameLettersItsFileFromAToZ)
+{
+        BOOST_CHECK_THROW(static_cast<void>(from_algebraic("")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_algebraic("A1")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_algebraic("{1")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(square{.file = -1, .rank = 0})), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(square{.file = 26, .rank = 0})), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(ANameNumbersFromOneInDecimalDigits)
+{
+        BOOST_CHECK_THROW(static_cast<void>(from_algebraic("a-1")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_algebraic("a1b")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(square{.file = 0, .rank = -1})), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(EachLabelTakesItsOwnLetters)
+{
+        BOOST_CHECK_THROW(static_cast<void>(from_battleship(battleship::standard, "")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_battleship(battleship::standard, "@1")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_battleship(battleship::standard, "b7")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_othello(othello::standard, "")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_othello(othello::standard, "D3")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_othello(othello::standard, "{3")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_shogi(shogi::standard, "")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_shogi(shogi::standard, "7F")), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(from_shogi(shogi::standard, "7{")), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(ABoardHasNoSquarePastItsLast)
+{
+        BOOST_CHECK_THROW(static_cast<void>(at(shogi::minishogi, size(shogi::minishogi))), std::out_of_range);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

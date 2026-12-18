@@ -143,7 +143,8 @@ BOOST_AUTO_TEST_CASE(SquaresAndIndicesRoundTrip)
         static_assert(round_trips(embedding(draughts::italian, padded{.right = 1})) and round_trips(least(draughts::mertens_add_k9, padded{.right = 1})));
         static_assert(round_trips(chess::embedded_10x12) and round_trips(chess::embedded_16x8));
         static_assert(round_trips(embedding(stratego::classic, padded{.right = 1})));
-        BOOST_CHECK(true);
+        BOOST_CHECK(round_trips(chess::embedded_10x12) and round_trips(least(draughts_10x12, padded{.right = 1})));
+        BOOST_CHECK(round_trips(draughts::embedded_11x10) and round_trips(least(draughts::mertens_add_k9, padded{.right = 1})));
 }
 
 // Tromp's numbering climbs a column by one and crosses by seven, where least would keep the ranks as rows.
@@ -182,6 +183,9 @@ BOOST_AUTO_TEST_CASE(AtChecksWhatOperatorBracketsAssumes)
         constexpr auto e = draughts::embedded_11x10;
         BOOST_CHECK_THROW(static_cast<void>(e.at(from_algebraic("a2"))), std::out_of_range);
         BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 11, .rank = 0})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = -1, .rank = 0})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 0, .rank = -1})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 0, .rank = 10})), std::out_of_range);
         BOOST_CHECK_THROW(static_cast<void>(e.at(e.size())), std::out_of_range);
 }
 
@@ -190,6 +194,7 @@ BOOST_AUTO_TEST_CASE(AtAgreesWithOperatorBracketsWhereBothAnswer)
         constexpr auto e = draughts::embedded_11x10;
         BOOST_CHECK_EQUAL(e.at(from_algebraic("b2")), e[from_algebraic("b2")]);
         BOOST_CHECK(e.at(e.size() - 1) == e[e.size() - 1]);
+        BOOST_CHECK_EQUAL(chess::embedded_8x8.at(from_algebraic("h8")), 63);
         BOOST_CHECK(not e.contains(from_algebraic("a2")) and not e.contains(e.size()));
 }
 
