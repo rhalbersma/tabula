@@ -33,7 +33,8 @@ constexpr auto every_grid(auto pred)
 }
 
 // Whether index and subscript invert each other over the squares the grid plays.
-constexpr auto inverts(detail::grid g) -> bool
+constexpr auto inverts(detail::grid g)
+        -> bool
 {
         auto count = 0UZ;
         for (auto const n : std::views::iota(0UZ, g.rect.size())) {
@@ -53,12 +54,17 @@ BOOST_AUTO_TEST_CASE(IndexAndSubscriptInvertEachOther)
         BOOST_CHECK(every_grid(inverts));
 }
 
+// Whether the grid plays no square just past its rect's right or bottom edge.
+constexpr auto stays_inside(detail::grid g)
+        -> bool
+{
+        return not g.contains(square{.file = g.rect.width(), .rank = 0}) and not g.contains(square{.file = 0, .rank = -1});
+}
+
 BOOST_AUTO_TEST_CASE(AGridPlaysNoSquareOutsideItsRect)
 {
-        for (auto const p : {played::all, played::even, played::odd}) {
-                auto const g = detail::grid{.rect = rect(8, 8), .played = p};
-                BOOST_CHECK(not g.contains(square{.file = 8, .rank = 0}) and not g.contains(square{.file = 0, .rank = -1}));
-        }
+        static_assert(every_grid(stays_inside));
+        BOOST_CHECK(every_grid(stays_inside));
 }
 
 // Whether each grid's image under d plays the images of the squares the grid plays.
