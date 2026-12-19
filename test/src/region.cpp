@@ -3,17 +3,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/draughts.hpp>          // mertens_add_k9
-#include <games/stratego.hpp>          // classic, l_attaque
-#include <tabula/dihedral.hpp>         // dihedral
-#include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <tabula/rect.hpp>             // rect
-#include <tabula/region.hpp>           // apply, operator+, operator-, region
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
-#include <ranges>                      // iota
-#include <stdexcept>                   // invalid_argument, length_error
+#include <games/draughts.hpp>             // mertens_add_k9
+#include <games/stratego.hpp>             // classic, l_attaque
+#include <ludi/geom/dihedral.hpp>         // dihedral
+#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <ludi/geom/rect.hpp>             // rect
+#include <ludi/geom/region.hpp>           // apply, operator+, operator-, region
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
+#include <ranges>                         // iota
+#include <stdexcept>                      // invalid_argument, length_error
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Region)

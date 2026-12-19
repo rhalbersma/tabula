@@ -3,25 +3,25 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/alquerque.hpp>         // embedded_6x5
-#include <games/chess.hpp>             // embedded_10x12, embedded_8x8
-#include <games/draughts.hpp>          // board, dumm, embedded_11x10, embedded_13x10, international
-#include <games/morris.hpp>            // embedded_8x7, sesotho, six_mens
-#include <games/stratego.hpp>          // classic
-#include <games/xiangqi.hpp>           // embedded_10x10, palace_black, palace_red
-#include <tabula/bit_board.hpp>        // bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
-#include <tabula/compass.hpp>          // compass
-#include <tabula/embedding.hpp>        // embedding, least
-#include <tabula/index.hpp>            // index
-#include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <tabula/padded.hpp>           // padded
-#include <tabula/rect.hpp>             // rect
-#include <tabula/square.hpp>           // operator+, square
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
-#include <algorithm>                   // all_of
-#include <ranges>                      // iota
+#include <games/alquerque.hpp>            // embedded_6x5
+#include <games/chess.hpp>                // embedded_10x12, embedded_8x8
+#include <games/draughts.hpp>             // board, dumm, embedded_11x10, embedded_13x10, international
+#include <games/morris.hpp>               // embedded_8x7, sesotho, six_mens
+#include <games/stratego.hpp>             // classic
+#include <games/xiangqi.hpp>              // embedded_10x10, palace_black, palace_red
+#include <ludi/geom/bit_board.hpp>        // bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
+#include <ludi/geom/compass.hpp>          // compass
+#include <ludi/geom/embedding.hpp>        // embedding, least
+#include <ludi/geom/index.hpp>            // index
+#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/rect.hpp>             // rect
+#include <ludi/geom/square.hpp>           // operator+, square
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <algorithm>                      // all_of
+#include <ranges>                         // iota
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(BitBoard)
@@ -30,7 +30,7 @@ template<embedding E>
 constexpr auto single(square sq)
 {
         auto set = bit_board<E>{};
-        set.insert(tabula::index<E>(sq));
+        set.insert(ludi::index<E>(sq));
         return set;
 }
 
@@ -38,7 +38,7 @@ constexpr auto single(square sq)
 template<embedding E, compass D, int N>
 constexpr auto steps_as_squares()
 {
-        return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
+        return std::ranges::all_of(squares<E>(), [](ludi::index<E> i) -> bool {
                 auto const from = static_cast<square>(i);
                 auto const to   = from + (N * E.direction(D));
                 auto const set  = step<D, N>(single<E>(from)) & squares<E>();
@@ -67,7 +67,7 @@ constexpr auto steps_everywhere()
 template<embedding E, compass D>
 constexpr auto rays_are_slides()
 {
-        return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
+        return std::ranges::all_of(squares<E>(), [](ludi::index<E> i) -> bool {
                 return ray<D>(i) == slide<D>(step<D>(single<E>(static_cast<square>(i))) & squares<E>(), squares<E>());
         });
 }
@@ -89,7 +89,7 @@ constexpr auto gaps(square centre)
         auto const frame = E.region.bounding_rect();
         for (auto const n : std::views::iota(0UZ, frame.size())) {
                 if (auto const sq = frame[n]; not E.contains(sq) and sq != centre) {
-                        set.insert(tabula::index<E>(sq));
+                        set.insert(ludi::index<E>(sq));
                 }
         }
         return set;
@@ -100,7 +100,7 @@ template<embedding E>
 constexpr auto colour(int parity)
 {
         auto set = bit_board<E>{};
-        for (tabula::index<E> const i : squares<E>()) {
+        for (ludi::index<E> const i : squares<E>()) {
                 if (auto const sq = static_cast<square>(i); (sq.file + sq.rank) % 2 == parity) {
                         set.insert(i);
                 }
@@ -113,7 +113,7 @@ template<embedding E, compass D>
 constexpr auto lines(bit_board<E> const& from, bit_board<E> const& passed)
 {
         auto count = 0UZ;
-        for (tabula::index<E> const i : from) {
+        for (ludi::index<E> const i : from) {
                 count += (step<D>(slide<D>(single<E>(static_cast<square>(i)), passed)) & from).size();
         }
         return count;
@@ -123,7 +123,7 @@ BOOST_AUTO_TEST_CASE(SquaresAreTheBoardsSquares)
 {
         static_assert(squares<draughts::embedded_11x10>().size() == 50 and squares<least(draughts::international, padded{.right = 1})>().size() == 50);
         static_assert(squares<embedding(stratego::classic, padded{.right = 1})>().size() == 92 and squares<chess::embedded_10x12>().size() == 64);
-        for (tabula::index<draughts::embedded_11x10> const i : squares<draughts::embedded_11x10>()) {
+        for (ludi::index<draughts::embedded_11x10> const i : squares<draughts::embedded_11x10>()) {
                 BOOST_CHECK(draughts::embedded_11x10.contains(static_cast<square>(i)));
         }
 }
@@ -226,7 +226,7 @@ BOOST_AUTO_TEST_CASE(XiangqiPalaceDiagonalsJoinOneColour)
 BOOST_AUTO_TEST_CASE(NearestAndFarthestFollowTheDirection)
 {
         constexpr auto e    = least(draughts::international, padded{.right = 1});
-        constexpr auto diag = ray<compass::NE>(tabula::index<e>(from_algebraic("a1")));
+        constexpr auto diag = ray<compass::NE>(ludi::index<e>(from_algebraic("a1")));
         static_assert(static_cast<square>(nearest<compass::NE>(diag)) == from_algebraic("b2"));
         static_assert(static_cast<square>(farthest<compass::NE>(diag)) == from_algebraic("j10"));
         static_assert(static_cast<square>(nearest<compass::SW>(diag)) == from_algebraic("j10"));
@@ -237,13 +237,13 @@ BOOST_AUTO_TEST_CASE(NearestAndFarthestFollowTheDirection)
 template<embedding E, compass D>
 constexpr auto hops_are_two_steps()
 {
-        return std::ranges::all_of(squares<E>(), [](tabula::index<E> i) -> bool {
+        return std::ranges::all_of(squares<E>(), [](ludi::index<E> i) -> bool {
                 auto const from = static_cast<square>(i);
                 auto const over = from + E.direction(D);
                 auto const to   = from + (2 * E.direction(D));
                 auto const all  = squares<E>();
                 auto const hops = E.contains(over) and E.contains(to);
-                return hop_from<D>(all, all).contains(i) == hops and (not hops or hop_over<D>(all, all).contains(tabula::index<E>(over)));
+                return hop_from<D>(all, all).contains(i) == hops and (not hops or hop_over<D>(all, all).contains(ludi::index<E>(over)));
         });
 }
 

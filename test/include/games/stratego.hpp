@@ -6,29 +6,29 @@
 #ifndef GAMES_STRATEGO_HPP
 #define GAMES_STRATEGO_HPP
 
-#include <tabula/board.hpp>         // board
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // operator-, region
+#include <ludi/geom/board.hpp>         // board
+#include <ludi/geom/labels/labels.hpp> // labels
+#include <ludi/geom/origin.hpp>        // origin
+#include <ludi/geom/played.hpp>        // played
+#include <ludi/geom/rect.hpp>          // rect
+#include <ludi/geom/region.hpp>        // operator-, region
 
 namespace games::stratego {
 
-using tabula::rect;
+using ludi::rect;
 
 // Stratego plays every square and names its squares from a1.
 struct board
 {
-        tabula::region region;
-        tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::bottom_left;
-        tabula::labels labels = tabula::labels::algebraic;
+        ludi::region region;
+        ludi::played played = ludi::played::all;
+        ludi::origin origin = ludi::origin::bottom_left;
+        ludi::labels labels = ludi::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(tabula::board<board>);
+static_assert(ludi::board<board>);
 
 inline constexpr auto l_attaque   = board{rect(9, 10) - rect("c5", "c6") - rect("e5", "e6") - rect("g5", "g6")};
 inline constexpr auto classic     = board{rect(10, 10) - rect("c5", "d6") - rect("g5", "h6")};

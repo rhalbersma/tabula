@@ -1,8 +1,8 @@
 {
-  "name": "tabula",
+  "name": "ludi-geom",
   "version-string": "0.4.0",
   "description": "Board game utilities",
-  "homepage": "https://github.com/rhalbersma/tabula",
+  "homepage": "https://github.com/rhalbersma/ludi-geom",
   "license": "BSL-1.0",
   "default-features": [
     "test"

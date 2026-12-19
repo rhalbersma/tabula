@@ -3,17 +3,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/detail/grid.hpp>   // apply, grid
-#include <tabula/dihedral.hpp>      // dihedral
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/square.hpp>        // square
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
-#include <algorithm>                // all_of
-#include <cstddef>                  // size_t
-#include <ranges>                   // iota
+#include <ludi/geom/detail/grid.hpp> // apply, grid
+#include <ludi/geom/dihedral.hpp>    // dihedral
+#include <ludi/geom/played.hpp>      // played
+#include <ludi/geom/rect.hpp>        // rect
+#include <ludi/geom/square.hpp>      // square
+#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
+#include <algorithm>                 // all_of
+#include <cstddef>                   // size_t
+#include <ranges>                    // iota
 
-using namespace tabula;
+using namespace ludi;
 
 BOOST_AUTO_TEST_SUITE(Grid)
 

@@ -6,31 +6,31 @@
 #ifndef GAMES_MORRIS_HPP
 #define GAMES_MORRIS_HPP
 
-#include <tabula/board.hpp>         // board
-#include <tabula/embedding.hpp>     // embedding
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/padded.hpp>        // padded
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // operator-, region
+#include <ludi/geom/board.hpp>         // board
+#include <ludi/geom/embedding.hpp>     // embedding
+#include <ludi/geom/labels/labels.hpp> // labels
+#include <ludi/geom/origin.hpp>        // origin
+#include <ludi/geom/padded.hpp>        // padded
+#include <ludi/geom/played.hpp>        // played
+#include <ludi/geom/rect.hpp>          // rect
+#include <ludi/geom/region.hpp>        // operator-, region
 
 namespace games::morris {
 
-using tabula::rect;
+using ludi::rect;
 
 // Morris plays on the points of nested squares, one per square of a grid, and names them from a1.
 struct board
 {
-        tabula::region region;
-        tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::bottom_left;
-        tabula::labels labels = tabula::labels::algebraic;
+        ludi::region region;
+        ludi::played played = ludi::played::all;
+        ludi::origin origin = ludi::origin::bottom_left;
+        ludi::labels labels = ludi::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(tabula::board<board>);
+static_assert(ludi::board<board>);
 
 inline constexpr auto three_mens = board{rect(3, 3)};
 
@@ -47,7 +47,7 @@ inline constexpr auto morabaraba  = nine_mens;
 inline constexpr auto sesotho = board{nine_mens.region + "d4"};
 
 // Nine men's morris embedded, named by width and height: one padding file keeps an east or west step from wrapping.
-inline constexpr auto embedded_8x7 = tabula::embedding(nine_mens, tabula::padded{.right = 1});
+inline constexpr auto embedded_8x7 = ludi::embedding(nine_mens, ludi::padded{.right = 1});
 
 static_assert(embedded_8x7.width() == 8 and embedded_8x7.height() == 7);
 

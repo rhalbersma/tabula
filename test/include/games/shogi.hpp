@@ -6,29 +6,29 @@
 #ifndef GAMES_SHOGI_HPP
 #define GAMES_SHOGI_HPP
 
-#include <tabula/board.hpp>         // board
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // region
+#include <ludi/geom/board.hpp>         // board
+#include <ludi/geom/labels/labels.hpp> // labels
+#include <ludi/geom/origin.hpp>        // origin
+#include <ludi/geom/played.hpp>        // played
+#include <ludi/geom/rect.hpp>          // rect
+#include <ludi/geom/region.hpp>        // region
 
 namespace games::shogi {
 
-using tabula::rect;
+using ludi::rect;
 
 // Shogi plays every square and counts and names its squares from the top right; engines differ in the padding.
 struct board
 {
-        tabula::region region;
-        tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::top_right;
-        tabula::labels labels = tabula::labels::shogi;
+        ludi::region region;
+        ludi::played played = ludi::played::all;
+        ludi::origin origin = ludi::origin::top_right;
+        ludi::labels labels = ludi::labels::shogi;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(tabula::board<board>);
+static_assert(ludi::board<board>);
 
 inline constexpr auto standard  = board{rect(9, 9)};
 inline constexpr auto minishogi = board{rect(5, 5)};

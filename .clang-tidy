@@ -21,7 +21,7 @@ Checks: >
   -readability-named-parameter,
   -readability-simplify-boolean-expr
 WarningsAsErrors: '*'
-HeaderFilterRegex: 'include/tabula/.*'
+HeaderFilterRegex: 'include/ludi/geom/.*'
 FormatStyle: none
 CheckOptions:
   # Prefer alternative tokens for logical operators.

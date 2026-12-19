@@ -6,29 +6,29 @@
 #ifndef GAMES_BATTLESHIP_HPP
 #define GAMES_BATTLESHIP_HPP
 
-#include <tabula/board.hpp>         // board
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // region
+#include <ludi/geom/board.hpp>         // board
+#include <ludi/geom/labels/labels.hpp> // labels
+#include <ludi/geom/origin.hpp>        // origin
+#include <ludi/geom/played.hpp>        // played
+#include <ludi/geom/rect.hpp>          // rect
+#include <ludi/geom/region.hpp>        // region
 
 namespace games::battleship {
 
-using tabula::rect;
+using ludi::rect;
 
 // Battleship plays every square and counts and names them by row from the top and column from the left.
 struct board
 {
-        tabula::region region;
-        tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::top_left;
-        tabula::labels labels = tabula::labels::battleship;
+        ludi::region region;
+        ludi::played played = ludi::played::all;
+        ludi::origin origin = ludi::origin::top_left;
+        ludi::labels labels = ludi::labels::battleship;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(tabula::board<board>);
+static_assert(ludi::board<board>);
 
 inline constexpr auto standard = board{rect(10, 10)};
 

@@ -10,9 +10,9 @@ project(consumer_add_subdirectory LANGUAGES CXX)
 # environment, so this consumer configures outside CI too. The heredoc this
 # replaces reached it through $ENV{GITHUB_WORKSPACE} and configured nowhere
 # else.
-get_filename_component(tabula_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+get_filename_component(ludi_geom_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 
-add_subdirectory("${tabula_root}" tabula-build)
+add_subdirectory("${ludi_geom_root}" ludi-geom-build)
 
 add_executable(main ../main.cpp)
-target_link_libraries(main PRIVATE tabula::tabula)
+target_link_libraries(main PRIVATE ludi::geom)

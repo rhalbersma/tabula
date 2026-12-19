@@ -6,37 +6,37 @@
 #ifndef GAMES_DRAUGHTS_HPP
 #define GAMES_DRAUGHTS_HPP
 
-#include <tabula/board.hpp>          // board, size
-#include <tabula/embedding.hpp>      // embedding
-#include <tabula/labels/labels.hpp>  // labels
-#include <tabula/labels/numeric.hpp> // from_numeric
-#include <tabula/origin.hpp>         // origin
-#include <tabula/padded.hpp>         // padded
-#include <tabula/played.hpp>         // played
-#include <tabula/rect.hpp>           // rect
-#include <tabula/region.hpp>         // operator+, operator-, region
-#include <array>                     // array
-#include <ranges>                    // iota
+#include <ludi/geom/board.hpp>          // board, size
+#include <ludi/geom/embedding.hpp>      // embedding
+#include <ludi/geom/labels/labels.hpp>  // labels
+#include <ludi/geom/labels/numeric.hpp> // from_numeric
+#include <ludi/geom/origin.hpp>         // origin
+#include <ludi/geom/padded.hpp>         // padded
+#include <ludi/geom/played.hpp>         // played
+#include <ludi/geom/rect.hpp>           // rect
+#include <ludi/geom/region.hpp>         // operator+, operator-, region
+#include <array>                        // array
+#include <ranges>                       // iota
 
 namespace games::draughts {
 
-using tabula::labels;
-using tabula::origin;
-using tabula::played;
-using tabula::rect;
+using ludi::labels;
+using ludi::origin;
+using ludi::played;
+using ludi::rect;
 
 // Draughts plays one colour of a chequer and numbers its squares from the top left.
 struct board
 {
-        tabula::region region;
-        tabula::played played = tabula::played::even;
-        tabula::origin origin = tabula::origin::top_left;
-        tabula::labels labels = tabula::labels::numeric;
+        ludi::region region;
+        ludi::played played = ludi::played::even;
+        ludi::origin origin = ludi::origin::top_left;
+        ludi::labels labels = ludi::labels::numeric;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(tabula::board<board>);
+static_assert(ludi::board<board>);
 
 inline constexpr auto nano            = board{rect(4, 4)};
 inline constexpr auto micro           = board{rect(6, 6)};
@@ -54,8 +54,8 @@ inline constexpr auto mertens_cut_j10 = board{rect(10, 10) - "j10"};
 inline constexpr auto mertens_add_k9  = board{rect(10, 10) + "k9"};
 
 // The international board embedded, named by width and height; Frisian also captures along files and ranks.
-inline constexpr auto embedded_11x10 = tabula::embedding(international, tabula::padded{.right = 1});
-inline constexpr auto embedded_13x10 = tabula::embedding(international, tabula::padded{.right = 3});
+inline constexpr auto embedded_11x10 = ludi::embedding(international, ludi::padded{.right = 1});
+inline constexpr auto embedded_13x10 = ludi::embedding(international, ludi::padded{.right = 3});
 
 static_assert(embedded_11x10.width() == 11 and embedded_11x10.height() == 10);
 static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
@@ -68,9 +68,9 @@ static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
 
 // International draughts with one played square cut, indexed by that square's number less one.
 inline constexpr auto international_sans = [] {
-        std::array<board, tabula::size(international)> result;
+        std::array<board, ludi::size(international)> result;
         for (auto const n : std::views::iota(1UZ, result.size() + 1UZ)) {
-                result[n - 1UZ] = board{international.region - rect(tabula::from_numeric(international, n))};
+                result[n - 1UZ] = board{international.region - rect(ludi::from_numeric(international, n))};
         }
         return result;
 }();

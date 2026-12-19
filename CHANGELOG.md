@@ -1,21 +1,21 @@
 # Changelog
 
-Each release of tabula, newest first. A version is a tag `vX.Y.Z` matching `project(VERSION)` in
+Each release of ludi-geom (tabula until 0.4.0), newest first. A version is a tag `vX.Y.Z` matching `project(VERSION)` in
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
 ## Unreleased
 
+### Renamed
+
+- tabula is ludi-geom, one library of the ludi family beside ludi-tree. Its headers are `<ludi/geom/...>`, its namespace
+  is `ludi`, its targets are `ludi::geom` and `ludi::bit_board`, its package is `find_package(ludi-geom)`, and its
+  options are spelled `LUDI_GEOM_...`.
+
 ### Game layer
 
-- A `node` is built as `node(state, action, parent, step_cost)`, in the order and types of its members and its
-  accessors `state()`, `action()`, `parent()`, `ply()` and `path_cost()`; the root is the default, with no action and a
-  null parent.
-- `node::depth()` is `ply()`, the plies from the root, as chess engines count them; a depth is what remains
-  to search, as `perft` takes it.
-- `node::history()` is the node and its ancestors, newest first, down to the root: a sized, common, borrowed forward
-  view through `history_view` and `history_iterator`, which steps to the parent. `solution()` takes the actions of
-  all but the root and reverses them.
+- The game layer, `<tabula/game/...>`, is gone: the concepts, `node` with its `history()`, and `perft` live on in
+  ludi-tree, which builds game trees over these boards.
 
 ## 0.4.0 (2026-12-17)
 

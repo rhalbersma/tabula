@@ -3,24 +3,24 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/battleship.hpp>         // standard
-#include <games/connect_four.hpp>       // standard
-#include <games/draughts.hpp>           // international, italian, mertens_cut_j10, portuguese, russian
-#include <games/othello.hpp>            // standard
-#include <games/shogi.hpp>              // standard
-#include <tabula/board.hpp>             // at, size
-#include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic
-#include <tabula/labels/battleship.hpp> // from_battleship
-#include <tabula/labels/numeric.hpp>    // from_numeric, to_numeric
-#include <tabula/labels/othello.hpp>    // from_othello
-#include <tabula/labels/shogi.hpp>      // from_shogi
-#include <tabula/rect.hpp>              // rect
-#include <tabula/region.hpp>            // operator-
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
-#include <ranges>                       // iota
-#include <stdexcept>                    // invalid_argument, out_of_range
+#include <games/battleship.hpp>            // standard
+#include <games/connect_four.hpp>          // standard
+#include <games/draughts.hpp>              // international, italian, mertens_cut_j10, portuguese, russian
+#include <games/othello.hpp>               // standard
+#include <games/shogi.hpp>                 // standard
+#include <ludi/geom/board.hpp>             // at, size
+#include <ludi/geom/labels/algebraic.hpp>  // from_algebraic, to_algebraic
+#include <ludi/geom/labels/battleship.hpp> // from_battleship
+#include <ludi/geom/labels/numeric.hpp>    // from_numeric, to_numeric
+#include <ludi/geom/labels/othello.hpp>    // from_othello
+#include <ludi/geom/labels/shogi.hpp>      // from_shogi
+#include <ludi/geom/rect.hpp>              // rect
+#include <ludi/geom/region.hpp>            // operator-
+#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
+#include <ranges>                          // iota
+#include <stdexcept>                       // invalid_argument, out_of_range
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Numeric)
