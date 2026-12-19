@@ -6,15 +6,6 @@
 #ifndef TABULA_GAME_ACTION_HPP
 #define TABULA_GAME_ACTION_HPP
 
-#include <compare>  // strong_ordering
-#include <concepts> // regular, three_way_comparable
-
-namespace tabula {
-
-// A move as a transition lists it, a regular value ordered by <=>, so that it keys ordered containers.
-template<class A>
-concept action = std::regular<A> and std::three_way_comparable<A, std::strong_ordering>;
-
-} // namespace tabula
+#include <tabula/game/detail/action.hpp> // IWYU pragma: export; action
 
 #endif // TABULA_GAME_ACTION_HPP

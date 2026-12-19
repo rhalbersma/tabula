@@ -6,11 +6,11 @@
 #ifndef TABULA_SYMMETRIES_HPP
 #define TABULA_SYMMETRIES_HPP
 
-#include <tabula/board.hpp>       // board
-#include <tabula/detail/grid.hpp> // apply, grid
-#include <tabula/dihedral.hpp>    // apply, dihedral, dihedral_elements
-#include <array>                  // array
-#include <ranges>                 // iota
+#include <tabula/detail/board.hpp>    // board
+#include <tabula/detail/dihedral.hpp> // apply, dihedral, dihedral_elements
+#include <tabula/detail/grid.hpp>     // apply, grid
+#include <array>                      // array
+#include <ranges>                     // iota
 
 namespace tabula {
 

@@ -41,18 +41,41 @@ target_sources(
         include/tabula/board.hpp
         include/tabula/compass.hpp
         include/tabula/detail/align_up.hpp
+        include/tabula/detail/board.hpp
+        include/tabula/detail/compass.hpp
         include/tabula/detail/decimal.hpp
+        include/tabula/detail/dihedral.hpp
+        include/tabula/detail/embedding.hpp
         include/tabula/detail/expr.hpp
         include/tabula/detail/grid.hpp
+        include/tabula/detail/index.hpp
         include/tabula/detail/label.hpp
+        include/tabula/detail/labelled.hpp
+        include/tabula/detail/labels/algebraic.hpp
+        include/tabula/detail/labels/battleship.hpp
+        include/tabula/detail/labels/labels.hpp
+        include/tabula/detail/labels/numeric.hpp
+        include/tabula/detail/labels/othello.hpp
+        include/tabula/detail/labels/shogi.hpp
         include/tabula/detail/oper.hpp
+        include/tabula/detail/origin.hpp
+        include/tabula/detail/padded.hpp
+        include/tabula/detail/played.hpp
+        include/tabula/detail/ray.hpp
         include/tabula/detail/ray_bits.hpp
+        include/tabula/detail/rect.hpp
+        include/tabula/detail/region.hpp
+        include/tabula/detail/square.hpp
         include/tabula/detail/term.hpp
+        include/tabula/detail/vector.hpp
         include/tabula/dihedral.hpp
         include/tabula/embedding.hpp
         include/tabula/format.hpp
         include/tabula/game/action.hpp
+        include/tabula/game/detail/action.hpp
         include/tabula/game/detail/sized_range_of.hpp
+        include/tabula/game/detail/state.hpp
+        include/tabula/game/detail/transition.hpp
         include/tabula/game/game.hpp
         include/tabula/game/node.hpp
         include/tabula/game/perft.hpp

@@ -16,7 +16,7 @@
 #include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                   // equal
 #include <array>                       // array
-#include <cstddef>                     // ptrdiff_t, size_t
+#include <cstddef>                     // ptrdiff_t
 #include <ranges>                      // iota
 #include <utility>                     // to_underlying
 

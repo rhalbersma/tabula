@@ -98,10 +98,10 @@ template<class Tuple, class Fun>
         return std::apply([=](auto... args) {
                 using answer = std::common_type_t<decltype(pred(args))...>;
                 if constexpr (std::same_as<answer, bool>) {
-                        // Each predicate runs before the or that would skip it.
-                        auto result = false;
-                        ((result = pred(args) or result), ...);
-                        return result;
+                        // Each predicate runs, in order, before any answer is read.
+                        auto const answers  = std::array{static_cast<bool>(pred(args))...};
+                        constexpr auto none = std::array<bool, sizeof...(args)>{};
+                        return answers != none;
                 } else {
                         return static_cast<answer>((... | pred(args)));
                 }

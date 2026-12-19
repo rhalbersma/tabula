@@ -19,12 +19,15 @@ using connect_four_node = node<connect_four::state, int>;
 
 BOOST_AUTO_TEST_CASE(TheRootIsReachedByNoAction)
 {
-        auto const root = connect_four_node(connect_four::state{});
+        constexpr auto t = connect_four::transition{};
+        auto const root  = connect_four_node(connect_four::state{});
         BOOST_CHECK(not root.action().has_value());
         BOOST_CHECK(root.parent() == nullptr);
         BOOST_CHECK_EQUAL(root.ply(), 0);
         BOOST_CHECK_EQUAL(root.path_cost(), 0);
         BOOST_CHECK(root.solution().empty());
+        auto const replayed = connect_four_node(expand(t, root)[3].state());
+        BOOST_CHECK(replayed.parent() == nullptr and replayed.ply() == 0 and replayed.path_cost() == 0);
 }
 
 BOOST_AUTO_TEST_CASE(ExpandingGivesAChildPerAction)

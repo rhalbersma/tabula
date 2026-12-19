@@ -6,12 +6,12 @@
 #ifndef TABULA_BIT_BOARD_HPP
 #define TABULA_BIT_BOARD_HPP
 
-#include <tabula/compass.hpp>          // compass
 #include <tabula/detail/bit_board.hpp> // bit_board, embedding_of, first_index, index_embedding, ray_sets, square_set, stays, wraps
-#include <tabula/embedding.hpp>        // embedding
-#include <tabula/index.hpp>            // index
-#include <tabula/rect.hpp>             // rect
-#include <tabula/square.hpp>           // square
+#include <tabula/detail/compass.hpp>   // compass
+#include <tabula/detail/embedding.hpp> // embedding
+#include <tabula/detail/index.hpp>     // index
+#include <tabula/detail/rect.hpp>      // rect
+#include <tabula/detail/square.hpp>    // square
 #include <xstd/bits/bit/shl.hpp>       // shl
 #include <concepts>                    // same_as
 #include <cstddef>                     // ptrdiff_t, size_t

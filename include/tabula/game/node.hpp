@@ -6,15 +6,15 @@
 #ifndef TABULA_GAME_NODE_HPP
 #define TABULA_GAME_NODE_HPP
 
-#include <tabula/game/action.hpp>     // action
-#include <tabula/game/state.hpp>      // state
-#include <tabula/game/transition.hpp> // transition, transition_action_t, transition_state_t
-#include <algorithm>                  // reverse
-#include <cstddef>                    // ptrdiff_t, size_t
-#include <optional>                   // optional
-#include <ranges>                     // enable_borrowed_range, view_interface, views::take
-#include <utility>                    // move
-#include <vector>                     // vector
+#include <tabula/game/detail/action.hpp>     // action
+#include <tabula/game/detail/state.hpp>      // state
+#include <tabula/game/detail/transition.hpp> // transition, transition_action_t, transition_state_t
+#include <algorithm>                         // reverse
+#include <cstddef>                           // ptrdiff_t, size_t
+#include <optional>                          // optional
+#include <ranges>                            // enable_borrowed_range, view_interface, views::take
+#include <utility>                           // move
+#include <vector>                            // vector
 
 namespace tabula {
 

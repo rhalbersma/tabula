@@ -63,6 +63,8 @@ BOOST_AUTO_TEST_CASE(AnyOfAllCallsEveryPredicate)
         static_assert(std::is_same_v<decltype(found), bool const>);
         BOOST_CHECK(found);
         BOOST_CHECK_EQUAL(calls, 3);
+        BOOST_CHECK(not any_of_all(tuple_c<int, 1, 2, 3>, [](auto n) { return n == 0; }));
+        BOOST_CHECK(any_of_all(tuple_c<int, 1, 2, 3>, [](auto n) { return n == 3; }));
 }
 
 constexpr auto value_of = [](auto n) noexcept { return n.value; };

@@ -6,10 +6,10 @@
 #ifndef TABULA_GAME_PERFT_HPP
 #define TABULA_GAME_PERFT_HPP
 
-#include <tabula/game/transition.hpp> // transition, transition_action_t
-#include <cstddef>                    // size_t
-#include <utility>                    // pair
-#include <vector>                     // vector
+#include <tabula/game/detail/transition.hpp> // transition, transition_action_t
+#include <cstddef>                           // size_t
+#include <utility>                           // pair
+#include <vector>                            // vector
 
 namespace tabula {
 

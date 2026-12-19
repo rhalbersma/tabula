@@ -7,8 +7,8 @@
 #define TABULA_DETAIL_EXPR_HPP
 
 #include <tabula/detail/oper.hpp> // oper
+#include <tabula/detail/rect.hpp> // rect
 #include <tabula/detail/term.hpp> // term
-#include <tabula/rect.hpp>        // rect
 #include <vector>                 // vector
 
 namespace tabula::detail {

@@ -65,15 +65,28 @@ Running tabula's own test suite does have dependencies, which consumers never bu
 
 tabula is continuously tested with the following conforming C++23 compilers, against all three mainstream standard libraries (libstdc++, the MSVC STL, and libc++). Following the model of [apt.llvm.org](https://apt.llvm.org/), which publishes its packages for a stable, a qualification and a development branch, we track the same three channels for every compiler: the established release, the newest release still being qualified, and the current development branch. Every leg in the table below is required, including every `Development` entry - a break there fails CI the same as a break on a stable release does.
 
-| Platform | Compiler | Standard Library | Stable | Qualification | Development | CI |
-| :------- | :------- | :--------------- | :----- | :------------ | :---------- | :- |
-| Linux | GCC | libstdc++ | 15 | 16 | 17-SVN | [![GCC](https://github.com/rhalbersma/tabula/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/gcc.yml) |
-| Windows | MinGW | libstdc++ | 15 | 16 | 17-SVN | [![MinGW](https://github.com/rhalbersma/tabula/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/mingw.yml) |
-| Linux | Clang | libstdc++ | 22 (libstdc++ 15) | 23 (libstdc++ 16) | 24-SVN (libstdc++ 17-SVN) | [![Clang](https://github.com/rhalbersma/tabula/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/clang.yml) |
-| Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang-libc++](https://github.com/rhalbersma/tabula/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/clang-libc%2B%2B.yml) |
-| macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/tabula/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/apple-clang.yml) |
-| Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/tabula/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/clang-cl.yml) |
-| Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/tabula/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/tabula/actions/workflows/msvc.yml) |
+<!-- cpp-ci: begin of what renders from .github/cpp-ci.toml -->
+
+| Platform | Compiler | Standard Library | Stable | Qualification | Development | Status |
+| :------- | :------- | :--------------- | :----- | :------------ | :---------- | :----- |
+| Linux | GCC | libstdc++ | 15 | 16 | 17-SVN | [![GCC](https://github.com/rhalbersma/ludi-geom/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/gcc.yml) |
+| Windows | MinGW | libstdc++ | 15 | 16 | — | [![MinGW](https://github.com/rhalbersma/ludi-geom/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/mingw.yml) |
+| Linux | Clang | libstdc++ | 22 (libstdc++ 15) | 23 (libstdc++ 16) | 24-SVN (libstdc++ 17-SVN) | [![Clang](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang.yml) |
+| Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang libc++](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-libc%2B%2B.yml) |
+| macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/ludi-geom/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/apple-clang.yml) |
+| Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-cl.yml) |
+| Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/ludi-geom/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/msvc.yml) |
+
+Beyond the three rungs, each of these targets builds with one toolchain release and runs the tests where the target runs:
+
+| Target | Compiler | Standard Library | Release | Tests run under | Status |
+| :----- | :------- | :--------------- | :------ | :-------------- | :----- |
+| s390x | GCC | libstdc++ | 15 | `qemu-s390x` | [![s390x](https://github.com/rhalbersma/ludi-geom/actions/workflows/s390x.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/s390x.yml) |
+| WebAssembly | Emscripten | libc++ | 6.0.12 | node | [![Emscripten](https://github.com/rhalbersma/ludi-geom/actions/workflows/emscripten.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/emscripten.yml) |
+| Android | Clang | libc++ | NDK r30 | API 35, 36, 37, under `qemu-aarch64` | [![Android](https://github.com/rhalbersma/ludi-geom/actions/workflows/android.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/android.yml) |
+| iOS | Apple Clang | libc++ | Xcode 26.3, 26.6, 27 | iOS 18, 26, 27, in the Simulator | [![iOS](https://github.com/rhalbersma/ludi-geom/actions/workflows/ios.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/ios.yml) |
+
+<!-- cpp-ci: end of what renders from .github/cpp-ci.toml -->
 
 The Clang workflows name their apt.llvm.org suite directly - a versioned `llvm-toolchain-<codename>-<version>` for stable and qualification, the unversioned `llvm-toolchain-<codename>` for development - rather than letting `llvm.sh` derive it. That script resolves a version through a hardcoded table which lags LLVM's annual rollover, so in the weeks around a release it can neither be asked for the new development version nor find the previous one in the unversioned suite it resolves to.
 

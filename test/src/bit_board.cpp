@@ -17,7 +17,7 @@
 #include <tabula/padded.hpp>           // padded
 #include <tabula/rect.hpp>             // rect
 #include <tabula/square.hpp>           // operator+, square
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <algorithm>                   // all_of
 #include <ranges>                      // iota
 

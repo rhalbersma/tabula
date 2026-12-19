@@ -1,0 +1,39 @@
+#          Copyright Rein Halbersma 2019-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: Compile budget
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - include/**
+      - vcpkg.json
+      - .github/workflows/compile-budget.yml
+  workflow_dispatch:
+
+jobs:
+  # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5%
+  # fails.
+  compile_budget:
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    with:
+      glob: tabula/**/*.hpp
+      # The headers users include; a detail header is costed through the public ones that include it.
+      exclude: "*/detail/*"
+      # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
+      dependency_repos: |
+        https://github.com/rhalbersma/xstd-ints.git cc82a9f5b691826b5a4028433319ec1ac5c3dd43
+        https://github.com/rhalbersma/xstd-misc.git c1e6218a82756b292c9e1f5ea3e0e1475585a57a
+        https://github.com/rhalbersma/xstd-bits.git 69e9aa6eafac331640b46b6008f0007cc36bb115

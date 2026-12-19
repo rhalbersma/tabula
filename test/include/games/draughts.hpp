@@ -16,7 +16,6 @@
 #include <tabula/rect.hpp>           // rect
 #include <tabula/region.hpp>         // operator+, operator-, region
 #include <array>                     // array
-#include <cstddef>                   // size_t
 #include <ranges>                    // iota
 
 namespace games::draughts {

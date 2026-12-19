@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/draughts.hpp>          // international, mertens_add_k9, mertens_cut_j10
+#include <games/draughts.hpp>          // mertens_add_k9
 #include <games/stratego.hpp>          // classic, l_attaque
 #include <tabula/dihedral.hpp>         // dihedral
 #include <tabula/labels/algebraic.hpp> // from_algebraic
@@ -92,6 +92,21 @@ BOOST_AUTO_TEST_CASE(ARegionTurnsWithItsBounds)
         static_assert(turned.bounding_rect() == rect(10, 11) and turned.size() == draughts::mertens_add_k9.region.size());
         static_assert(apply(dihedral::rotate270, turned) == draughts::mertens_add_k9.region);
         BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ARegionBuildsAtRunTimeAsAtCompileTime)
+{
+        auto const block = region(rect(4, 4));
+        auto const cut   = region(rect(4, 4) - "d4");
+        BOOST_CHECK(block - rect("d4") == cut);
+        BOOST_CHECK(cut + rect("d4") == block);
+        BOOST_CHECK(cut[cut.size()] == from_algebraic("e5"));
+}
+
+BOOST_AUTO_TEST_CASE(ARegionKeepsAtLeastOneSquare)
+{
+        BOOST_CHECK_THROW(static_cast<void>(region() - rect(1, 1)), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(region(rect(1, 1)) - rect(1, 1)), std::invalid_argument);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

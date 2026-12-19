@@ -6,29 +6,6 @@
 #ifndef TABULA_ORIGIN_HPP
 #define TABULA_ORIGIN_HPP
 
-#include <tabula/dihedral.hpp> // dihedral
-#include <array>               // array
-#include <cstdint>             // uint8_t
-#include <utility>             // to_underlying
-
-namespace tabula {
-
-// The corner a board's numbers count from, rank by rank and file by file away from it.
-enum class origin : std::uint8_t
-{
-        bottom_left,
-        bottom_right,
-        top_left,
-        top_right,
-};
-
-// The symmetry that brings the origin to the bottom left, which is its own inverse.
-[[nodiscard]] constexpr auto to_dihedral(origin o) noexcept
-        -> dihedral
-{
-        return std::array{dihedral::identity, dihedral::mirror_horizontal, dihedral::mirror_vertical, dihedral::rotate180}[std::to_underlying(o)];
-}
-
-} // namespace tabula
+#include <tabula/detail/origin.hpp> // IWYU pragma: export; origin, to_dihedral
 
 #endif // TABULA_ORIGIN_HPP

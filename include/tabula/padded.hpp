@@ -6,19 +6,6 @@
 #ifndef TABULA_PADDED_HPP
 #define TABULA_PADDED_HPP
 
-namespace tabula {
-
-// The columns and rows of sentinels around a board's embedding, each side named by itself.
-struct padded
-{
-        int top    = 0;
-        int right  = 0;
-        int bottom = 0;
-        int left   = 0;
-
-        [[nodiscard]] friend auto operator==(padded const&, padded const&) -> bool = default;
-};
-
-} // namespace tabula
+#include <tabula/detail/padded.hpp> // IWYU pragma: export; padded
 
 #endif // TABULA_PADDED_HPP
