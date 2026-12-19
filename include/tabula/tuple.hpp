@@ -6,7 +6,6 @@
 #ifndef TABULA_TUPLE_HPP
 #define TABULA_TUPLE_HPP
 
-#include <algorithm>   // contains
 #include <array>       // array
 #include <concepts>    // invocable, same_as
 #include <functional>  // less
@@ -100,8 +99,9 @@ template<class Tuple, class Fun>
                 using answer = std::common_type_t<decltype(pred(args))...>;
                 if constexpr (std::same_as<answer, bool>) {
                         // Each predicate runs, in order, before any answer is read.
-                        auto const answers = std::array{static_cast<bool>(pred(args))...};
-                        return std::ranges::contains(answers, true);
+                        auto const answers  = std::array{static_cast<bool>(pred(args))...};
+                        constexpr auto none = std::array<bool, sizeof...(args)>{};
+                        return answers != none;
                 } else {
                         return static_cast<answer>((... | pred(args)));
                 }
