@@ -1,0 +1,17 @@
+#          Copyright Rein Halbersma 2019-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/ludi-geomTargets.cmake")
+
+# The bit boards are installed only where ludi-geom was built with them, and bring their own dependency.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/ludi-geomBitBoardTargets.cmake")
+    include(CMakeFindDependencyMacro)
+    find_dependency(xstd-bits 0.2.0 CONFIG)
+    include("${CMAKE_CURRENT_LIST_DIR}/ludi-geomBitBoardTargets.cmake")
+endif()
+
+check_required_components(ludi-geom)

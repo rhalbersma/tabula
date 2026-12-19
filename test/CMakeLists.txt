@@ -3,7 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-add_library(tabula_test_options INTERFACE)
+add_library(ludi_geom_test_options INTERFACE)
 
 set(cxx_compile_definitions
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE  # https://github.com/boostorg/config/issues/207
@@ -15,17 +15,17 @@ set(cxx_compile_definitions
 )
 
 target_compile_definitions(
-    tabula_test_options INTERFACE
+    ludi_geom_test_options INTERFACE
     ${cxx_compile_definitions}
 )
 target_link_libraries(
-    tabula_test_options INTERFACE
-    tabula_warnings
+    ludi_geom_test_options INTERFACE
+    ludi_geom_warnings
 )
 
 # The game boards the tests run on are fixtures, not part of the installed interface.
 target_include_directories(
-    tabula_test_options INTERFACE
+    ludi_geom_test_options INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
@@ -36,14 +36,14 @@ file(
     GLOB_RECURSE public_headers
     CONFIGURE_DEPENDS
     RELATIVE ${public_header_dir}
-    ${public_header_dir}/tabula/*.hpp
+    ${public_header_dir}/ludi/geom/*.hpp
 )
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency)
 
 foreach(h ${public_headers})
-    # The bit_board headers belong to their own target, built only with TABULA_BIT_BOARD.
+    # The bit_board headers belong to their own target, built only with LUDI_GEOM_BIT_BOARD.
     string(FIND ${h} "bit_board" bit_board_position)
-    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bit_board)
+    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ludi::bit_board)
         continue()
     endif()
     string(REPLACE "/" "." header_test_id ${h})
@@ -61,9 +61,9 @@ foreach(h ${public_headers})
     add_executable(header.${header_test_id} ${header_test_source})
     target_link_libraries(
         header.${header_test_id} PRIVATE
-        ${PROJECT_NAME}::${PROJECT_NAME}
-        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:${PROJECT_NAME}::bit_board>
-        tabula_test_options
+        ludi::geom
+        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:ludi::bit_board>
+        ludi_geom_test_options
     )
     add_test(NAME header.${header_test_id} COMMAND header.${header_test_id})
 endforeach()
@@ -92,7 +92,7 @@ foreach(t ${targets})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
     string(FIND ${t} "bit_board" bit_board_position)
-    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ${PROJECT_NAME}::bit_board)
+    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ludi::bit_board)
         continue()
     endif()
 
@@ -100,10 +100,10 @@ foreach(t ${targets})
 
     target_link_libraries(
         ${target_id} PRIVATE
-        ${PROJECT_NAME}::${PROJECT_NAME}
-        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:${PROJECT_NAME}::bit_board>
+        ludi::geom
+        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:ludi::bit_board>
         Boost::unit_test_framework
-        tabula_test_options
+        ludi_geom_test_options
     )
 
     add_test(NAME ${target_id} COMMAND ${target_id} --log_level=all)

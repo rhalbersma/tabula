@@ -3,28 +3,28 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>             // capablanca, embedded_10x12, embedded_16x16, embedded_16x8, embedded_8x8, standard
-#include <games/connect_four.hpp>      // embedded_7x7, standard
-#include <games/draughts.hpp>          // board, embedded_11x10, embedded_13x10, international, italian, mertens_add_k9, mertens_cut_j10, turkish
-#include <games/stratego.hpp>          // classic, l_attaque
-#include <tabula/compass.hpp>          // compass
-#include <tabula/detail/grid.hpp>      // apply, grid
-#include <tabula/dihedral.hpp>         // dihedral, transposes
-#include <tabula/embedding.hpp>        // embedding, least
-#include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <tabula/padded.hpp>           // padded
-#include <tabula/rect.hpp>             // rect
-#include <tabula/square.hpp>           // operator+, square
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
-#include <algorithm>                   // all_of, none_of
-#include <array>                       // array
-#include <cstddef>                     // ptrdiff_t, size_t
-#include <cstdint>                     // uint64_t
-#include <limits>                      // numeric_limits
-#include <ranges>                      // iota
-#include <stdexcept>                   // invalid_argument, out_of_range
+#include <games/chess.hpp>                // capablanca, embedded_10x12, embedded_16x16, embedded_16x8, embedded_8x8, standard
+#include <games/connect_four.hpp>         // embedded_7x7, standard
+#include <games/draughts.hpp>             // board, embedded_11x10, embedded_13x10, international, italian, mertens_add_k9, mertens_cut_j10, turkish
+#include <games/stratego.hpp>             // classic, l_attaque
+#include <ludi/geom/compass.hpp>          // compass
+#include <ludi/geom/detail/grid.hpp>      // apply, grid
+#include <ludi/geom/dihedral.hpp>         // dihedral, transposes
+#include <ludi/geom/embedding.hpp>        // embedding, least
+#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/rect.hpp>             // rect
+#include <ludi/geom/square.hpp>           // operator+, square
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
+#include <algorithm>                      // all_of, none_of
+#include <array>                          // array
+#include <cstddef>                        // ptrdiff_t, size_t
+#include <cstdint>                        // uint64_t
+#include <limits>                         // numeric_limits
+#include <ranges>                         // iota
+#include <stdexcept>                      // invalid_argument, out_of_range
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Embedding)

@@ -6,29 +6,29 @@
 #ifndef GAMES_OTHELLO_HPP
 #define GAMES_OTHELLO_HPP
 
-#include <tabula/board.hpp>         // board
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // region
+#include <ludi/geom/board.hpp>         // board
+#include <ludi/geom/labels/labels.hpp> // labels
+#include <ludi/geom/origin.hpp>        // origin
+#include <ludi/geom/played.hpp>        // played
+#include <ludi/geom/rect.hpp>          // rect
+#include <ludi/geom/region.hpp>        // region
 
 namespace games::othello {
 
-using tabula::rect;
+using ludi::rect;
 
 // Othello plays every square and counts and names them by column from the left and row from the top.
 struct board
 {
-        tabula::region region;
-        tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::top_left;
-        tabula::labels labels = tabula::labels::othello;
+        ludi::region region;
+        ludi::played played = ludi::played::all;
+        ludi::origin origin = ludi::origin::top_left;
+        ludi::labels labels = ludi::labels::othello;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(tabula::board<board>);
+static_assert(ludi::board<board>);
 
 inline constexpr auto standard = board{rect(8, 8)};
 

@@ -3,20 +3,20 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/battleship.hpp>         // standard
-#include <games/othello.hpp>            // standard
-#include <games/shogi.hpp>              // minishogi, standard
-#include <tabula/board.hpp>             // at, size
-#include <tabula/labels/algebraic.hpp>  // from_algebraic, to_algebraic
-#include <tabula/labels/battleship.hpp> // from_battleship, to_battleship
-#include <tabula/labels/othello.hpp>    // from_othello, to_othello
-#include <tabula/labels/shogi.hpp>      // from_shogi, to_shogi
-#include <tabula/square.hpp>            // square
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
-#include <ranges>                       // iota
-#include <stdexcept>                    // invalid_argument, out_of_range
+#include <games/battleship.hpp>            // standard
+#include <games/othello.hpp>               // standard
+#include <games/shogi.hpp>                 // minishogi, standard
+#include <ludi/geom/board.hpp>             // at, size
+#include <ludi/geom/labels/algebraic.hpp>  // from_algebraic, to_algebraic
+#include <ludi/geom/labels/battleship.hpp> // from_battleship, to_battleship
+#include <ludi/geom/labels/othello.hpp>    // from_othello, to_othello
+#include <ludi/geom/labels/shogi.hpp>      // from_shogi, to_shogi
+#include <ludi/geom/square.hpp>            // square
+#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
+#include <ranges>                          // iota
+#include <stdexcept>                       // invalid_argument, out_of_range
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Labels)

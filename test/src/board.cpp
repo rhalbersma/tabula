@@ -3,30 +3,30 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/alquerque.hpp>         // board, standard
-#include <games/chess.hpp>             // board, standard
-#include <games/draughts.hpp>          // board, international, international_sans, mertens_cut_j10, turkish
-#include <games/janggi.hpp>            // board, standard
-#include <games/morris.hpp>            // board, morabaraba, nine_mens, six_mens, three_mens
-#include <games/stratego.hpp>          // board, classic, travel
-#include <games/xiangqi.hpp>           // board, standard
-#include <tabula/board.hpp>            // at, board, contains, ordinal, size
-#include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <tabula/rect.hpp>             // rect
-#include <tabula/region.hpp>           // region
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <ranges>                      // iota
+#include <games/alquerque.hpp>            // board, standard
+#include <games/chess.hpp>                // board, standard
+#include <games/draughts.hpp>             // board, international, international_sans, mertens_cut_j10, turkish
+#include <games/janggi.hpp>               // board, standard
+#include <games/morris.hpp>               // board, morabaraba, nine_mens, six_mens, three_mens
+#include <games/stratego.hpp>             // board, classic, travel
+#include <games/xiangqi.hpp>              // board, standard
+#include <ludi/geom/board.hpp>            // at, board, contains, ordinal, size
+#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <ludi/geom/rect.hpp>             // rect
+#include <ludi/geom/region.hpp>           // region
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <ranges>                         // iota
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
 BOOST_AUTO_TEST_CASE(EveryGameModelsABoard)
 {
-        static_assert(tabula::board<chess::board> and tabula::board<draughts::board> and tabula::board<stratego::board>);
-        static_assert(tabula::board<alquerque::board> and tabula::board<morris::board> and tabula::board<xiangqi::board> and tabula::board<janggi::board>);
-        static_assert(not tabula::board<region> and not tabula::board<rect>);
+        static_assert(ludi::board<chess::board> and ludi::board<draughts::board> and ludi::board<stratego::board>);
+        static_assert(ludi::board<alquerque::board> and ludi::board<morris::board> and ludi::board<xiangqi::board> and ludi::board<janggi::board>);
+        static_assert(not ludi::board<region> and not ludi::board<rect>);
         BOOST_CHECK(true);
 }
 

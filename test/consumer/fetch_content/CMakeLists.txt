@@ -10,10 +10,10 @@ include(FetchContent)
 
 # The repository root, found by walking up rather than through the
 # environment, so this consumer configures outside CI too.
-get_filename_component(tabula_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+get_filename_component(ludi_geom_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 
-FetchContent_Declare(tabula SOURCE_DIR "${tabula_root}")
-FetchContent_MakeAvailable(tabula)
+FetchContent_Declare(ludi-geom SOURCE_DIR "${ludi_geom_root}")
+FetchContent_MakeAvailable(ludi-geom)
 
 add_executable(main ../main.cpp)
-target_link_libraries(main PRIVATE tabula::tabula)
+target_link_libraries(main PRIVATE ludi::geom)

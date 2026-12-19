@@ -1,8 +1,8 @@
 # Board representations
 
-Status: design, for review. Nothing here is implemented yet; it describes tabula v0.2.0.
+Status: design, for review. Nothing here is implemented yet; it describes ludi-geom v0.2.0.
 
-tabula describes a board as a value: its region, the colour it is played on, the corner it is numbered from and its
+ludi-geom describes a board as a value: its region, the colour it is played on, the corner it is numbered from and its
 labels. This document extends that with what an engine builds on the board: a layout of the squares in memory, and the
 operations that move pieces across it. The aim is that every representation chess and draughts programs use, arrays or
 bitboards, padded or not, is one template argument away, and that a move generator written once runs over all of them.
@@ -30,7 +30,7 @@ stores one set of squares per piece kind. Both lay the board out as a padded gri
 piece by adding a stride to its index: an array engine to one index, a bitboard engine to every member of a set at once,
 as a shift. A W×H array of P-bit codes and P sets of W×H bits are the same data transposed.
 
-tabula owns what the two schools share: the layout, the strides, the edge handling, and the containers that hold
+ludi-geom owns what the two schools share: the layout, the strides, the edge handling, and the containers that hold
 squares. The engine owns what a piece is, how a position is stored, how a move is applied, and the rules.
 
 The clients in view:
@@ -80,8 +80,8 @@ A chequer of even padded width, with strides by row parity, waits as well: no cl
 | Game | `game/state`, `game/action`, `game/transition`, `game/game`, `game/node`, `game/perft` | the standard library |
 
 An array engine that includes the geometry, the embedding and `mailbox` never sees xstd-bits. To keep that true for the
-build as well as the headers, `bit_board` is a second CMake target, `tabula::bit_board`, which links xstd-bits; the
-`tabula::tabula` target keeps no dependency at all. tabula then follows xstd-bits in the release order, as xstd-bits
+build as well as the headers, `bit_board` is a second CMake target, `ludi::bit_board`, which links xstd-bits; the
+`ludi::geom` target keeps no dependency at all. ludi-geom then follows xstd-bits in the release order, as xstd-bits
 follows xstd-ints and xstd-misc.
 
 The game layer stands beside the geometry rather than on it, and neither includes the other. Geometry takes no colour,
@@ -102,12 +102,12 @@ layer owns no representation: an engine's position, state and move are its own, 
 ```cpp
 struct embedding
 {
-        tabula::region region;
-        tabula::played played;
-        tabula::padded padded;
+        ludi::region region;
+        ludi::played played;
+        ludi::padded padded;
 
         template<board B>
-        constexpr explicit embedding(B const& b, tabula::padded pad = {});  // the board in its own orientation
+        constexpr explicit embedding(B const& b, ludi::padded pad = {});  // the board in its own orientation
 };
 ```
 
@@ -290,7 +290,7 @@ public:
 ```
 
 The board-level ordinal of a square, its count among the board's squares, is `ordinal(board, sq)`, the inverse of
-`at(board, n)`. Code that brings all of `tabula` into scope writes `tabula::index`, as POSIX declares an `index` function
+`at(board, n)`. Code that brings all of `ludi` into scope writes `ludi::index`, as POSIX declares an `index` function
 at global scope.
 
 The type carries the embedding, so an index of one board cannot key a table or a mailbox of another, and a lookup by
@@ -416,7 +416,7 @@ lookup needs no bounds check; whether to store them or to offset by the first va
 ## 9. Zones
 
 A zone is a set of squares a rule singles out: the promotion ranks, the squares a side sets up on, the shogi ranks a
-pawn may not be dropped on, xiangqi's river and palace. tabula does not name them, as it does not name pieces: a zone is
+pawn may not be dropped on, xiangqi's river and palace. ludi-geom does not name them, as it does not name pieces: a zone is
 a `rect` the variant declares, in the board's coordinates. A `region` will not do, since it describes a whole board and
 starts at a1; a zone that is no rectangle is the union of the bitboards of rects.
 
@@ -463,7 +463,7 @@ under the same symmetry, and need no helper of their own.
 
 ## 10. What stays with the engine
 
-- **The boards it plays,** as models of `tabula::board`.
+- **The boards it plays,** as models of `ludi::board`.
 - **The piece encoding:** one-hot planes (2×6 in chess), factored planes (6+2, or draughts' white, black and kings),
   binary slices, or an array of codes. Converting between codes and planes is a bit-matrix transpose; if it is ever
   wanted it belongs in xstd-bits.
@@ -476,7 +476,7 @@ under the same symmetry, and need no helper of their own.
 
 ## 11. Acceptance tests
 
-**tabula's own.** For every embedding in its fixtures (the table in section 3 and the chess and draughts boards of
+**ludi-geom's own.** For every embedding in its fixtures (the table in section 3 and the chess and draughts boards of
 `test/include/games/`), every direction and vector, and every square:
 
 - `step` on a set, on an index and on a square agree;
@@ -518,8 +518,8 @@ In v0.2.0:
 - `index<E>`, a strong index type explicit from `std::size_t`, keys the embedding's tables and containers.
 - New: `symmetries`, `step` along a compass point, `edge`, `fill`, `rank`, `file`, `squares` of the board and of a zone,
   `nearest` and `farthest` along a direction, and `bit_board`.
-- `tabula::bit_board` is a new CMake target on xstd-bits, built where `TABULA_BIT_BOARD` is on, as it is by default only
-  for tabula's own development.
+- `ludi::bit_board` is a new CMake target on xstd-bits, built where `LUDI_GEOM_BIT_BOARD` is on, as it is by default only
+  for ludi-geom's own development.
 - `index(board, sq)` becomes `ordinal(board, sq)`, freeing the name for `index<E>`.
 - Embeddings of boards that differ only in the colour they play, such as checkers and Italian draughts, are no longer
   equal: each records its board's frame, and its strides point accordingly.
@@ -544,7 +544,7 @@ Later, with a chess client: `orient`, `align`, `unique` and `E.vector`, `vector`
 `line` and `between`, the colour sets, `convert`, and chequers of even padded width.
 
 dctl's `core/board` shrinks to its catalogue of boards and the padding its rules need; its `basic_mask` becomes
-`tabula::bit_board`, less the sets that depend on the rules, such as initial rows and promotion ranks.
+`ludi::bit_board`, less the sets that depend on the rules, such as initial rows and promotion ranks.
 
 ## 13. Open questions
 

@@ -9,15 +9,15 @@
 #include <games/morris.hpp>         // nine_mens, six_mens
 #include <games/stratego.hpp>       // classic, travel
 #include <games/xiangqi.hpp>        // standard
-#include <tabula/dihedral.hpp>      // dihedral
-#include <tabula/rect.hpp>          // rect
-#include <tabula/symmetries.hpp>    // symmetries
+#include <ludi/geom/dihedral.hpp>   // dihedral
+#include <ludi/geom/rect.hpp>       // rect
+#include <ludi/geom/symmetries.hpp> // symmetries
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <algorithm>                // count
 #include <array>                    // array
 #include <utility>                  // to_underlying
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Symmetries)

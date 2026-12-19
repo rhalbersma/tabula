@@ -3,27 +3,27 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/board.hpp>         // board, size
-#include <tabula/embedding.hpp>     // embedding
-#include <tabula/labels/labels.hpp> // labels
-#include <tabula/origin.hpp>        // origin
-#include <tabula/played.hpp>        // played
-#include <tabula/rect.hpp>          // rect
-#include <tabula/region.hpp>        // region
+#include <ludi/geom/board.hpp>         // board, size
+#include <ludi/geom/embedding.hpp>     // embedding
+#include <ludi/geom/labels/labels.hpp> // labels
+#include <ludi/geom/origin.hpp>        // origin
+#include <ludi/geom/played.hpp>        // played
+#include <ludi/geom/rect.hpp>          // rect
+#include <ludi/geom/region.hpp>        // region
 
 struct chess
 {
-        tabula::region region;
-        tabula::played played = tabula::played::all;
-        tabula::origin origin = tabula::origin::bottom_left;
-        tabula::labels labels = tabula::labels::algebraic;
+        ludi::region region;
+        ludi::played played = ludi::played::all;
+        ludi::origin origin = ludi::origin::bottom_left;
+        ludi::labels labels = ludi::labels::algebraic;
 };
 
 auto main() -> int
 {
-        constexpr auto standard = chess{tabula::rect(8, 8)};
-        static_assert(tabula::board<chess>);
-        static_assert(tabula::size(standard) == 64);
-        static_assert(tabula::embedding(standard).size() == 64);
-        return tabula::size(standard) == 64 ? 0 : 1;
+        constexpr auto standard = chess{ludi::rect(8, 8)};
+        static_assert(ludi::board<chess>);
+        static_assert(ludi::size(standard) == 64);
+        static_assert(ludi::embedding(standard).size() == 64);
+        return ludi::size(standard) == 64 ? 0 : 1;
 }

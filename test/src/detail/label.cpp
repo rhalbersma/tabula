@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/draughts.hpp>          // nano
-#include <tabula/detail/label.hpp>     // is_label_spec, label
-#include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
-#include <format>                      // format_error
+#include <games/draughts.hpp>             // nano
+#include <ludi/geom/detail/label.hpp>     // is_label_spec, label
+#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
+#include <format>                         // format_error
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Label)

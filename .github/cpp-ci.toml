@@ -7,7 +7,7 @@
 # Edit this, then run python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write; the Audit workflow
 # fails on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
 
-prefix = "TABULA"
+prefix = "LUDI_GEOM"
 copyright = "2019-2026"
 pin = "9875938e1cb0f0b436a6e7c07defa1e59ca852d5"
 release = "v0.22.0"
@@ -61,7 +61,7 @@ dependency_repos: |
 
 [jobs.compile-budget]
 with = """
-glob: tabula/**/*.hpp
+glob: ludi/geom/**/*.hpp
 # The headers users include; a detail header is costed through the public ones that include it.
 exclude: "*/detail/*"
 # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.

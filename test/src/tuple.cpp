@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/tuple.hpp>         // any_of_all, bool_c, int_c, remove_if, transform_to_array, tuple_c
+#include <ludi/geom/tuple.hpp>      // any_of_all, bool_c, int_c, remove_if, transform_to_array, tuple_c
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <array>                    // array
 #include <bitset>                   // bitset
@@ -12,7 +12,7 @@
 #include <tuple>                    // tuple
 #include <type_traits>              // integral_constant, is_invocable_v, is_same_v
 
-using namespace tabula;
+using namespace ludi;
 
 BOOST_AUTO_TEST_SUITE(Tuple)
 

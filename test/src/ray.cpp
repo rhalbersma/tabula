@@ -3,24 +3,24 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>             // embedded_16x8, embedded_8x8, standard
-#include <games/draughts.hpp>          // embedded_11x10, embedded_13x10, international, mertens_cut_j10
-#include <games/stratego.hpp>          // classic
-#include <tabula/compass.hpp>          // compass
-#include <tabula/dihedral.hpp>         // dihedral
-#include <tabula/embedding.hpp>        // embedding, least
-#include <tabula/labels/algebraic.hpp> // from_algebraic
-#include <tabula/padded.hpp>           // padded
-#include <tabula/ray.hpp>              // rays
-#include <tabula/square.hpp>           // square
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                   // equal
-#include <array>                       // array
-#include <cstddef>                     // ptrdiff_t
-#include <ranges>                      // iota
-#include <utility>                     // to_underlying
+#include <games/chess.hpp>                // embedded_16x8, embedded_8x8, standard
+#include <games/draughts.hpp>             // embedded_11x10, embedded_13x10, international, mertens_cut_j10
+#include <games/stratego.hpp>             // classic
+#include <ludi/geom/compass.hpp>          // compass
+#include <ludi/geom/dihedral.hpp>         // dihedral
+#include <ludi/geom/embedding.hpp>        // embedding, least
+#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/ray.hpp>              // rays
+#include <ludi/geom/square.hpp>           // square
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                      // equal
+#include <array>                          // array
+#include <cstddef>                        // ptrdiff_t
+#include <ranges>                         // iota
+#include <utility>                        // to_underlying
 
-using namespace tabula;
+using namespace ludi;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Ray)

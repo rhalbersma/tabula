@@ -22,8 +22,8 @@ foreach(t ${targets})
 
     target_link_libraries(
         ${target_id} PRIVATE
-        ${PROJECT_NAME}::${PROJECT_NAME}
-        tabula_warnings
+        ludi::geom
+        ludi_geom_warnings
         # winlibs MinGW splits <print>'s terminal-write internals
         # (std::__open_terminal, std::__write_to_terminal) into a separate
         # static lib that isn't pulled in automatically.

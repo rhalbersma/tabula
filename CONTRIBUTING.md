@@ -1,10 +1,10 @@
-# Contributing to tabula
+# Contributing to ludi-geom
 
 ## Workflow
 
 When adding or changing a public utility:
 
-1. Add or update the relevant header under `include/tabula/`.
+1. Add or update the relevant header under `include/ludi/geom/`.
 2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file in that directory.
 3. Build and test locally (see below).
 4. Update the feature table and examples in [README.md](README.md) when the public API changes.
@@ -13,20 +13,20 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green:
 
-- **The supported compiler/platform legs pass.** The [README's compiler table](README.md) is the current matrix: GCC, Clang with libstdc++, Clang with libc++, MinGW, Apple Clang, Clang-CL and MSVC. Each includes every listed `Stable`, `Qualification` and `Development` leg (`17-SVN`, `24-SVN`, and Clang-CL's `2026-Preview`): tabula tracks the development channel deliberately and none of those legs are advisory.
+- **The supported compiler/platform legs pass.** The [README's compiler table](README.md) is the current matrix: GCC, Clang with libstdc++, Clang with libc++, MinGW, Apple Clang, Clang-CL and MSVC. Each includes every listed `Stable`, `Qualification` and `Development` leg (`17-SVN`, `24-SVN`, and Clang-CL's `2026-Preview`): ludi-geom tracks the development channel deliberately and none of those legs are advisory.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright.
-- **Coverage does not regress.** The [Coverage workflow](.github/workflows/coverage.yml) reports line and branch coverage with gcovr and uses a 100% line/branch target. Its gcovr and Codecov checks are currently informational while tabula's existing coverage is brought up to that target; new code should nonetheless include tests for every line and meaningful branch it adds. The report excludes `assert(...)` contract checks, compiler-synthesized `= default;` members, exception-unwinding branches, and unreachable branches, none of which are meaningful coverage requirements for correct tests.
+- **Coverage does not regress.** The [Coverage workflow](.github/workflows/coverage.yml) reports line and branch coverage with gcovr and fails below 100% of lines or branches, so new code includes tests for every line and meaningful branch it adds. The report excludes `assert(...)` contract checks, compiler-synthesized `= default;` members, exception-unwinding branches, and unreachable branches, none of which are meaningful coverage requirements for correct tests.
 - **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs AddressSanitizer and UndefinedBehaviorSanitizer; both jobs must stay green.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
 - **The documented consumption methods work.** The [Consumption workflow](.github/workflows/consumption.yml) builds a consumer using `find_package`, `add_subdirectory`, and `FetchContent`.
 - **CodeQL analysis is clean.** The [CodeQL workflow](.github/workflows/codeql.yml) runs the C/C++ `security-extended` query suite.
 
-The scheduled Toolchain Canary re-runs the compiler workflows weekly, and Scorecard runs on pushes and its own schedule; neither is a pull-request job. Match the surrounding code's style by eye, including the Boost Software License header comment at the top of every source and workflow file. Public headers use include guards rather than `#pragma once`, named for the header's path under `include/` in upper case with separators replaced by underscores - `include/tabula/grids/chequer.hpp` gets `TABULA_GRIDS_CHEQUER_HPP` - opened after the license comment and closed with `#endif // TABULA_GRIDS_CHEQUER_HPP`.
+The scheduled Toolchain Canary re-runs the compiler workflows weekly, and Scorecard runs on pushes and its own schedule; neither is a pull-request job. Match the surrounding code's style by eye, including the Boost Software License header comment at the top of every source and workflow file. Public headers use include guards rather than `#pragma once`, named for the header's path under `include/` in upper case with separators replaced by underscores - `include/ludi/geom/grids/chequer.hpp` gets `LUDI_GEOM_GRIDS_CHEQUER_HPP` - opened after the license comment and closed with `#endif // LUDI_GEOM_GRIDS_CHEQUER_HPP`.
 
 ## Test suite requirements
 
-The library itself has no dependencies - see [README.md](README.md). Its test suite does, and none of them are needed to *use* tabula:
+The library itself has no dependencies - see [README.md](README.md). Its test suite does, and none of them are needed to *use* ludi-geom:
 
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |

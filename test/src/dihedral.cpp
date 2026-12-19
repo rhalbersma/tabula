@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/dihedral.hpp>      // apply, dihedral, inverse, transposes
-#include <tabula/origin.hpp>        // origin, to_dihedral
-#include <tabula/rect.hpp>          // rect
-#include <tabula/square.hpp>        // square
+#include <ludi/geom/dihedral.hpp>   // apply, dihedral, inverse, transposes
+#include <ludi/geom/origin.hpp>     // origin, to_dihedral
+#include <ludi/geom/rect.hpp>       // rect
+#include <ludi/geom/square.hpp>     // square
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <array>                    // array
 #include <ranges>                   // iota
 
-using namespace tabula;
+using namespace ludi;
 
 BOOST_AUTO_TEST_SUITE(Dihedral)
 
